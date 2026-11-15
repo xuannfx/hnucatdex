@@ -35,11 +35,15 @@ async function holderCounts(db) {
 const progressId = key => `achievement_assets:${key}`;
 const needsAssets = (badge, material) => !badge.backImage || !badge.model3dUrl || !material?.image || badge.backMaterialImage !== material.image;
 
-async function beginProgress(db, key, generationId) {
+async function beginProgress(db, key, generationId, init = {}) {
   const collection = db.collection('setting');
-  await collection.updateOne({ _id: progressId(key) }, { $set: { generationId, status: 'running', step: 0, total: 6, label: '读取素材', error: '', updated_at: new Date() } }, { upsert: true });
+  const gid = generationId || randomUUID();
+  await collection.updateOne({ _id: progressId(key) }, { $set: {
+    generationId: gid, status: 'running', step: init.step || 0, total: init.total || 6,
+    label: init.label || '读取素材', error: '', updated_at: new Date(),
+  } }, { upsert: true });
   return async (step, label, status = 'running', error = '') => {
-    await collection.updateOne({ _id: progressId(key), generationId }, { $set: { step, label, status, error, updated_at: new Date() } });
+    await collection.updateOne({ _id: progressId(key), generationId: gid }, { $set: { step, label, status, error, updated_at: new Date() } });
   };
 }
 
@@ -62,13 +66,14 @@ async function generateTrackedAssets(ctx, front, material, key, generationId = r
 }
 
 async function list(db) {
-  const [materials, badges, counts, sequences, progress, displaySettings] = await Promise.all([
+  const [materials, badges, counts, sequences, progress, displaySettings, missingSerials] = await Promise.all([
     findAll(db.collection('achievement_material')),
     findAll(db.collection('achievement_def')),
     holderCounts(db),
     findAll(db.collection('setting'), { _id: { $regex: '^achievement_serial:' } }),
     findAll(db.collection('setting'), { _id: { $regex: '^achievement_assets:' } }),
     loadDisplaySettings(db),
+    findAll(db.collection('achievement'), { $or: [{ serialNo: { $exists: false } }, { serialNo: null }, { serialNo: { $lte: 0 } }] }, { projection: { key: 1 } }),
   ]);
   return {
     ok: true,
@@ -76,25 +81,36 @@ async function list(db) {
     numberingRevision: serials.revision,
     displaySettings,
     materials: materials.map(item => ({ ...item, generation: progress.find(p => p._id === progressId(`material:${item.key}`)) || null })).sort((a, b) => a.key.localeCompare(b.key)),
-    badges: badges.map(badge => ({ ...badge, needsAssets: needsAssets(badge, materials.find(m => m.key === badge.materialKey)), generation: progress.find(p => p._id === progressId(badge.key)) || null, holders: counts[badge.key] || 0, serialReady: sequences.some(seq => seq._id === serials.counterId(badge.key) && seq.ready) })),
+    badges: badges.map(badge => ({ ...badge, needsAssets: needsAssets(badge, materials.find(m => m.key === badge.materialKey)), generation: progress.find(p => p._id === progressId(badge.key)) || null, holders: counts[badge.key] || 0, serialReady: sequences.some(seq => seq._id === serials.counterId(badge.key) && seq.ready) && !missingSerials.some(record => record.key === badge.key) })),
   };
 }
 
-// 重新生成引用该材质、且背面不是用当前材质图生成的徽章
+const REGEN_BATCH = 3;
+
+async function pendingBacks(db, material) {
+  const badges = await findAll(db.collection('achievement_def'), { materialKey: material.key });
+  const ready = badges.filter(badge => isCosUrl(badge.frontImage));
+  return { skipped: badges.length - ready.length, ready, pending: ready.filter(badge => needsAssets(badge, material)) };
+}
+
 async function regenerateBacks(ctx, material, generationId) {
   const db = ctx.mpserverless.db;
-  const badges = await findAll(db.collection('achievement_def'), { materialKey: material.key });
-  const result = { regenerated: 0, failed: 0, skipped: 0 };
-  const pending = badges.filter(b => isCosUrl(b.frontImage) && needsAssets(b, material));
-  const report = await beginProgress(db, `material:${material.key}`, generationId || randomUUID());
-  let index = 0;
-  for (const badge of badges) {
-    if (!isCosUrl(badge.frontImage)) { result.skipped++; continue; }
-    if (!needsAssets(badge, material)) continue;
+  const { skipped, ready, pending } = await pendingBacks(db, material);
+  const total = ready.length;
+  const batch = pending.slice(0, REGEN_BATCH);
+  const done = total - pending.length;
+  // hasMore 表示材质续跑；pending 保留给编号整理。
+  const result = { regenerated: 0, failed: 0, skipped, done, total, remaining: pending.length, hasMore: false };
+  const report = await beginProgress(db, `material:${material.key}`, generationId, {
+    step: done, total, label: batch.length ? `准备生成背面图 ${done}/${total}` : '背面图已是最新',
+  });
+
+  for (let i = 0; i < batch.length; i++) {
+    const badge = batch[i];
+    const at = done + i + 1;
     try {
-      index++;
       await generateTrackedAssets(ctx, badge.frontImage, material.image, badge.key, undefined,
-        (step, label) => report(step, `第 ${index}/${pending.length} 枚 · ${badge.name} · ${label}`),
+        (step, label) => report(at, `${at}/${total} 枚 · ${badge.name} · ${label}`),
         assets => db.collection('achievement_def').updateOne({ _id: badge._id }, {
           $set: { ...assets, backMaterialImage: material.image, updated_at: new Date() },
         }));
@@ -104,7 +120,15 @@ async function regenerateBacks(ctx, material, generationId) {
       result.failed++;
     }
   }
-  await report(6, result.failed ? `已生成 ${result.regenerated} 枚，失败 ${result.failed} 枚` : `已生成 ${result.regenerated} 枚`, result.failed ? 'failed' : 'complete');
+
+  const remaining = pending.length - result.regenerated;
+  result.remaining = remaining;
+  result.done = total - remaining;
+  result.hasMore = remaining > 0 && result.failed === 0;
+  const label = result.hasMore
+    ? `${result.done}/${total} 枚已完成，继续生成…`
+    : (result.failed ? `${result.done}/${total} 枚已就绪，${result.failed} 枚生成失败，可再次保存重试` : `背面图已更新，共 ${result.done} 枚`);
+  await report(result.done, label, result.hasMore ? 'running' : (result.failed ? 'failed' : 'complete'));
   return result;
 }
 
@@ -124,6 +148,13 @@ async function saveMaterial(ctx, input) {
   if (current) await collection.updateOne({ _id: current._id }, { $set: data });
   else await collection.insertOne({ ...data, created_at: new Date() });
   return { ok: true, ...(await regenerateBacks(ctx, data, input.generationId)) };
+}
+
+async function continueRegenerateBacks(ctx, input) {
+  const key = clean(input.key, 40);
+  const material = (await ctx.mpserverless.db.collection('achievement_material').findOne({ key })).result;
+  if (!material) return { ok: false, error: '材质不存在' };
+  return { ok: true, ...(await regenerateBacks(ctx, material, input.generationId)) };
 }
 
 async function saveBadge(ctx, input) {
@@ -172,8 +203,18 @@ async function saveBadge(ctx, input) {
   const persist = async (assets = {}) => {
     Object.assign(data, assets);
     if (status === 'active' && (!data.frontImage || !data.backImage)) throw new Error('正面和背面齐全后才能上线');
-    if (current) await collection.updateOne({ _id: current._id }, { $set: data, $unset: { thicknessMm: '' } });
-    else await collection.insertOne({ ...data, created_at: new Date() });
+    await serials.withLock(db, key, async () => {
+      const { result: latest } = await collection.findOne({ key });
+      if (current && !latest) throw new Error('徽章已删除，请刷新后重试');
+      if (!current && latest) throw new Error('徽章标识已存在');
+      if (latest) {
+        if (+new Date(latest.updated_at || 0) !== +new Date(current.updated_at || 0)) throw new Error('徽章已更新，请刷新后重试');
+        const holders = await holderCount(db, key);
+        if ((latest.status === 'active' || holders > 0) && !sameRule(latest.rule, rule)) throw new Error('徽章上线或已有人获得后，规则不能修改');
+        if (latest.status === 'active' && status === 'draft' && holders > 0) throw new Error('已有人获得的徽章不能退回草稿');
+        await collection.updateOne({ _id: latest._id }, { $set: data, $unset: { thicknessMm: '' } });
+      } else await collection.insertOne({ ...data, created_at: new Date() });
+    });
   };
   const regenerate = !current || needsAssets(current, material) || frontChanged || materialKey !== current.materialKey;
   if (regenerate && isCosUrl(frontImage)) {
@@ -191,7 +232,7 @@ async function prepareBadge(ctx, input) {
   const badge = (await db.collection('achievement_def').findOne({ key })).result;
   if (!badge) return { ok: false, error: '徽章不存在' };
   const material = (await db.collection('achievement_material').findOne({ key: badge.materialKey })).result;
-  if (needsAssets(badge, material)) {
+  if (input.force || needsAssets(badge, material)) {
     if (!material?.image || !badge.frontImage) return { ok: false, error: '请先补齐正面图片和材质' };
     await generateTrackedAssets(ctx, badge.frontImage, material.image, key, input.generationId, undefined,
       assets => db.collection('achievement_def').updateOne({ _id: badge._id }, {
@@ -201,14 +242,47 @@ async function prepareBadge(ctx, input) {
   return { ok: true, ...(await serials.prepare(db, key)) };
 }
 
+// 批量上线：逐枚校验素材与编号，只放行齐备的草稿徽章
+async function activateAll(ctx) {
+  const db = ctx.mpserverless.db;
+  const [badges, materials, sequences, missingSerials] = await Promise.all([
+    findAll(db.collection('achievement_def')),
+    findAll(db.collection('achievement_material')),
+    findAll(db.collection('setting'), { _id: { $regex: '^achievement_serial:' } }),
+    findAll(db.collection('achievement'), { $or: [{ serialNo: { $exists: false } }, { serialNo: null }, { serialNo: { $lte: 0 } }] }, { projection: { key: 1 } }),
+  ]);
+  const materialByKey = new Map(materials.map(item => [item.key, item]));
+  const ready = [], blocked = [];
+  let already = 0;
+  for (const badge of badges) {
+    if (badge.status === 'active') { already++; continue; }
+    const material = materialByKey.get(badge.materialKey);
+    let reason = '';
+    if (!isCosUrl(badge.frontImage)) reason = '正面图未上传';
+    else if (!material?.image) reason = '材质图片缺失';
+    else if (!badge.backImage || !badge.model3dUrl || badge.backMaterialImage !== material.image) reason = '背面或 3D 素材未更新';
+    else if (!sequences.some(seq => seq._id === serials.counterId(badge.key) && seq.ready) || missingSerials.some(row => row.key === badge.key)) reason = '历史编号未就绪';
+    if (reason) blocked.push({ key: badge.key, name: badge.name, reason });
+    else ready.push(badge);
+  }
+  if (ready.length) {
+    await Promise.all(ready.map(badge => db.collection('achievement_def').updateOne(
+      { _id: badge._id }, { $set: { status: 'active', updated_at: new Date() } }
+    )));
+  }
+  return { ok: true, activated: ready.map(badge => badge.key), blocked, already };
+}
+
 async function deleteBadge(ctx, input) {
   const db = ctx.mpserverless.db;
   const key = clean(input.key, 40);
   const current = (await db.collection('achievement_def').findOne({ key })).result;
   if (!current) return { ok: false, error: '徽章不存在' };
-  if (await holderCount(db, key) > 0) return { ok: false, error: '已有人获得的徽章不能删除' };
-  await db.collection('achievement_def').deleteOne({ _id: current._id });
-  return { ok: true };
+  return serials.withLock(db, key, async () => {
+    if (await holderCount(db, key) > 0) return { ok: false, error: '已有人获得的徽章不能删除' };
+    await db.collection('achievement_def').deleteOne({ _id: current._id });
+    return { ok: true };
+  });
 }
 
 module.exports = async (ctx) => {
@@ -231,9 +305,11 @@ module.exports = async (ctx) => {
       return { ok: true, progress: result || null };
     }
     if (action === 'saveMaterial') return await saveMaterial(ctx, input);
+    if (action === 'regenerateMaterialBacks') return await continueRegenerateBacks(ctx, input);
     if (action === 'saveBadge') return await saveBadge(ctx, input);
     if (action === 'deleteBadge') return await deleteBadge(ctx, input);
     if (action === 'prepareBadge') return await prepareBadge(ctx, input);
+    if (action === 'activateAll') return await activateAll(ctx);
     return { ok: false, error: '未知操作' };
   } catch (error) {
     console.error('[achievement catalog]', action, error);

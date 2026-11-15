@@ -41,7 +41,6 @@ Page({
     mapPickerInitLng: 112.944,
     mapPickerLat: 28.178,
     mapPickerLng: 112.944,
-    mapPickerInitScale: 14,
     mapPickerScale: 14,
     demoMode: false,
   },

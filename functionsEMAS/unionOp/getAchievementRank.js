@@ -1,11 +1,15 @@
-// 成就数量排行榜：按解锁成就数排出前 50 名
+// 成就数量排行榜：按解锁成就数排出前 200 名
+// 注：$limit 直接截断，末尾同分的人会按 openid 字典序被砍掉一部分（并列名次不完整），当前用户量下不处理
+// RANK_LIMIT 与前端 components/achievementRank/achievementRank.wxml 的「200名外」文案保持一致
+const RANK_LIMIT = 200;
+
 module.exports = async (ctx) => {
-  // 1. 按 openid 聚合成就数量（旧版 key 和新版 key 一条记录算一个成就，不做映射去重，差异可忽略）
+  // 1. 按获得记录统计数量，同分按 openid 稳定排序。
   const { result: grouped } = await ctx.mpserverless.db.collection('achievement')
     .aggregate([
       { $group: { _id: '$openid', count: { $sum: 1 } } },
-      { $sort: { count: -1 } },
-      { $limit: 50 },
+      { $sort: { count: -1, _id: 1 } },
+      { $limit: RANK_LIMIT },
     ]);
 
   if (!grouped || grouped.length === 0) {
@@ -25,14 +29,20 @@ module.exports = async (ctx) => {
     if (!userMap[u.openid] || score(info) > score(userMap[u.openid])) userMap[u.openid] = info;
   });
 
-  // 3. 合并结果
-  const data = grouped.map((g, i) => ({
-    openid: g._id,
-    count: g.count,
-    rank: i + 1,
-    nickName: userMap[g._id]?.nickName || '神秘猫友',
-    avatarUrl: userMap[g._id]?.avatarUrl || '',
-  }));
+  // 3. 同数量并列，后续名次按人数跳位（例如 1、1、3、4）。
+  let rank = 0;
+  const data = grouped.map((g, i) => {
+    if (i === 0 || g.count !== grouped[i - 1].count) {
+      rank = i + 1;
+    }
+    return {
+      openid: g._id,
+      count: g.count,
+      rank,
+      nickName: userMap[g._id]?.nickName || '神秘猫友',
+      avatarUrl: userMap[g._id]?.avatarUrl || '',
+    };
+  });
 
   return { success: true, data };
 };

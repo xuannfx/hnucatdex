@@ -124,7 +124,7 @@
 
 .campus-btn-text {
   font-size: 26rpx;
-  color: var(--color-black-min);
+  color: var(--color-text-onPrimary);
   font-weight: 500;
   white-space: nowrap;
 }
