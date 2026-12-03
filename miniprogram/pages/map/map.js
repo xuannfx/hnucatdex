@@ -20,7 +20,6 @@ Page({
     markers: [],
     showDetail: false,
     currentCat: null,
-    tabBarHeight: 0,
     text_cfg: config.text,
     loading: true,
     demoMode: false,
@@ -894,7 +893,7 @@ Page({
       // 生成 polyline：红线连接所有点
       const polyline = [{
         points: formattedPoints.map(p => ({ latitude: p.latitude, longitude: p.longitude })),
-        color: '#8D6E63',
+        color: '#FF383C',
         width: 4,
         dottedLine: false,
         arrowLine: true,

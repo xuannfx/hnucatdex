@@ -10,9 +10,20 @@
     <view class='news-box' wx:if='{{news != 0}}'>
         <view class='news title'>{{news.title}}</view>
         <view class="news row-container">
-            <view class='tag-pill news tag' wx:if="{{news.class}}">{{news.class}}</view>
+            <view class='news tag' wx:if="{{news.class}}">{{news.class}}</view>
             <view class='news user'>{{news.userNicknameLastModify?news.userNicknameLastModify:news.userNickname}} </view>
             <view class='news time'>{{news.ddate}} </view>
+        </view>
+
+        <!-- 关联猫猫 -->
+        <view wx:if="{{catName}}" class="news-cat-card" bindtap="clickCat" hover-class="news-cat-card-hover">
+            <image wx:if="{{catAvatar}}" class="news-cat-card-avatar" mode="aspectFill" src="{{catAvatar}}"></image>
+            <view wx:else class="news-cat-card-avatar news-cat-card-empty">{{catInitial}}</view>
+            <view class="news-cat-card-main">
+                <view class="news-cat-card-name">{{catName}}</view>
+                <view class="news-cat-card-sub">本篇公告关联的猫猫</view>
+            </view>
+            <text class="news-cat-card-arrow">›</text>
         </view>
 
         <view class='news content'>{{news.mainContent}}</view>

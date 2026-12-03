@@ -99,6 +99,14 @@ Page({
       this.setData({ achievementShowcaseError: true, achievementShowcaseLoading: false });
     }
   },
+  openProfileEditor() {
+    this.setData({ showProfileEditor: true });
+  },
+
+  closeProfileEditor() {
+    this.setData({ showProfileEditor: false });
+  },
+
   closeAchievementShowcase() {
     this._achievementShowcaseRequestId = (this._achievementShowcaseRequestId || 0) + 1;
     this.setData({ showAchievementShowcase: false });
@@ -255,7 +263,6 @@ Page({
   },
   onLoad: function () {
     this.loadData();
-    this.getHeights();
   },
   onReachBottom: function () {
     if (this.data.threadsActive != 1) {
@@ -374,20 +381,5 @@ Page({
     if (index == 3) {
       this.selectComponent('#achievement-rank').reloadData();
     }
-  },
-  // 开始计算各个东西高度
-  getHeights() {
-    wx.getSystemInfo({
-      success: res => {
-        // console.log(res);
-        this.setData({
-          "heights.threads": 35,
-          "heights.screenHeight": res.screenHeight,
-          "heights.windowHeight": res.windowHeight,
-          "heights.statusBarHeight": res.statusBarHeight,
-          "heights.rpx2px": res.windowWidth / 750,
-        });
-      }
-    });
   },
 })

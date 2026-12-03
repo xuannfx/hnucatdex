@@ -8,11 +8,8 @@
 }
 
 .wx-modal {
-  width: 600rpx;
-  background-color: var(--color-surface);
-  border-radius: var(--radius-modal);
-  overflow: visible;
-  padding: 0 35rpx;
+  /* 宽度、留白与滚动由弹窗统一给出 */
+  padding: 15rpx 0;
 }
 
 .wx-modal-row {
@@ -49,19 +46,6 @@
   width: 540rpx;
 }
 
-.wx-modal-scroll {
-  width: auto;
-  padding: 15rpx 5rpx;
-  height: 600rpx;
-  background-color: var(--color-surface);
-}
-
-/* 无图片时减少滚动区域高度，使布局更紧凑 */
-.wx-modal-scroll.no-image {
-  height: auto;
-  max-height: 450rpx;
-}
-
 .wx-modal-class {
   margin: 0 12rpx 0 0;
 }
@@ -86,6 +70,8 @@
 }
 
 .wx-modal-footer {
+  /* 对话框式底栏铺满弹窗宽度并贴住底边：抵消底栏区域统一给出的留白 */
+  margin: calc(-1 * var(--space-md)) calc(-1 * var(--space-lg)) calc(-1 * var(--popup-pad-bottom));
   display: flex;
   align-items: center;
   position: relative;
@@ -134,4 +120,47 @@
   color: var(--color-divider);
   transform-origin: 0 0;
   transform: scaleX(0.5);
+}
+
+/* 关联猫猫标识 */
+.wx-modal-cat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 4rpx 16rpx 4rpx 4rpx;
+  margin-bottom: 12rpx;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-bg);
+}
+
+.wx-modal-cat-chip-hover {
+  opacity: 0.75;
+}
+
+.wx-modal-cat-avatar {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  background: var(--color-gray-normal);
+  flex-shrink: 0;
+}
+
+.wx-modal-cat-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: var(--color-text-inverse);
+  background: var(--color-primary);
+}
+
+.wx-modal-cat-name {
+  font-size: 22rpx;
+  color: var(--color-primary-text);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
