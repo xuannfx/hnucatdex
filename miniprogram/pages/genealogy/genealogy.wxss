@@ -406,7 +406,7 @@ scroll-view {
   left: var(--space-lg);
   display: flex;
   align-items: center;
-  color: var(--color-text-main);
+  color: var(--color-text-onPrimary);
   font-size: 38rpx;
   font-weight: 800;
   letter-spacing: 2rpx;

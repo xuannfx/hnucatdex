@@ -813,13 +813,13 @@ one-rating-title {
 }
 
 .medical-type-tag.recent {
-  background-color: var(--color-vaccine);
+  background-color: var(--color-medical);
   color: var(--color-black-min);
 }
 
 .medical-summary-check {
   flex: none;
-  color: var(--color-vaccine);
+  color: var(--color-medical);
   font-size: 40rpx;
 }
 
@@ -847,9 +847,15 @@ one-rating-title {
   white-space: nowrap;
 }
 
-.medical-empty {
+.medical-empty,
+.medical-timeline-empty {
   color: var(--color-gray-max);
   font-size: 26rpx;
+}
+
+.medical-timeline-empty {
+  padding: 60rpx 0;
+  text-align: center;
 }
 
 .medical-timeline {
@@ -887,12 +893,12 @@ one-rating-title {
   height: 40rpx;
   border: none;
   border-radius: 50%;
-  background-color: var(--color-vaccine-light);
-  color: var(--color-vaccine);
+  background-color: var(--color-medical-light);
+  color: var(--color-medical-text);
   font-size: 26rpx;
   line-height: 40rpx;
   text-align: center;
-  box-shadow: 0 0 0 6rpx rgba(255, 192, 67, 0.12);
+  box-shadow: 0 0 0 6rpx var(--color-medical-ring);
 }
 
 .timeline-connector {
@@ -924,8 +930,8 @@ one-rating-title {
 }
 
 .timeline-item:first-child .timeline-content {
-  border-color: var(--color-vaccine);
-  background-color: var(--color-primary-bg);
+  border-color: var(--color-medical);
+  background-color: var(--color-medical-light);
 }
 
 .timeline-title {
@@ -962,8 +968,8 @@ one-rating-title {
   padding: 2rpx 14rpx;
   border-radius: 999rpx;
   font-size: 22rpx;
-  color: var(--color-vaccine);
-  background: var(--color-vaccine-light);
+  color: var(--color-medical-text);
+  background: var(--color-medical-light);
 }
 
 .timeline-open-hint {

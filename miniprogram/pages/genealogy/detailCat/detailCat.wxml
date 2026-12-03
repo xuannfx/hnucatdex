@@ -365,7 +365,7 @@
       </view>
     </view>
   </view>
-  <view wx:else style="text-align:center;color:#999;padding:60rpx 0;">暂无医疗记录</view>
+  <view class="medical-timeline-empty" wx:else>暂无医疗记录</view>
 </popup>
 
 <badgeModal zindex="2" show="{{modal.show}}" title="{{modal.title}}" name="{{modal.name}}" img="{{modal.img}}" desc="{{modal.desc}}" tip="{{modal.tip}}" level="{{modal.level}}" bind:close="hideBadgeModal"></badgeModal>
