@@ -18,6 +18,23 @@ export const SKIP = {
     purge: true,
     why: '同 badge_rank',
   },
+  // EMAS 控制台「下载备份」导出的包里自带这张表，不是业务数据；
+  // migrate 函数的白名单里也没有它，不跳过的话清库第一步就会被拒
+  BackupDB: {
+    why: 'EMAS 备份自带的批次记录表，不是业务数据',
+  },
+}
+
+// 文档级过滤：源库里不该存在的脏数据，extract 阶段直接丢掉，不进 ndjson
+//
+// 键是集合名，drop 返回 true 的文档丢弃。条数、校验都按过滤后的算。
+export const DOC_FILTERS = {
+  // 点赞记录的 type / count 只会由代码写成数字。字符串值全是接口扫描器
+  // 写进来的注入探测载荷（如 "' union select 1-- "），留着会让类型体检一直报混类型
+  inter: {
+    drop: (doc) => typeof doc.type === 'string' || typeof doc.count === 'string',
+    why: 'type / count 为字符串的扫描器注入载荷',
+  },
 }
 
 // 字段级清洗：源库里同一个字段混着两种写法，导入时统一成新代码写的那种
