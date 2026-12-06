@@ -339,7 +339,7 @@ page {
 
 .fd-btn-primary {
   background: var(--color-primary);
-  color: var(--color-primary-text);
+  color: var(--color-text-onPrimary);
 }
 
 /* grid */
