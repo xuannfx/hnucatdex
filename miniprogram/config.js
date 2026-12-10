@@ -6,7 +6,7 @@
 
 module.exports = {
   // 版本号
-  app_version: "v2.1.1",
+  app_version: "v2.2.0",
   // 小程序appid
   app_id: "wxc91fb069737b7b84",
 
@@ -59,7 +59,7 @@ module.exports = {
     genealogy: {
       share_tip: "发现身边校园猫咪",
       search_tip: "搜索猫猫名字或昵称",
-      filter_tip: "点此进行筛选",
+      filter_tip: "点此可以排序及筛选",
       new_photo_tip: "新照片",
       no_photo_tip: "暂无封面照片...",
       photo_by_tip: "Photo by ",

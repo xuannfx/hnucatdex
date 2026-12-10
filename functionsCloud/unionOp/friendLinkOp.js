@@ -14,6 +14,10 @@
 //   disable  停用上报（不清密钥，避免重新启用时被中心判为换钥冒充）
 //   keygen   让中心生成 / 重置上传密钥，私钥只回这一次，不落库
 //   setkey   保存用户手动粘贴的私钥，落库后前端只能看到指纹
+//   captcha  取一张图形验证码（转中心 auth.captcha，PNG data URI 原样回给小程序）
+//   sendcode 发注册验证码（转中心 auth.sendcode，必须带上图形验证码的 id 与答案）
+//   register 注册（带 email + code，中心核销通过才建账号）
+//   version  线上最新版本号与发布时间（关于页的版本提示用，公开）
 //
 // 配置存在 setting._id='hubConfig'
 // （appid / url / privateKey / publicKey / fingerprint / keySource / enabled / disabledBy），
@@ -108,26 +112,33 @@ function sanitizeProfile(profile) {
   };
 }
 
+// 展示设置的结构版本，与小程序端 DISPLAY_VERSION 对齐
+const DISPLAY_VERSION = 2;
+
 function sanitizeDisplay(display) {
   const d = display || {};
-  // 隐藏整块与不限制互斥；hideAll 优先，避免存出矛盾配置。
+  // 隐藏整块只压显示，不和「不限制」互斥：取消隐藏后该全显示还是全显示。
   // 老客户端用 maxCount=0 表示隐藏整块，没有 hideAll 字段时按这条迁移。
   const hideAll = !!d.hideAll || (d.hideAll === undefined && Number(d.maxCount) === 0);
-  return {
+  const out = {
     // 隐藏整块时把 maxCount 一并落成 0：老版本客户端只认 maxCount=0 表示隐藏，
     // 若写成 1，老客户端会把本该隐藏的块渲染出一个条目。其余情况最小 1。
-    maxCount: hideAll ? 0 : Math.max(1, num(d.maxCount, 20)),
+    maxCount: hideAll ? 0 : Math.max(1, num(d.maxCount, 20) || 8),
     sortBy: SORT_BY.indexOf(d.sortBy) >= 0 ? d.sortBy : "manual",
     hideSilent: d.hideSilent !== false,
     showSelf: !!d.showSelf,
-    unlimited: !!d.unlimited && !hideAll,
+    unlimited: !!d.unlimited,
     hideAll,
     // 每日上报后自动补充活跃友链；skip 是用户删过的 appid，补的时候绕开
-    autoFill: !!d.autoFill,
+    autoFill: d.autoFill !== false,
     autoFillSkip: Array.isArray(d.autoFillSkip)
       ? d.autoFillSkip.map((x) => text(x, 64)).filter((x) => APPID_RE.test(x)).slice(0, 100)
       : [],
   };
+  // 只有新版客户端会带 displayV：带上才把 unlimited / autoFill 当成站长的选择存下来，
+  // 老客户端传的还是旧默认值，不标记版本，读取时继续按新默认补
+  if (Number(d.displayV) === DISPLAY_VERSION) out.displayV = DISPLAY_VERSION;
+  return out;
 }
 
 async function loadHubConfig(ctx) {
@@ -564,20 +575,59 @@ async function readCenterApps(ctx, account, cfg) {
  * 密码只在这一次请求里出现：不落库、不写日志、不留副本。
  * 但云平台的「调用日志」默认会记录完整入参，排查线上问题时不要把原始日志外发，
  * 需要看请求就只贴 action / op / 时间。
+ *
+ * 邮箱验证码是必需的：中心核销不过就不建账号。码由 sendcode 发到这个邮箱，
+ * 只在这里透传给中心，本机不留（也不该留在调用日志里被翻出来）。
  */
 async function registerAccount(ctx) {
     const username = text(ctx.args.username, 24).toLowerCase()
     const password = String(ctx.args.password || '')
+    const email = text(ctx.args.email, 120).toLowerCase()
+    const code = text(ctx.args.code, 6)
     if (!/^[a-z0-9][a-z0-9_-]{2,23}$/.test(username)) {
         return { ok: false, errMsg: '用户名 3-24 位，仅小写字母、数字、下划线、连字符' }
     }
     if (password.length < 8) return { ok: false, errMsg: '密码至少 8 位' }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return { ok: false, errMsg: '请填正确的邮箱' }
+    if (!/^\d{6}$/.test(code)) return { ok: false, errMsg: '请填 6 位验证码' }
     try {
-        const d = await hubRpc(ctx, 'auth', { op: 'register', username, password, confirmPassword: password })
+        const d = await hubRpc(ctx, 'auth', { op: 'register', username, password, confirmPassword: password, email, code })
         await writeAccount(ctx, d.token, d.expiresAt, d.account)
         // 登录成功即把本机 appid 与密钥备好，省掉「先点启用才能提交资料」这一步
         const hub = await ensureHubConfig(ctx, text(ctx.args.appid, 64))
         return { ok: true, username: (d.account && d.account.username) || username, role: 'owner', hub }
+    } catch (e) {
+        return { ok: false, errMsg: e.message, code: e.code }
+    }
+}
+
+/** 发注册验证码。中心 60 秒冷却、每邮箱每天 8 封，这里不再重复限流 */
+async function sendRegisterCode(ctx) {
+    const email = text(ctx.args.email, 120).toLowerCase()
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return { ok: false, errMsg: '请填正确的邮箱' }
+    try {
+        const d = await hubRpc(ctx, 'auth', {
+            op: 'sendcode',
+            email,
+            captchaId: text(ctx.args.captchaId, 64),
+            captchaCode: text(ctx.args.captchaCode, 8).toUpperCase(),
+        })
+        return { ok: true, email: (d && d.email) || email, retryAfter: (d && d.retryAfter) || 60 }
+    } catch (e) {
+        return { ok: false, errMsg: e.message, code: e.code }
+    }
+}
+
+/**
+ * 图形验证码图片。
+ * 中心回的是 PNG 的 data URI，原样透传给小程序 <image> 即可——
+ * 别在这里转存 COS 或者自己解 base64，那样反而多一次存储和一张临时链接。
+ */
+async function fetchCaptcha(ctx) {
+    try {
+        const d = await hubRpc(ctx, 'auth', { op: 'captcha' })
+        if (!d || !d.id || !d.image) return { ok: false, errMsg: '验证码图片没取到，点一下重试' }
+        return { ok: true, id: d.id, image: d.image, width: d.width, height: d.height }
     } catch (e) {
         return { ok: false, errMsg: e.message, code: e.code }
     }
@@ -655,6 +705,22 @@ async function uploadToCenter(ctx) {
     try {
         const d = await hubRpc(ctx, 'join', { op: 'upload', token: raw.token, appid, kind, image })
         return { ok: true, kind, url: d.url || '', app: d.app || null, message: d.message || '已更新' }
+    } catch (e) {
+        return { ok: false, errMsg: e.message, code: e.code }
+    }
+}
+
+/**
+ * 线上最新版本。中心那边 10 分钟才真查一次 GitHub / Gitee，这里不另加缓存。
+ *
+ * 拿不到就返回 ok:false，页面按「不知道」处理——没有版本信息不该挡住任何操作。
+ */
+async function appVersion(ctx) {
+    try {
+        const d = await hubRpc(ctx, 'version', {})
+        const version = text(d && d.version, 20)
+        if (!version) return { ok: false, errMsg: '中心没有返回版本号' }
+        return { ok: true, version, publishedAt: text(d && d.publishedAt, 40) }
     } catch (e) {
         return { ok: false, errMsg: e.message, code: e.code }
     }
@@ -858,6 +924,9 @@ module.exports = async (ctx) => {
     // 只读刷新图片链接：关于页对普通用户可见，不能要求管理员身份
     if (op === 'logos') return await freshLogos(ctx)
 
+    // 线上版本号：关于页所有用户都要看，同理不需要管理员
+    if (op === 'version') return await appVersion(ctx)
+
     const viewAuth = await requireManager(ctx, LEVEL_VIEW)
     if (!viewAuth.ok) return viewAuth
 
@@ -866,13 +935,15 @@ module.exports = async (ctx) => {
 
     // 下面几个会写库 / 写中心，要求超级管理员
     if (op === 'report' || op === 'save' || op === 'enable' || op === 'disable' ||
-        op === 'register' || op === 'login' || op === 'logout' ||
+        op === 'captcha' || op === 'sendcode' || op === 'register' || op === 'login' || op === 'logout' ||
         op === 'submit' || op === 'upload' || op === 'keygen' || op === 'setkey') {
         const adminAuth = await requireManager(ctx, LEVEL_ADMIN)
         if (!adminAuth.ok) return adminAuth
         if (op === 'save') return await saveLink(ctx)
         if (op === 'enable') return await enableHub(ctx)
         if (op === 'disable') return await disableHub(ctx)
+        if (op === 'captcha') return await fetchCaptcha(ctx)
+        if (op === 'sendcode') return await sendRegisterCode(ctx)
         if (op === 'register') return await registerAccount(ctx)
         if (op === 'login') return await loginAccount(ctx)
         if (op === 'logout') return await clearAccount(ctx)

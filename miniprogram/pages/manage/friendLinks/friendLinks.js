@@ -13,18 +13,25 @@ import { fallbackLogo, appLogo } from "../../../utils/assets";
 // 弹窗确认按钮用纯黑，不跟主题色走：这里多是错误提示，主题色（黄）压在深色底上看不清
 const MODAL_CONFIRM_COLOR = "#000000";
 
+// 展示设置的结构版本。2 起「不限制个数」「自动补充活跃友链」默认开，
+// 库里存的值就是站长的选择；老记录没有这个字段，读的时候按新默认补，
+// 免得沿用旧默认值的那两个 false 把新行为挡住
+const DISPLAY_VERSION = 2;
+
 const DEFAULT_DISPLAY = {
   maxCount: 8,
   sortBy: "manual",
   hideSilent: true,
   showSelf: false,
-  // 两个互斥的开关：勾一个自动关掉另一个；都关着才轮得到 maxCount 说话
-  unlimited: false,
+  // 默认不限制个数；「隐藏整块」只把整个区块藏起来，不改这个偏好，
+  // 两个都关着才轮得到 maxCount 说话
+  unlimited: true,
   hideAll: false,
   // 每日上报后，把中心里活跃、本机还没选的实例补到列表末尾（按 appid 去重）
-  autoFill: false,
+  autoFill: true,
   // 用户手动删掉的 appid：补过一次又被删，说明不想要，别再补回来
   autoFillSkip: [],
+  displayV: DISPLAY_VERSION,
 };
 
 const DEFAULT_LOGO = fallbackLogo;
@@ -44,13 +51,13 @@ const CENTER_STATUS_TEXT = {
   rejected: "已驳回",
 };
 
-// 标签配色沿用页面上报状态那套 class
+// 标签配色：值是 tag.wxss 里 .status-* 的后缀，与上报状态共用一套
 const CENTER_STATUS_CLASS = {
   pending: "pending",
-  active: "active",
-  hidden: "off",
-  blocked: "error",
-  rejected: "error",
+  active: "approved",
+  hidden: "cancelled",
+  blocked: "rejected",
+  rejected: "rejected",
 };
 
 // 状态下面那句话：把「接下来该干什么」说清楚，比只放一个标签有用
@@ -101,14 +108,22 @@ function decorateDisplay(display) {
  * 只有「库里有 maxCount 但没有 hideAll 字段」才迁移，避免把新数据里的 0 误读。
  */
 function normalizeDisplay(raw) {
-  const d = Object.assign({}, DEFAULT_DISPLAY, raw || {});
+  const r = raw || {};
+  const d = Object.assign({}, DEFAULT_DISPLAY, r);
+  // 老记录的 unlimited / autoFill 是旧默认值（都是 false），不是站长的选择：
+  // 按新默认补成开，等这一版保存时带上 displayV，之后就照存的来
+  if (Number(r.displayV) !== DISPLAY_VERSION) {
+    d.unlimited = true;
+    d.autoFill = true;
+  }
+  d.displayV = DISPLAY_VERSION;
   if (raw && raw.hideAll === undefined && Number(d.maxCount) === 0) d.hideAll = true;
   d.hideAll = !!d.hideAll;
   // hideAll 时库里存的是 maxCount=0（老版本客户端只认这个值表示隐藏），不要提升成 1；
   // 其余情况才要求最小 1
   if (!d.hideAll) d.maxCount = Math.max(1, Number(d.maxCount) || DEFAULT_DISPLAY.maxCount);
-  // 互斥优先：隐藏整块压过不限制，避免保存出「又全显示又全隐藏」的矛盾配置
-  d.unlimited = !!d.unlimited && !d.hideAll;
+  // 隐藏整块只压显示，不清掉「不限制」：取消隐藏之后还是按不限制全显示
+  d.unlimited = !!d.unlimited;
   d.autoFill = !!d.autoFill;
   // 拷贝一份：Object.assign 只做浅合并，直接用会跟 DEFAULT_DISPLAY 共用同一个数组
   d.autoFillSkip = Array.isArray(d.autoFillSkip) ? d.autoFillSkip.slice(0, 100) : [];
@@ -237,18 +252,18 @@ function hubState(app, manual) {
   if (manual) return { statusText: "", statusClass: "", updateText: "", silent: false };
   const days = daysSince(app.lastReportAt);
   if (days === null) {
-    return { statusText: "还没上报过", statusClass: "off", updateText: "还没上报过", silent: true };
+    return { statusText: "还没上报过", statusClass: "cancelled", updateText: "还没上报过", silent: true };
   }
   if (days >= SILENT_DAYS) {
     const text = `已沉默 ${days} 天`;
-    return { statusText: text, statusClass: "off", updateText: text, silent: true };
+    return { statusText: text, statusClass: "cancelled", updateText: text, silent: true };
   }
   if (days <= 0) {
-    return { statusText: "活跃 · 今天有上报", statusClass: "active", updateText: "今天更新", silent: false };
+    return { statusText: "活跃 · 今天有上报", statusClass: "approved", updateText: "今天更新", silent: false };
   }
   return {
     statusText: `活跃 · ${days} 天前上报`,
-    statusClass: "active",
+    statusClass: "approved",
     updateText: `${days} 天前更新`,
     silent: false,
   };
@@ -352,6 +367,11 @@ function toStored(apps) {
   }));
 }
 
+// 「保存」会提交的内容（同 save()），序列化后和上次保存 / 加载时的快照比，没变就不让点保存
+function saveSnapshot(data) {
+  return JSON.stringify({ apps: toStored(data.apps), profile: data.profile, display: data.display });
+}
+
 Page({
   data: {
     auth: false,
@@ -393,16 +413,28 @@ Page({
     display: Object.assign({}, DEFAULT_DISPLAY),
 
     sortOptions: SORT_OPTIONS,
+    // 「最多显示」滑杆的刻度：每个值一个点太密，只标 1、5、10、15、20
+    maxCountTicks: [1, 5, 10, 15, 20],
 
-    saving: false,    reporting: false,
+    saving: false,
+    // 与快照比有没有改动；没改动时保存按钮置灰
+    dirty: false,    reporting: false,
     logoUploading: false,
 
     // 猫谱宇宙账号
     account: { logged: false },
     accountMode: "login",
-    accountForm: { username: "", password: "", password2: "" },
+    accountForm: { username: "", password: "", password2: "", email: "", code: "", captchaCode: "" },
     accountBusy: false,
     accountError: "",
+    // 图形验证码：图片由中心生成，答案只存在中心；填满 4 位就自动发信
+    captchaId: "",
+    captchaImage: "",
+    captchaBusy: false,
+    // 验证码：codeBusy 是正在发，codeWait 是重发倒计时（秒），codeSent 表示这一轮已经发过
+    codeBusy: false,
+    codeWait: 0,
+    codeSent: false,
     center: null,
     centerApp: null,
     centerAppsText: "",
@@ -467,6 +499,10 @@ Page({
     this._drag = null;
     this._dragRects = null;
     this.stopAutoScroll();
+    if (this._codeTimer) {
+      clearInterval(this._codeTimer);
+      this._codeTimer = null;
+    }
     this.data.booting = false;
   },
 
@@ -509,23 +545,23 @@ Page({
           stateTagClass = "pending";
         } else {
           stateText = res.hasKey || res.appid ? "已停用" : "未启用";
-          stateTagClass = "off";
+          stateTagClass = "cancelled";
         }
       } else if (state && state.status === "pending") {
         stateText = "等待审核";
         stateTagClass = "pending";
       } else if (state && state.status === "active") {
         stateText = "已上线";
-        stateTagClass = "active";
+        stateTagClass = "approved";
       } else if (state && state.status === "needProfile") {
         stateText = "缺名称";
         stateTagClass = "pending";
       } else if (state && state.status === "unconfigured") {
         stateText = "未启用";
-        stateTagClass = "off";
+        stateTagClass = "cancelled";
       } else if (state && (state.status === "rejected" || state.status === "error")) {
         stateText = "上报异常";
-        stateTagClass = "error";
+        stateTagClass = "rejected";
       }
 
       // 手动添加的图标存在本机私有桶，先换成带签名的临时地址再渲染
@@ -553,6 +589,7 @@ Page({
         ...decorateDisplay(display),
         ...cv,
       });
+      this.resetSnapshot();
 
       // 内容已经能看了就撤遮罩：后面的补图、自动启用还要再走几轮网络，
       // 让它们挡在首屏上没有意义
@@ -620,7 +657,7 @@ Page({
       centerApp: own,
       centerAppsText: text,
       centerStatusText: own ? CENTER_STATUS_TEXT[own.status] || own.status || "" : "",
-      centerStatusClass: own ? CENTER_STATUS_CLASS[own.status] || "off" : "",
+      centerStatusClass: own ? CENTER_STATUS_CLASS[own.status] || "cancelled" : "",
       reportReady,
       centerNote: (own && own.adminNote) || "",
       centerHint: own ? centerHint(own) : "",
@@ -635,11 +672,121 @@ Page({
   switchAccountMode(e) {
     const mode = e.currentTarget.dataset.mode === "login" ? "login" : "register";
     this.setData({ accountMode: mode, accountError: "" });
+    if (mode === "register" && !this.data.captchaImage) this.loadCaptcha();
   },
 
   onAccountInput(e) {
     const field = e.currentTarget.dataset.field;
-    this.setData({ ["accountForm." + field]: e.detail.value, accountError: "" });
+    const value = e.detail.value;
+    const prevEmail = String(this.data.accountForm.email || "").trim();
+    this.setData({ ["accountForm." + field]: value, accountError: "" });
+    // 邮箱改了，之前那封就白发了：码与图形验证码都是绑在那个邮箱上的，
+    // 留着只会让人拿旧码提交、报「验证码不对」。清干净，逼着重新取图发信。
+    if (field === "email" && this.data.codeSent && String(value || "").trim() !== prevEmail) {
+      if (this._codeTimer) {
+        clearInterval(this._codeTimer);
+        this._codeTimer = null;
+      }
+      this.setData({ codeSent: false, codeWait: 0, "accountForm.code": "" });
+      this.loadCaptcha();
+      return;
+    }
+    // 图形验证码填满就自动发信，不用再点一次按钮
+    if (field === "captchaCode" && String(value || "").replace(/\s/g, "").length === 4) {
+      this.sendCode();
+    }
+  },
+
+  /** 换一张图。答案在中心，这边只认 id，所以换图必须重新要一个 id */
+  async loadCaptcha() {
+    if (this.data.accountMode !== "register") return;
+    this.setData({
+      captchaBusy: true,
+      captchaId: "",
+      captchaImage: "",
+      codeSent: false,
+      codeWait: 0,
+      "accountForm.captchaCode": "",
+    });
+    try {
+      const res = await api.friendLinkOp({ op: "captcha" });
+      if (!res || res.ok === false) {
+        this.setData({ accountError: (res && res.errMsg) || "验证码图片没取到，点一下重试" });
+        return;
+      }
+      this.setData({ captchaId: res.id, captchaImage: res.image });
+    } catch (e) {
+      this.setData({ accountError: (e && e.message) || "验证码图片没取到，点一下重试" });
+    } finally {
+      this.setData({ captchaBusy: false });
+    }
+  },
+
+  refreshCaptcha() {
+    if (this.data.captchaBusy) return;
+    this.setData({ accountError: "" });
+    this.loadCaptcha();
+  },
+
+  /** 发注册验证码：图形验证码过关才发，中心 60 秒冷却，这里跟着跑倒计时 */
+  async sendCode() {
+    if (this.data.codeBusy || this.data.codeWait > 0 || this.data.codeSent) return;
+    const email = String(this.data.accountForm.email || "").trim();
+    const captchaCode = String(this.data.accountForm.captchaCode || "").replace(/\s/g, "");
+    if (!this.data.captchaId) return this.setData({ accountError: "点一下图片，重新取一张验证码" });
+    if (captchaCode.length !== 4) return this.setData({ accountError: "先填图片里的 4 位字符" });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      return this.setData({ accountError: "请填正确的邮箱" });
+    }
+
+    this.setData({ codeBusy: true, accountError: "" });
+    try {
+      const res = await api.friendLinkOp({
+        op: "sendcode",
+        email,
+        captchaId: this.data.captchaId,
+        captchaCode,
+      });
+      if (!res || res.ok === false) {
+        const msg = (res && res.errMsg) || "验证码没发出去";
+        // 图作废了就换一张，留着一张已经用过的图只会一直报错
+        if ((res && res.code) === "CAPTCHA_DEAD" || /换一张|用过|过期/.test(msg)) {
+          this.setData({ accountError: msg });
+          await this.loadCaptcha();
+          return;
+        }
+        this.setData({ accountError: msg, "accountForm.captchaCode": "" });
+        return;
+      }
+      this.setData({ codeSent: true });
+      wx.showToast({ title: "验证码已发送", icon: "none" });
+      this.startCodeWait(Number(res.retryAfter) || 60);
+    } catch (e) {
+      this.setData({ accountError: (e && e.message) || "验证码没发出去" });
+    } finally {
+      this.setData({ codeBusy: false });
+    }
+  },
+
+  resendCode() {
+    if (this.data.codeWait > 0) return;
+    this.setData({ codeSent: false });
+    this.loadCaptcha();
+  },
+
+  startCodeWait(seconds) {
+    if (this._codeTimer) clearInterval(this._codeTimer);
+    this.setData({ codeWait: seconds });
+    this._codeTimer = setInterval(() => {
+      const left = Number(this.data.codeWait) - 1;
+      if (left <= 0) {
+        clearInterval(this._codeTimer);
+        this._codeTimer = null;
+        this.setData({ codeWait: 0 });
+        return;
+      }
+      this.setData({ codeWait: left });
+    }, 1000);
   },
 
   async submitAccount() {
@@ -647,11 +794,18 @@ Page({
     const username = String(this.data.accountForm.username || "").trim().toLowerCase();
     const password = String(this.data.accountForm.password || "");
     const password2 = String(this.data.accountForm.password2 || "");
+    const email = String(this.data.accountForm.email || "").trim();
+    const code = String(this.data.accountForm.code || "").trim();
 
     if (!username) return this.setData({ accountError: "请填用户名" });
     if (password.length < 8) return this.setData({ accountError: "密码至少 8 位" });
-    if (mode === "register" && password !== password2) {
-      return this.setData({ accountError: "两次输入的密码不一致" });
+    if (mode === "register") {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return this.setData({ accountError: "请填正确的邮箱" });
+      if (!this.data.codeSent) return this.setData({ accountError: "先填图形验证码，验证码会自动发到邮箱" });
+      if (!/^\d{6}$/.test(code)) return this.setData({ accountError: "请填 6 位验证码" });
+      if (password !== password2) {
+        return this.setData({ accountError: "两次输入的密码不一致" });
+      }
     }
 
     this.setData({ accountBusy: true, accountError: "" });
@@ -659,13 +813,26 @@ Page({
       const op = mode === "register" ? "register" : "login";
       // 带上本机 appid：云函数登录成功后会自动备好密钥并落库，
       // 用户不用再点一次「启用上报」才能提交资料
-      const res = await api.friendLinkOp({ op, username, password, appid: currentAppId() });
+      const payload = { op, username, password, appid: currentAppId() };
+      if (mode === "register") {
+        payload.email = email;
+        payload.code = code;
+      }
+      const res = await api.friendLinkOp(payload);
       if (!res || res.ok === false) {
         this.setData({ accountError: (res && res.errMsg) || "操作失败" });
         return;
       }
+      if (this._codeTimer) {
+        clearInterval(this._codeTimer);
+        this._codeTimer = null;
+      }
       this.setData({
-        accountForm: { username: "", password: "", password2: "" },
+        accountForm: { username: "", password: "", password2: "", email: "", code: "", captchaCode: "" },
+        codeWait: 0,
+        codeSent: false,
+        captchaId: "",
+        captchaImage: "",
         account: { logged: true, username: res.username || username },
       });
       wx.showToast({ title: mode === "register" ? "注册成功" : "已登录", icon: "success" });
@@ -947,6 +1114,7 @@ Page({
   onProfileInput(e) {
     const field = e.currentTarget.dataset.field;
     this.setData({ ["profile." + field]: e.detail.value });
+    this.syncDirty();
   },
 
   // ---------- 友链列表 ----------
@@ -1011,6 +1179,7 @@ Page({
       // 手动加回来的就从跳过名单里摘掉，别再拦着自动补充
       "display.autoFillSkip": (this.data.display.autoFillSkip || []).filter((id) => id !== appid),
     });
+    this.syncDirty();
   },
 
   openManual() {
@@ -1115,6 +1284,7 @@ Page({
       manualVisible: false,
       manualSaving: false,
     });
+    this.syncDirty();
     wx.showToast({ title: "已添加，记得保存", icon: "none", duration: 2400 });
   },
 
@@ -1185,6 +1355,7 @@ Page({
       apps.splice(to, 0, item);
     }
     this.setData({ apps, dragIndex: -1, dragOffset: 0, hoverIndex: -1 });
+    this.syncDirty();
   },
 
   // 浮起的那行跟着手指走。页面自动滚动后元素本身会随页面往上移，
@@ -1263,6 +1434,7 @@ Page({
       patch["display.autoFillSkip"] = skip.slice(-100);
     }
     this.setData(patch);
+    this.syncDirty();
     wx.showToast({ title: `已移除 ${removed ? removed.name : ""}`, icon: "none", duration: 2400 });
   },
 
@@ -1274,43 +1446,50 @@ Page({
       "display.sortBy": sortBy,
       sortOptions: SORT_OPTIONS.map((o) => Object.assign({}, o, { active: o.key === sortBy })),
     });
+    this.syncDirty();
   },
 
   onMaxCountChange(e) {
     // 最小 1：0 不再代表隐藏，隐藏整块交给上面的开关
     this.setData({ "display.maxCount": Math.max(1, Number(e.detail.value) || 1) });
+    this.syncDirty();
   },
 
-  // 不限制个数与隐藏整块互斥：开一个就把另一个关掉
+  // 开「不限制」就顺手取消隐藏：想看全部，先得让它显示
   toggleUnlimited() {
     const unlimited = !this.data.display.unlimited;
     const patch = { "display.unlimited": unlimited };
     if (unlimited) patch["display.hideAll"] = false;
     this.setData(patch);
+    this.syncDirty();
   },
 
+  // 隐藏整块不动「不限制」的设定，取消隐藏后回到原来的显示条数
   toggleHideAll() {
     const hideAll = !this.data.display.hideAll;
     const patch = { "display.hideAll": hideAll };
-    if (hideAll) patch["display.unlimited"] = false;
     // 从「隐藏」切回「显示」：库里可能是老语义留下的 0，补一个合法值，
     // 否则滑块会卡在 0，保存时又被打回 0
-    else if (Number(this.data.display.maxCount) < 1) {
+    if (!hideAll && Number(this.data.display.maxCount) < 1) {
       patch["display.maxCount"] = DEFAULT_DISPLAY.maxCount;
     }
     this.setData(patch);
+    this.syncDirty();
   },
 
   toggleSilent() {
     this.setData({ "display.hideSilent": !this.data.display.hideSilent });
+    this.syncDirty();
   },
 
   toggleSelf() {
     this.setData({ "display.showSelf": !this.data.display.showSelf });
+    this.syncDirty();
   },
 
   toggleAutoFill() {
     this.setData({ "display.autoFill": !this.data.display.autoFill });
+    this.syncDirty();
   },
 
   // ---------- 保存 / 上报 ----------
@@ -1318,6 +1497,17 @@ Page({
   // 落库：服务端只认 apps / profile / display，并做长度与来源清洗。
   // 名称只有上报时才必须——「我的友链」「展示设置」两个 Tab 不登录也能改，
   // 新部署还没填名称时不该被这里挡住。
+  resetSnapshot(snapshot) {
+    this._snapshot = snapshot || saveSnapshot(this.data);
+    this.syncDirty();
+  },
+
+  // 拖动排序、开关、chip、滑杆、增删友链、改资料之后都调一次
+  syncDirty() {
+    const dirty = saveSnapshot(this.data) !== this._snapshot;
+    if (dirty !== this.data.dirty) this.setData({ dirty });
+  },
+
   async save({ silent = false, requireName = false } = {}) {
     const { apps, profile, display } = this.data;
     const name = String(profile.name || "").trim();
@@ -1327,6 +1517,7 @@ Page({
     }
 
     if (!silent) this.setData({ saving: true });
+    const sent = saveSnapshot(this.data);
     try {
       const res = await api.friendLinkOp({
         op: "save",
@@ -1335,6 +1526,10 @@ Page({
         display,
       });
       if (!res || res.ok === false) throw new Error((res && res.errMsg) || "保存失败");
+      // 快照取提交时的内容：保存途中又改了的话，按钮仍然可点
+      this.resetSnapshot(sent);
+      // 关于页据此在下次 onShow 时重载友链
+      getApp().globalData.eventBus.$emit('friendLinksUpdated');
       if (!silent) wx.showToast({ title: "已保存", icon: "success" });
       return true;
     } finally {
@@ -1346,7 +1541,8 @@ Page({
     try {
       await this.save();
     } catch (e) {
-      // save 里已经提示过
+      // save 只在成功时提示；失败必须自己弹出来，否则点「保存」像没反应
+      alertResult("保存失败", (e && e.message) || "");
     }
   },
 
@@ -1540,6 +1736,4 @@ Page({
       this.setData({ keyBusy: false });
     }
   },
-
-  noop() {},
 });
