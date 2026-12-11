@@ -62,6 +62,9 @@ const photoOrder = [{
 },
 ]
 
+// 顶部精选照片的高度，和 detailCat.wxss 的 .hero 保持一致
+const HERO_HEIGHT_RPX = 600;
+
 Page({
 
   /**
@@ -72,7 +75,8 @@ Page({
     album: [], // 所有照片
     bottomText: config.text.detail_cat.bottom_text_loading,
     showHoverHeader: false, // 显示浮动的相册标题
-    hideBgBlock: false, // 隐藏背景黄块
+    navSolid: false, // 滚过照片后导航栏变实底
+    navStyle: '', // 胶囊位置算出的导航尺寸变量
     canvas: {}, // 画布的宽高
     canUpload: false, // 是否可以上传照片
     showGallery: false,
@@ -116,6 +120,7 @@ Page({
    */
   onLoad: async function (options) {
     this.jsData.cat_id = options.cat_id;
+    this.initNavMetrics();
 
     // 首屏加速：同步读取列表页塞进 globalData 的猫数据，立即渲染基础信息，
     // 之后 loadCat 从数据库拉全量数据覆盖刷新
@@ -664,8 +669,43 @@ Page({
     })
   },
 
+  // 胶囊位置因机型而异，只能在 JS 里读；算好后以 CSS 变量挂到 page 上（导航栏、相册预览共用）
+  initNavMetrics() {
+    const win = wx.getWindowInfo();
+    const capsule = wx.getMenuButtonBoundingClientRect();
+    const statusBar = win.statusBarHeight || 20;
+    // 和系统导航栏同高：状态栏 + iOS 44 / 安卓 48
+    const platform = (wx.getDeviceInfo ? wx.getDeviceInfo() : wx.getSystemInfoSync()).platform;
+    const rowHeight = platform === 'android' ? 48 : 44;
+    const navBottom = Math.max(statusBar + rowHeight, capsule.bottom + (capsule.top - statusBar));
+    this.jsData.navBottom = navBottom;
+    this.jsData.rpx2px = win.windowWidth / 750;
+    this.setData({
+      navStyle: `--cap-top: ${capsule.top}px; --cap-h: ${capsule.height}px; --nav-bottom: ${navBottom}px;`
+    });
+  },
+
+  // 从分享卡片直接进来时没有上一页，回首页
+  navBack() {
+    if (getCurrentPages().length > 1) {
+      wx.navigateBack();
+    } else {
+      wx.switchTab({ url: '/pages/genealogy/genealogy' });
+    }
+  },
+
   // 处理主容器滑动时的行为
   bindContainerScroll(e) {
+    // 照片底边快碰到导航栏时切成实底，状态栏文字同步改成深色
+    const solid = e.detail.scrollTop > HERO_HEIGHT_RPX * this.jsData.rpx2px - this.jsData.navBottom;
+    if (solid !== this.data.navSolid) {
+      this.setData({ navSolid: solid });
+      wx.setNavigationBarColor({
+        frontColor: solid ? '#000000' : '#ffffff',
+        backgroundColor: '#f7f2ea',
+      });
+    }
+
     const rpx2px = this.jsData.heights.rpx2px;
     // 先保证这两个数字拿到了，再开始逻辑
     if (rpx2px && this.jsData.infoHeight) {
@@ -673,19 +713,10 @@ Page({
       // 这个是rpx为单位的
       const to_top = e.detail.scrollTop / rpx2px;
       // 判断是否要显示/隐藏悬浮标题（精选图的高度+信息栏的高度）
-      const hover_thred = 470 + (this.jsData.infoHeight / rpx2px);
+      const hover_thred = HERO_HEIGHT_RPX + (this.jsData.infoHeight / rpx2px);
       if ((to_top > hover_thred && showHoverHeader == false) || (to_top < hover_thred && showHoverHeader == true)) {
         this.setData({
           showHoverHeader: !showHoverHeader
-        });
-      }
-
-      const hideBgBlock = this.data.hideBgBlock;
-      // 判断是否要隐藏背景颜色块的高度
-      const hide_bg_thred = 150;
-      if ((to_top > hide_bg_thred && hideBgBlock == false) || (to_top < hide_bg_thred && hideBgBlock == true)) {
-        this.setData({
-          hideBgBlock: !hideBgBlock
         });
       }
     }

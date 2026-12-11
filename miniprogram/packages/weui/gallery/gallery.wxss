@@ -6,7 +6,9 @@
     font-size: 28rpx;
     text-align:center;
     position: fixed;
-    top: 0;
+    /* 详情页是自定义导航，页码放到胶囊那一行，避开状态栏 */
+    top: var(--cap-top, 0);
+    line-height: var(--cap-h, normal);
     z-index: 1;
 }
 

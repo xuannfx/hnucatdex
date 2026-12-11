@@ -1,19 +1,22 @@
+<!-- 胶囊尺寸变量挂在 page 上，导航栏和相册预览都要用；page-meta 必须是第一个节点 -->
+<page-meta page-style="{{navStyle}}"></page-meta>
+
 <!-- 猫猫状态标签：文案与色调统一由 catStatus.wxs 产出 -->
 <wxs src="/utils/catStatus.wxs" module="cs" />
 
 <!-- 这是一张画布 -->
 <canvas style="width: 2000px; height: 2000px; border: 3rpx solid red; left: 1000000px; position: fixed;" canvas-id="bigPhoto"></canvas>
 
-<!-- 背景下拉看到黄色块 -->
-<view id='bg-yellow' style='{{hideBgBlock? "background-color: transparent;": ""}}'></view>
+<!-- 自定义导航：照片铺到状态栏下面，返回按钮浮在照片上；滚过照片后出现实底导航栏和猫名 -->
+<view class='detail-nav {{navSolid ? "solid" : ""}}'>
+  <view class='nav-back' bindtap='navBack' aria-role='button' aria-label='返回'><view class='nav-back-chevron'></view></view>
+  <view class='nav-title'>{{cat.name}}</view>
+</view>
 <!-- 整个页面容器 -->
 <scroll-view id='container' scroll-y="1" bindscrolltolower='loadMoreAlbum' enable-back-to-top="true" bindscroll="bindContainerScroll">
-  <!-- 半圆形下面的白底块 -->
-  <view id='bg-big-circle'></view>
-  <!-- 这是黄色的半圆形 -->
-  <view id='big-circle'></view>
-
-  <swiper indicator-dots='{{false}}' bindchange='swiperLast' previous-margin='60rpx' next-margin='60rpx' circular="true">
+  <!-- 精选照片铺满顶部，底部圆角 -->
+  <view class='hero'>
+  <swiper class='hero-swiper' indicator-dots='{{cat.photo.length > 1}}' indicator-color='rgba(255, 255, 255, 0.45)' indicator-active-color='#ffffff' bindchange='swiperLast' circular="true">
     <!-- 无精选照片时，展示默认图 -->
     <block wx:if="{{cat.photo && cat.photo.length}}">
       <swiper-item class="best-photo" wx:for='{{cat.photo}}' wx:key="_id" bindtap='bindTapPhoto' data-index="{{item.index}}" data-kind='best'>
@@ -30,6 +33,7 @@
       </swiper-item>
     </block>
   </swiper>
+  </view>
 
   <view class='info' id='info-box'>
     <view class="identity">

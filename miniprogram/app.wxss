@@ -26,8 +26,6 @@ page {
   /* 管理员回复气泡（审核记录、反馈对话），属情感层。 */
   --color-bubble-admin-bg: var(--color-brand-soft);
   --color-bubble-admin-text: var(--color-brand-soft-text);
-  /* 详情页照片后面的弧形底，比页面底略深的暖沙色。 */
-  --color-hero-bg: #efe3d3;
 
   --color-white-dark: #fafafa;
   /* 普通卡片底色。 */

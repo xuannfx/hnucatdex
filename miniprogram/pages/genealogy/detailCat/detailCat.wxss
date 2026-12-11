@@ -7,41 +7,110 @@ page {
   overflow: hidden;
   background-color: var(--color-gray-light);
 }
-#bg-yellow {
-  width: 750rpx;
-  height: 1000rpx;
-  background-color: var(--color-hero-bg);
+/* 自定义导航栏：透明时只露出照片上的返回按钮，实底时显示猫名；不挡照片上的点击 */
+.detail-nav {
   position: fixed;
-  z-index: -1;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  height: var(--nav-bottom, 176rpx);
+  pointer-events: none;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
-#bg-yellow.hide {
-  background-color: transparent;
+.detail-nav.solid {
+  background-color: rgba(247, 242, 234, 0.92);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: 0 1rpx 0 var(--color-border);
+}
+.nav-back {
+  position: absolute;
+  top: var(--cap-top, 48rpx);
+  left: var(--space-md);
+  width: var(--cap-h, 64rpx);
+  height: var(--cap-h, 64rpx);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  background: var(--glass-dark-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1rpx solid var(--glass-dark-border);
+  box-sizing: border-box;
+  transition: background-color 0.2s ease, transform 0.35s var(--ease-spring);
+}
+.nav-back:active {
+  transform: scale(0.9);
+  transition-duration: 0.08s;
+}
+.nav-back-chevron {
+  width: 18rpx;
+  height: 18rpx;
+  margin-left: 6rpx;
+  border-left: 4rpx solid var(--color-text-inverse);
+  border-bottom: 4rpx solid var(--color-text-inverse);
+  transform: rotate(45deg);
+}
+.detail-nav.solid .nav-back {
+  background: transparent;
+  border-color: transparent;
+}
+.detail-nav.solid .nav-back-chevron {
+  border-color: var(--color-text-main);
+}
+.nav-title {
+  position: absolute;
+  top: var(--cap-top, 48rpx);
+  left: 160rpx;
+  right: 160rpx;
+  height: var(--cap-h, 64rpx);
+  line-height: var(--cap-h, 64rpx);
+  text-align: center;
+  color: var(--color-text-main);
+  font-size: 32rpx;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.detail-nav.solid .nav-title {
+  opacity: 1;
 }
 #container {
   width: 750rpx;
   height: 100%;
   overflow: hidden;
 }
-#bg-big-circle {
+/* 精选照片铺满顶部（高度和 detailCat.js 的 HERO_HEIGHT_RPX 一致），底部圆角；translateZ 让 iOS 上圆角能裁住 swiper */
+.hero {
+  position: relative;
   width: 750rpx;
-  height: 470rpx;
-  background-color: var(--color-gray-light);
-  position: absolute;
-}
-#big-circle {
-  width: 1250rpx;
-  height: 1250rpx;
-  background-color: var(--color-hero-bg);
-  border-radius: 1250rpx;
-  position: absolute;
-  left: -250rpx;
-  top: -850rpx;
+  height: 600rpx;
+  overflow: hidden;
+  border-radius: 0 0 48rpx 48rpx;
+  transform: translateZ(0);
 }
 
-swiper {
+.hero-swiper {
   width: 750rpx;
-  height: 470rpx;
-  margin-top: 20rpx;
+  height: 600rpx;
+}
+
+/* 顶部压一层浅暗渐变，亮色照片上状态栏和返回按钮也看得清 */
+.hero::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 240rpx;
+  background: linear-gradient(rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0));
+  pointer-events: none;
 }
 
 .best-photo {
@@ -52,9 +121,8 @@ swiper {
 }
 
 swiper-item image {
-  width: 600rpx;
-  height: 450rpx;
-  border-radius: 15rpx;
+  width: 750rpx;
+  height: 600rpx;
 }
 /* 缺少封面图，显示占位图 */
 .cover-default {
@@ -66,9 +134,8 @@ swiper-item image {
 }
 /* 占位容器尺寸对齐真实图片 */
 .best-photo .cover-default {
-  width: 600rpx;
-  height: 450rpx;
-  border-radius: 15rpx;
+  width: 750rpx;
+  height: 600rpx;
 }
 
 .info {
@@ -529,14 +596,23 @@ swiper-item image {
   margin-bottom: 30rpx;
 }
 
+/* 点赞数：照片右下角的深色玻璃胶囊，避开底部圆角和指示点 */
 .best-photo .like-count {
   position: absolute;
-  bottom: 30rpx;
-  left: 50rpx;
-  color: var(--color-gray-light);
+  right: var(--space-lg);
+  bottom: 56rpx;
+  height: 56rpx;
+  padding: 0 20rpx;
+  border-radius: var(--radius-pill);
+  background: var(--glass-dark-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1rpx solid var(--glass-dark-border);
+  color: var(--color-text-inverse);
   display: flex;
   align-items: center;
   font-size: 26rpx;
+  font-weight: 600;
 }
 
 .like-logo {
