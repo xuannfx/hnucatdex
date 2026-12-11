@@ -12,6 +12,7 @@
   color: var(--color-black-light);
   font-size: var(--font-size-body);
   line-height: var(--form-button-height);
+  transition: transform 0.35s var(--ease-spring), background-color 0.2s ease;
 }
 
 .form-button::after {
@@ -25,6 +26,8 @@
 
 .form-button:active:not([disabled]) {
   background: var(--color-gray);
+  transform: scale(var(--press-scale));
+  transition-duration: 0.08s;
 }
 
 .form-button.primary:active:not([disabled]) {

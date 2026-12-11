@@ -1,44 +1,75 @@
+/* 悬浮胶囊 tabBar：浮在内容上方，左右和底部留白；高度与 app.wxss 的 --tab-bar-height 保持一致。
+ * 自定义 tabBar 拿不到 page 上的 CSS 变量，这里的数值都直接写死。
+ * 比例按系统悬浮 tabBar：两侧留白约 21px，底边离屏幕边缘也约 21px（压进底部安全区、仍在 Home 条上方），
+ * 胶囊和屏幕圆角同心；底色接近不透明的白，靠柔和投影浮起来，照片的杂色不会透上来。 */
 .tab-bar {
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 96rpx;
-  background: white;
+  left: 40rpx;
+  right: 40rpx;
+  bottom: max(28rpx, calc(env(safe-area-inset-bottom) - 26rpx));
+  height: 116rpx;
+  padding: 0 12rpx;
+  box-sizing: border-box;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: blur(32rpx) saturate(1.8);
+  backdrop-filter: blur(32rpx) saturate(1.8);
+  border: 1rpx solid rgba(43, 33, 28, 0.06);
+  box-shadow: 0 20rpx 56rpx -24rpx rgba(40, 25, 10, 0.35), 0 2rpx 12rpx rgba(40, 25, 10, 0.06);
   display: flex;
-  padding-bottom: max(16rpx, env(safe-area-inset-bottom));
+  align-items: center;
+  transition: opacity 0.2s ease, transform 0.3s ease;
 }
 
 .tab-bar.hidden {
   opacity: 0;
+  transform: translateY(24rpx);
+  pointer-events: none;
 }
 
+/* 旧版顶部分隔线，悬浮样式下不需要 */
 .tab-bar-border {
-  background-color: #dddddd;
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 1rpx;
-  transform: scaleY(0.5);
+  display: none;
 }
 
 .tab-bar-item {
   flex: 1;
-  text-align: center;
+  height: 100rpx;
   display: flex;
   justify-content: center;
   align-items: center;
   flex-direction: column;
-  height: 100rpx;
-  border-top: white;
+  color: #8a7d74;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 当前页只靠图标和文字区分：未选中图标淡一些，选中的图标不透明、文字暖墨加粗 */
+.tab-bar-item.active {
+  color: #2b211c;
+}
+
+.tab-bar-item:active {
+  transform: scale(0.92);
+  transition-duration: 0.08s;
 }
 
 .tab-bar-img {
-  width: 54rpx;
-  height: 54rpx;
+  width: 48rpx;
+  height: 48rpx;
+  opacity: 0.6;
+  transition: opacity 0.2s ease;
+}
+
+.tab-bar-item.active .tab-bar-img {
+  opacity: 1;
 }
 
 .tab-bar-title {
-  font-size: 20rpx;
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  line-height: 1.2;
+}
+
+.tab-bar-item.active .tab-bar-title {
+  font-weight: 600;
 }

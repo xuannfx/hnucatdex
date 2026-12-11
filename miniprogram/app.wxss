@@ -58,8 +58,14 @@ page {
   --color-bg-subtle: #faf6f0;
   /* 浅边框（列表分隔、卡片描边）。 */
   --color-border: #ebe3d8;
-  /* 自定义 tabBar 的实际高度，与 custom-tab-bar/index.wxss 保持一致：96rpx + 底部安全区（至少 16rpx） */
-  --tab-bar-height: calc(96rpx + max(16rpx, env(safe-area-inset-bottom)));
+  /* 自定义 tabBar 悬浮在内容上方：胶囊高 116rpx，底边离屏幕约 21px（压进安全区，仍在 Home 条上方）。
+   * --tab-bar-height 是 tab 页需要让出的总高度（再留 16rpx 呼吸），与 custom-tab-bar/index.wxss 保持一致。 */
+  --tab-bar-inset: max(28rpx, calc(env(safe-area-inset-bottom) - 26rpx));
+  --tab-bar-height: calc(132rpx + var(--tab-bar-inset));
+
+  /* 按压反馈：按下微缩，松手带一点回弹。 */
+  --press-scale: 0.97;
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /* 磨砂玻璃：浮在滚动内容上方的控件（搜索框等），半透明白 + 背景模糊 + 细描边。 */
   --glass-bg: rgba(255, 255, 255, 0.6);
