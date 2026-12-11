@@ -92,7 +92,7 @@ page {
   width: 750rpx;
   height: 600rpx;
   overflow: hidden;
-  border-radius: 0 0 48rpx 48rpx;
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
   transform: translateZ(0);
 }
 
@@ -249,7 +249,7 @@ swiper-item image {
   margin-left: auto;
   background-color: var(--color-primary-light);
   color: var(--color-primary-text);
-  border-radius: 20rpx;
+  border-radius: var(--radius-lg);
 }
 
 .badge-btn {
@@ -358,7 +358,7 @@ swiper-item image {
   font-size: 25rpx;
   height: 55rpx;
   box-sizing: border-box;
-  border-radius: 15rpx;
+  border-radius: var(--radius-md);
   /* background-color: var(--color-primary); */
   padding: 30rpx 30rpx;
 
@@ -406,7 +406,7 @@ swiper-item image {
   gap: 10rpx;
   justify-content: center;
   margin-bottom: 25rpx;
-  border-radius: 12rpx;
+  border-radius: var(--radius-md);
   overflow: hidden;
 }
 
@@ -452,7 +452,7 @@ swiper-item image {
   box-sizing: border-box;
   background-color: var(--color-gray-light);
   position: relative;
-  border-radius: 8rpx;
+  border-radius: var(--radius-sm);
   overflow: hidden;
 }
 
@@ -660,7 +660,7 @@ swiper-item image {
   flex-direction: column;
   align-items: center;
   padding: 10rpx 0;
-  border-radius: 20rpx;
+  border-radius: var(--radius-lg);
 }
 .relation-block.tap,
 .badge-item.tap {
@@ -716,7 +716,7 @@ swiper-item image {
   flex-direction: column;
   align-items: center;
   border: 4rpx solid transparent;
-  border-radius: 20rpx;
+  border-radius: var(--radius-lg);
   margin: 6rpx 2.5%;
   box-sizing: border-box;
   height: 180rpx;

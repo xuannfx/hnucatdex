@@ -95,7 +95,7 @@ page {
   font-size: 18rpx;
   background-color: var(--color-black-transparent);
   padding: 5rpx 10rpx;
-  border-radius: 10rpx;
+  border-radius: var(--radius-sm);
 }
 
 .info {

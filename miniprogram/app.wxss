@@ -134,12 +134,14 @@ page {
   --space-xl: 40rpx;
   --space-2xl: 48rpx;
   --space-section: 64rpx;
-  --radius-xs: 4rpx;
-  --radius-sm: 8rpx;
-  --radius-md: 12rpx;
-  --radius-lg: 16rpx;
-  --radius-xl: 24rpx;
-  --radius-modal: 40rpx;
+  /* 圆角：大容器圆角大，越往里越小，内层 ≈ 外层 − 内边距（同心）。
+   * xl 卡片约 26px；lg 卡片里的照片、气泡、中等块；md 卡片里的输入框、行；sm 小标签；xs 极小元素。 */
+  --radius-xs: 8rpx;
+  --radius-sm: 16rpx;
+  --radius-md: 24rpx;
+  --radius-lg: 32rpx;
+  --radius-xl: 48rpx;
+  --radius-modal: 56rpx;
   --radius-pill: 999rpx;
   /* 标签文字、可点击选项文字。 */
   --font-size-tag: 24rpx;

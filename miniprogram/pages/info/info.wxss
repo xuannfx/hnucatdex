@@ -122,7 +122,7 @@ page {
   justify-content: center;
   width: calc(50% - 15rpx);
   height: 100rpx;
-  border-radius: 15rpx;
+  border-radius: var(--radius-lg);
   box-shadow: 0rpx 1rpx 10rpx var(--color-ltblack-transparent);
   background-color: white;
   overflow: hidden;
