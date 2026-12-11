@@ -1,0 +1,28 @@
+// tab 页自定义导航栏（页面 json 需设 "navigationStyle": "custom"），样式与首页导航栏一致。
+// scrolled 由页面在滚动时传入（见 utils/page.js 的 navTitleOnScroll）。
+Component({
+  properties: {
+    title: { type: String, value: '' },
+    scrolled: { type: Boolean, value: false },
+  },
+  data: {
+    navH: 64,
+    capTop: 24,
+    capH: 32,
+    sideW: 96,
+  },
+  lifetimes: {
+    attached() {
+      const win = wx.getWindowInfo();
+      const capsule = wx.getMenuButtonBoundingClientRect();
+      const statusBar = win.statusBarHeight || 20;
+      const platform = (wx.getDeviceInfo ? wx.getDeviceInfo() : wx.getSystemInfoSync()).platform;
+      // 和系统导航栏同高：状态栏 + iOS 44 / 安卓 48，且不矮于胶囊
+      const rowHeight = platform === 'android' ? 48 : 44;
+      const navH = Math.max(statusBar + rowHeight, capsule.bottom + (capsule.top - statusBar));
+      // 标题右侧让出胶囊
+      const sideW = Math.max(0, win.windowWidth - capsule.left) + 8;
+      this.setData({ navH, capTop: capsule.top, capH: capsule.height, sideW });
+    },
+  },
+});

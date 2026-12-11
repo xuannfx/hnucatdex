@@ -1,0 +1,6 @@
+<!-- tab 页自定义导航栏：标题靠左、和胶囊同一行（与首页一致）；内容滚到导航栏下方后变磨砂底 + 细线 -->
+<view class="nt-bar {{scrolled ? 'scrolled' : ''}}" style="height: {{navH}}px;">
+  <view class="nt-title" style="top: {{capTop}}px; height: {{capH}}px; right: {{sideW}}px;" aria-role="heading">{{title}}</view>
+  <view class="nt-trailing" style="top: {{capTop}}px; height: {{capH}}px; right: {{sideW}}px;"><slot></slot></view>
+</view>
+<view class="nt-spacer" style="height: {{navH}}px;"></view>

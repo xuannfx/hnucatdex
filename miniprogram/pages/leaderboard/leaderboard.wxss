@@ -4,6 +4,9 @@
 page {
   height: 100%;
   background: var(--color-gray-light);
+  /* 自定义导航栏 + 频道栏 + 榜单：榜单占满剩余高度 */
+  display: flex;
+  flex-direction: column;
 }
 
 /* 榜单区高度 = 窗口 - 频道栏 - tabBar；swiper 必须给定高度才能滑动 */
@@ -12,7 +15,12 @@ page {
 }
 
 .rank-swiper {
-  height: calc(100vh - var(--thread-list-height) - var(--tab-bar-height));
+  flex: 1;
+  min-height: 0;
+}
+
+.thread-list {
+  flex-shrink: 0;
 }
 
 .thread-list {

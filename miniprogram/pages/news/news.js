@@ -2,7 +2,7 @@
 import { sleep, formatShortDate } from "../../utils/utils";
 import { text as text_cfg, science_imgs } from "../../config";
 import { checkAuth } from "../../utils/user";
-import { showTab, tabBarOnScroll } from "../../utils/page";
+import { showTab, tabBarOnScroll, navTitleOnScroll } from "../../utils/page";
 import { signCosUrl } from "../../utils/common";
 import { getCatBrief, catIdsOf } from "../../utils/cat";
 const share_text = text_cfg.app_name + ' - ' + text_cfg.science.share_tip;
@@ -75,6 +75,7 @@ Page({
   // 页面滚动：tabBar 跟随滚动方向收起 / 展开
   onPageScroll(e) {
     tabBarOnScroll(this, e.scrollTop);
+    navTitleOnScroll(this, e.scrollTop);
   },
 
   onShow: function () {

@@ -8,7 +8,7 @@ import {
 } from "../../utils/inter";
 import { getDateWithDiffHours, formatDate } from "../../utils/utils";
 import config from "../../config";
-import { showTab, tabBarOnScroll, setTabBarCollapsed } from "../../utils/page";
+import { showTab, tabBarOnScroll, setTabBarCollapsed, navTitleOnScroll } from "../../utils/page";
 import { signCosUrl } from "../../utils/common";
 import { getUserShowcase } from "../../utils/achievement";
 
@@ -361,6 +361,7 @@ Page({
   // 列表滚动：tabBar 跟随滚动方向收起 / 展开
   onListScroll(e) {
     tabBarOnScroll(this, e.detail.scrollTop);
+    navTitleOnScroll(this, e.detail.scrollTop);
   },
 
   async onSwiperChange(e) {
@@ -368,6 +369,8 @@ Page({
     // 换到另一个榜，各榜滚动位置不同，先展开 tabBar，滚动起点等下一次滚动事件重新计
     setTabBarCollapsed(this, false);
     this._tabCollapse.last = Infinity;
+    // 导航栏同理：先回到透明，新榜一滚动再按它自己的位置判断
+    if (this.data.navScrolled) this.setData({ navScrolled: false });
     this.activateThread(current);
   },
   async activateThread(index) {

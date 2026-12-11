@@ -6,6 +6,9 @@ page {
   height: 100%;
   overflow: hidden;
   background-color: var(--color-gray-light);
+  /* 自定义导航栏 + 列表：列表占满剩余高度 */
+  display: flex;
+  flex-direction: column;
 }
 
 .iconfont {
@@ -15,7 +18,8 @@ page {
 
 #comment-list {
   width: 750rpx;
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;

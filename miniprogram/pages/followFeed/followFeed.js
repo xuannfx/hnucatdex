@@ -15,7 +15,8 @@ import {
 } from "../../utils/cat";
 import {
   showTab,
-  tabBarOnScroll
+  tabBarOnScroll,
+  navTitleOnScroll
 } from "../../utils/page";
 
 import api from "../../utils/cloudApi";
@@ -161,6 +162,7 @@ Page({
   // 列表滚动：tabBar 跟随滚动方向收起 / 展开
   onListScroll(e) {
     tabBarOnScroll(this, e.detail.scrollTop);
+    navTitleOnScroll(this, e.detail.scrollTop);
   },
 
   onShow() {

@@ -1,0 +1,43 @@
+/* 导航栏：固定在顶部，未滚动时透明；滚动后换成磨砂材质 + 底部细线（滚动边缘效果） */
+.nt-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  background-color: transparent;
+  border-bottom: 1rpx solid transparent;
+  transition: background-color var(--duration-base, 250ms) ease, border-color var(--duration-base, 250ms) ease;
+}
+
+.nt-bar.scrolled {
+  background-color: var(--material-chrome, rgba(255, 251, 246, 0.82));
+  -webkit-backdrop-filter: var(--material-blur, blur(32rpx) saturate(1.8));
+  backdrop-filter: var(--material-blur, blur(32rpx) saturate(1.8));
+  border-bottom-color: rgba(43, 33, 28, 0.08);
+}
+
+/* 标题：与首页 .nav-title 同款，和胶囊同高、顶边对齐 */
+.nt-title {
+  position: absolute;
+  left: var(--space-lg, 32rpx);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--color-text-main, #2b211c);
+  font-size: 38rpx;
+  font-weight: 800;
+  letter-spacing: 2rpx;
+}
+
+/* 标题行右侧（胶囊左边）可放的小按钮 */
+.nt-trailing {
+  position: absolute;
+  display: flex;
+  align-items: center;
+}
+
+.nt-spacer {
+  flex-shrink: 0;
+}

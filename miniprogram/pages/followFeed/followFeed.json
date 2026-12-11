@@ -1,10 +1,12 @@
 {
   "usingComponents": {
+    "nav-title": "/components/navTitle/navTitle",
     "popup": "/components/popup/popup",
     "heart": "/packages/heart-button/heart",
     "achievement-unlock": "/components/achievementUnlock/achievementUnlock",
     "comment-paper": "/components/commentPaper/commentPaper",
     "popup-header": "/components/popupHeader/popupHeader"
   },
-  "navigationBarTitleText": "喵友圈"
+  "navigationBarTitleText": "喵友圈",
+  "navigationStyle": "custom"
 }

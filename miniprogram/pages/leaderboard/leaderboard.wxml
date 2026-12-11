@@ -1,3 +1,5 @@
+<nav-title title="榜单" scrolled="{{navScrolled}}" />
+
 <!-- 频道切换：四格平分，共用一根滑动指示条 -->
 <view class="thread-list">
   <view class='thread-item {{threadsActive == index? "active": ""}}' bindtap='fClickThread' data-index='{{index}}' wx:for="{{threads}}" wx:key="*this" aria-role="tab" aria-selected="{{threadsActive == index}}">{{item}}</view>

@@ -1,7 +1,9 @@
 {
   "usingComponents": {
+    "nav-title": "/components/navTitle/navTitle",
     "cat-chip": "/components/catChip/catChip"
   },
   "navigationBarTitleText": "猫抓板",
-  "enablePullDownRefresh": true
+  "enablePullDownRefresh": true,
+  "navigationStyle": "custom"
 }

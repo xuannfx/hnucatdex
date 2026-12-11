@@ -1,7 +1,7 @@
 // miniprogram/pages/info/info.js
 import { isManagerAsync } from "../../utils/user";
 import { text as text_cfg, mpcode_img } from "../../config";
-import { showTab, tabBarOnScroll } from "../../utils/page";
+import { showTab, tabBarOnScroll, navTitleOnScroll } from "../../utils/page";
 import { getNewBadgeCount } from "../../utils/achievement";
 import { checkUpdate, seenVersion } from "../../utils/version";
 import { signCosUrl, formatCount } from "../../utils/common";
@@ -331,6 +331,7 @@ Page({
   // 页面滚动：tabBar 跟随滚动方向收起 / 展开
   onPageScroll(e) {
     tabBarOnScroll(this, e.scrollTop);
+    navTitleOnScroll(this, e.scrollTop);
   },
 
   // 用 onShow 不用 onLoad，为了在返回这个页面时也能重新加载

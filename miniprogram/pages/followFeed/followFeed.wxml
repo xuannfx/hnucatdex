@@ -15,6 +15,8 @@
   </view>
 </template>
 
+<nav-title title="喵友圈" scrolled="{{navScrolled}}" />
+
 <scroll-view id="comment-list" scroll-y="true" bindscroll="onListScroll" bindscrolltolower='loadMoreFeed' enable-back-to-top="true" enable-flex="1" refresher-enabled="{{true}}" refresher-triggered="{{refreshing}}" bindrefresherrefresh="onPullDownRefresh">
 
   <scroll-view scroll-x="true" enable-flex="true" show-scrollbar="false" enhanced="true" class="story-bar" wx:if="{{followCats && followCats.length > 0}}">

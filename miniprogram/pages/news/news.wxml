@@ -1,3 +1,5 @@
+<nav-title title="猫抓板" scrolled="{{navScrolled}}" />
+
 <view class='loading' wx:if='{{updateRequest}}'>
   <image src='/pages/public/images/system/loading.gif'></image>
 </view>

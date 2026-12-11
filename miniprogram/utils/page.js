@@ -91,6 +91,12 @@ function tabBarOnScroll(page, scrollTop) {
   setTabBarCollapsed(page, dy > 0);
 }
 
+// tab 页导航栏：内容滚过 threshold（px）后变磨砂底。只在状态翻转时 setData
+function navTitleOnScroll(page, scrollTop, threshold = 4) {
+  const scrolled = scrollTop > threshold;
+  if (scrolled !== !!page.data.navScrolled) page.setData({ navScrolled: scrolled });
+}
+
 function setTabBarCollapsed(page, collapsed) {
   const s = tabCollapseState(page);
   if (s.collapsed === collapsed) {
@@ -120,6 +126,7 @@ module.exports = {
   showTab,
   tabBarOnScroll,
   setTabBarCollapsed,
+  navTitleOnScroll,
   getCurrentPath,
   toSettings,
 }
