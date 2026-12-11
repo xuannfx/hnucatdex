@@ -4,6 +4,19 @@
   <!-- 搜索猫咪 -->
   <view class="search-box">
     <search-bar placeholder='{{text_cfg.genealogy.search_tip}}' value='{{searchKeyword}}' bind:input='onSearchInput' bind:confirm='searchCat'></search-bar>
+    <!-- 猫咪搜索结果：挂在搜索框下方 -->
+    <view class="search-results {{(!searchResults || searchResults.length === 0) ? 'empty' : ''}}" wx:if="{{showSearchResults}}">
+      <block wx:if="{{searchResults && searchResults.length > 0}}">
+        <view class="search-cat" wx:for="{{searchResults}}" wx:key="_id" bindtap="selectCat" data-id="{{item._id}}">
+          <image class="search-cat-avatar" mode="aspectFill" src="{{item.avatar.photo_compressed || item.avatar.photo_id}}"></image>
+          <view class="search-cat-info">
+            <view class="search-cat-name">{{item.name}}</view>
+            <view class="search-cat-details">{{item.campus}} {{item.area}}</view>
+          </view>
+        </view>
+      </block>
+      <view class="empty-message" wx:else>未找到匹配的猫猫</view>
+    </view>
   </view>
 
   <!-- 选项卡切换 -->
@@ -72,20 +85,6 @@
       <view class="iconfont {{activeTab === 'info' && (selectedCat || isNewMode) ? 'icon-check' : 'icon-circle-plus'}} cat-manage-action"
             bindtap="handleActionButtonClick"></view>
     </view>
-  </view>
-
-  <!-- 猫咪搜索结果 -->
-  <view class="search-results {{(!searchResults || searchResults.length === 0) ? 'empty' : ''}}" wx:if="{{showSearchResults}}">
-    <block wx:if="{{searchResults && searchResults.length > 0}}">
-      <view class="search-cat" wx:for="{{searchResults}}" wx:key="_id" bindtap="selectCat" data-id="{{item._id}}">
-        <image class="search-cat-avatar" mode="aspectFill" src="{{item.avatar.photo_compressed || item.avatar.photo_id}}"></image>
-        <view class="search-cat-info">
-          <view class="search-cat-name">{{item.name}}</view>
-          <view class="search-cat-details">{{item.campus}} {{item.area}}</view>
-        </view>
-      </view>
-    </block>
-    <view class="empty-message" wx:else>未找到匹配的猫猫</view>
   </view>
 
   <!-- 提示信息 -->

@@ -295,7 +295,6 @@
     <image class="icon" src='/pages/public/images/button/plus.svg'></image>
   </view>
   <popup show="{{showFunc}}" bind:close="closeFunction">
-    <button class="withdrawbtn" bindtap="closeFunction" hover-class="withdraw-hover" aria-label="收起操作菜单"><image class="withdraw" src="/pages/public/images/button/withdraw.png" mode="aspectFit"></image></button>
     <view class="buttons"> 
       <view class="button" bindtap='toComment'>
         <image class="icon" src='/pages/public/images/button/comment.svg'></image>

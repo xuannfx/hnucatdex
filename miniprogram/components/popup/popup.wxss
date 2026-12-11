@@ -40,6 +40,18 @@
   transition: transform var(--duration-sheet) var(--ease-drawer);
 }
 
+/* 往上拖时面板整体上移，下方补一段同色底，避免底边露出缺口 */
+.popup-container.bottom .popup-panel::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  /* 往上压 2rpx 和面板重叠，避免接缝处出现细线 */
+  top: calc(100% - 2rpx);
+  height: 50vh;
+  background-color: inherit;
+}
+
 .popup-header-area {
   /* 不裁切：允许装饰元素（如新闻弹窗的小猫）伸出弹窗 */
   position: relative;

@@ -9,6 +9,7 @@
 
 /* 搜索框 */
 .search-box {
+  position: relative;
   width: 100%;
   box-sizing: border-box;
   padding: var(--space-lg);
@@ -154,45 +155,59 @@
   font-size: 55rpx;
 }
 
-/* 搜索结果 */
+/* 搜索结果：样式和首页「排序与筛选」卡片一致——同样的圆角、浮层阴影、内边距和圆角行，
+   从搜索栏下方轻轻落下（淡入 + 上移 12rpx + 0.97 倍），没有分割线 */
 .search-results {
+  /* 相对搜索框定位：紧贴搜索栏下沿，左右和搜索栏对齐 */
   position: absolute;
-  top: 120rpx;
-  left: 30rpx;
-  right: 30rpx;
-  background-color: var(--color-surface);
-  border-radius: 20rpx;
-  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.1);
+  top: calc(100% - var(--space-lg) + var(--space-xs));
+  left: var(--space-lg);
+  right: var(--space-lg);
+  z-index: 1000;
+  box-sizing: border-box;
   max-height: 620rpx;
   overflow-y: auto;
-  z-index: 1000;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-float);
+  transform-origin: top center;
+  animation: search-results-in var(--duration-base) var(--ease-out) both;
 }
 
-/* 搜索结果为空时的样式 */
+@keyframes search-results-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12rpx) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 搜索结果为空 */
 .search-results.empty {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 40rpx;
   min-height: 120rpx;
+  padding: var(--space-lg);
 }
 
 .search-results .empty-message {
   color: var(--color-gray-max);
-  font-size: 28rpx;
+  font-size: var(--font-size-callout);
   text-align: center;
 }
 
-/* 搜索结果项 */
+/* 搜索结果项：圆角行，按下即时出浅底 */
 .search-cat {
   display: flex;
   align-items: center;
-  padding: 20rpx;
-  border-bottom: 1rpx solid var(--color-gray-normal);
-}
-
-.search-cat:last-child {
-  border-bottom: none;
+  gap: var(--space-md);
+  padding: var(--space-sm);
+  border-radius: var(--radius-lg);
 }
 
 .search-cat:active {
@@ -200,25 +215,26 @@
 }
 
 .search-cat-avatar {
+  flex-shrink: 0;
   width: 80rpx;
   height: 80rpx;
-  border-radius: 40rpx;
-  margin-right: 20rpx;
+  border-radius: 50%;
   background-color: var(--color-gray-normal);
 }
 
 .search-cat-info {
   flex: 1;
+  min-width: 0;
 }
 
 .search-cat-name {
-  font-size: 28rpx;
+  font-size: var(--font-size-body);
   color: var(--color-black-light);
-  margin-bottom: 6rpx;
 }
 
 .search-cat-details {
-  font-size: 24rpx;
+  margin-top: var(--space-xs);
+  font-size: var(--font-size-footnote);
   color: var(--color-gray-max);
 }
 

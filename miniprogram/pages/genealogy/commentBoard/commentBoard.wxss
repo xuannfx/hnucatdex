@@ -134,8 +134,11 @@ page {
 
   background-color: var(--color-white-dark);
   color: var(--color-black-light);
-  padding: 18rpx 20rpx;
-  border-radius: 10rpx;
+  /* 上下内边距 + 行高 = 88rpx，单行时文字（含 placeholder）正好垂直居中。
+     iOS 原生 textarea 自带一圈内边距（模拟器没有），wxml 里用 disable-default-padding 去掉，否则真机会被撑高 */
+  padding: var(--space-md) var(--space-lg);
+  /* 单行时是胶囊（高 88rpx，半径 44），和右侧发送按钮、首页搜索框一致；多行撑高后四角保持同一弧度 */
+  border-radius: var(--radius-xl);
 
   font-size: 30rpx;
   line-height: 30rpx;

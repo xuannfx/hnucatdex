@@ -31,7 +31,7 @@
         <image class="comment-profile-avatar" src="{{user.userInfo.avatarUrl || '/pages/public/images/system/user.png'}}" mode="aspectFill" />
         <text class="iconfont icon-edit comment-profile-mark"></text>
       </button>
-      <textarea id="comment-input" value="{{comment_input}}" auto-height="{{true}}" show-confirm-bar="{{false}}" maxlength="300" placeholder="{{text_cfg.comment_board.comment_tip}}" adjust-position="{{false}}" bindfocus="commentFocus" bindblur="commentBlur" bindinput="commentInput"></textarea>
+      <textarea id="comment-input" value="{{comment_input}}" auto-height="{{true}}" disable-default-padding="{{true}}" show-confirm-bar="{{false}}" maxlength="300" placeholder="{{text_cfg.comment_board.comment_tip}}" adjust-position="{{false}}" bindfocus="commentFocus" bindblur="commentBlur" bindinput="commentInput"></textarea>
     </view>
     <view class="bottom-line">
       <view class="color-label">颜色</view>

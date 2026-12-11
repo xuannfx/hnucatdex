@@ -18,22 +18,22 @@
 }
 
 .search-cat-info {
-  margin-left: 15rpx;
+  margin-left: var(--space-sm);
   flex: 1;
 }
 
 .search-cat-name {
-  font-size: 28rpx;
+  font-size: var(--font-size-callout);
   color: var(--color-black-min);
 }
 
 .search-cat-location {
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
   color: var(--color-gray-dark);
 }
 
 .search-cat-tag {
-  padding: 4rpx 14rpx;
+  padding: var(--space-xxs) var(--space-sm);
   border-radius: var(--radius-pill);
   background-color: var(--color-gray-light);
   color: var(--color-black-min);
