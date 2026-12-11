@@ -17,7 +17,7 @@
 .owner-row {
   display: flex;
   align-items: center;
-  gap: 12rpx;
+  gap: var(--space-sm);
 }
 .owner-input-wrap {
   position: relative;
@@ -26,7 +26,7 @@
 }
 .owner-input {
   width: 100%;
-  padding-right: 60rpx;
+  padding-right: var(--space-section);
 }
 .owner-clear {
   position: absolute;
@@ -58,7 +58,7 @@
   color: var(--color-text-onPrimary);
 }
 .user-picker {
-  margin-top: 12rpx;
+  margin-top: var(--space-sm);
   padding: var(--space-sm);
   border-radius: var(--radius-md);
   background: var(--color-gray-light);
@@ -67,8 +67,8 @@
   box-sizing: border-box;
   width: 100%;
   height: 72rpx;
-  padding: 0 20rpx;
-  margin-bottom: 12rpx;
+  padding: 0 var(--space-md);
+  margin-bottom: var(--space-sm);
   border-radius: var(--radius-md);
   background: var(--color-surface);
   font-size: var(--font-size-chip);
@@ -81,7 +81,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  padding: 14rpx var(--space-xs);
+  padding: var(--space-sm) var(--space-xs);
   border-bottom: 1rpx solid var(--color-border);
 }
 .user-picker-item:last-child {
@@ -95,12 +95,12 @@
   flex-shrink: 0;
 }
 .user-picker-name {
-  font-size: 27rpx;
+  font-size: var(--font-size-callout);
   color: var(--color-black-light);
 }
 .user-picker-tip {
-  padding: 28rpx 0;
+  padding: var(--space-lg) 0;
   text-align: center;
-  font-size: 25rpx;
+  font-size: var(--font-size-subhead);
   color: var(--color-gray-max);
 }

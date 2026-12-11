@@ -9,32 +9,32 @@
 
 .no-auth {
   text-align: center;
-  padding: 100rpx 0;
+  padding: var(--space-empty) 0;
   color: var(--color-gray-max);
 }
 
 .no-auth-icon {
   font-size: 80rpx;
-  margin-bottom: 20rpx;
-  animation: bounceIn 0.6s ease;
+  margin-bottom: var(--space-md);
+  animation: bounceIn var(--duration-sheet) var(--ease-out) both;
 }
 
 .no-auth-text {
-  font-size: 28rpx;
+  font-size: var(--font-size-callout);
   white-space: nowrap;
 }
 
 .no-auth-btn {
   width: 45%;
-  font-size: 30rpx;
+  font-size: var(--font-size-headline);
   box-sizing: border-box;
   background-color: var(--color-gray-normal);
   color: var(--color-black-light);
-  margin-top: 20rpx;
+  margin-top: var(--space-md);
   justify-content: center;
   align-items: center;
   display: inline-flex;
-  border-radius: 50rpx;
+  border-radius: var(--radius-pill);
 }
 .no-auth-btn::after {
   border: none;
@@ -43,13 +43,6 @@
 @keyframes bounceIn {
   from {
     opacity: 0;
-    transform: scale(0.3);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.05);
-  }
-  70% {
     transform: scale(0.9);
   }
   to {

@@ -6,7 +6,7 @@
 .page {
   box-sizing: border-box;
   /* 不再撑满 100vh：页面顶部已有导航栏占位，再撑 100vh 会多出一个导航栏高度可滚、底部露出空白；底色由全局 page 背景提供 */
-  padding: 24rpx 24rpx 60rpx;
+  padding: var(--space-md) var(--space-md) var(--space-section);
   background: var(--color-gray-light);
 }
 
@@ -16,32 +16,32 @@
 }
 
 .state-tip {
-  padding: 120rpx 0;
+  padding: var(--space-empty) 0;
   text-align: center;
-  font-size: 28rpx;
+  font-size: var(--font-size-callout);
   color: var(--color-gray-max);
 }
 
 .retry-btn {
   display: inline-block;
-  margin-top: 24rpx;
-  padding: 14rpx 44rpx;
-  border-radius: 999rpx;
-  font-size: 26rpx;
+  margin-top: var(--space-md);
+  padding: var(--space-sm) var(--space-2xl);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-subhead);
   color: var(--color-text-onPrimary);
   background: var(--color-primary);
 }
 
 .record-card,
 .photo-card {
-  padding: 28rpx 30rpx;
-  border-radius: 20rpx;
+  padding: var(--space-lg) var(--space-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-surface);
   box-shadow: var(--shadow-hairline);
 }
 
 .photo-card {
-  margin-top: 24rpx;
+  margin-top: var(--space-md);
 }
 
 .record-head {
@@ -51,13 +51,13 @@
 }
 
 .record-date {
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   color: var(--color-gray-max);
 }
 
 .record-title {
-  margin-top: 16rpx;
-  font-size: 36rpx;
+  margin-top: var(--space-sm);
+  font-size: var(--font-size-title3);
   font-weight: 600;
   line-height: 1.4;
   color: var(--color-black-light);
@@ -65,16 +65,16 @@
 }
 
 .info-list {
-  margin-top: 24rpx;
-  padding-top: 8rpx;
+  margin-top: var(--space-md);
+  padding-top: var(--space-xs);
   border-top: 1rpx solid var(--color-gray-normal);
 }
 
 .info-row {
   display: flex;
   align-items: flex-start;
-  margin-top: 16rpx;
-  font-size: 28rpx;
+  margin-top: var(--space-sm);
+  font-size: var(--font-size-callout);
   line-height: 1.6;
 }
 
@@ -102,16 +102,16 @@
 }
 
 .photo-title {
-  font-size: 30rpx;
+  font-size: var(--font-size-headline);
   font-weight: 600;
   color: var(--color-black-light);
 }
 
 .photo-count {
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   color: var(--color-gray-max);
 }
 
 .photo-grid {
-  margin-top: 20rpx;
+  margin-top: var(--space-md);
 }

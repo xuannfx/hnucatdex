@@ -1,16 +1,16 @@
 .admin-page-hint {
-  margin-bottom: 24rpx;
-  padding: 0 4rpx;
+  margin-bottom: var(--space-md);
+  padding: 0 var(--space-xxs);
   color: var(--color-gray-max);
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   line-height: 1.5;
 }
 
 .admin-segments {
   display: flex;
-  margin-bottom: 24rpx;
-  padding: 6rpx;
-  border-radius: 18rpx;
+  margin-bottom: var(--space-md);
+  padding: var(--space-xs);
+  border-radius: var(--radius-pill);
   background: var(--color-gray-normal);
 }
 
@@ -19,9 +19,9 @@
   min-width: 0;
   height: 68rpx;
   line-height: 68rpx;
-  border-radius: 14rpx;
+  border-radius: var(--radius-pill);
   color: var(--color-gray-max);
-  font-size: 26rpx;
+  font-size: var(--font-size-subhead);
   text-align: center;
 }
 
@@ -33,4 +33,4 @@
 }
 
 /* 分段导航中的待办数。 */
-.segment-count { display: inline-flex; align-items: center; justify-content: center; min-width: 32rpx; height: 32rpx; box-sizing: border-box; margin-left: var(--space-xs); padding: 0 var(--space-xs); border-radius: var(--radius-pill); background: var(--color-red); color: var(--color-text-inverse); font-size: 22rpx; font-weight: 500; line-height: 1; vertical-align: middle; }
+.segment-count { display: inline-flex; align-items: center; justify-content: center; min-width: 32rpx; height: 32rpx; box-sizing: border-box; margin-left: var(--space-xs); padding: 0 var(--space-xs); border-radius: var(--radius-pill); background: var(--color-red); color: var(--color-text-inverse); font-size: var(--font-size-caption1); font-weight: 500; line-height: 1; vertical-align: middle; }

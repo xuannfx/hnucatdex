@@ -8,7 +8,7 @@ page {
 .bd-item {
   display: flex;
   flex-direction: row;
-  margin: 10rpx 0;
+  margin: var(--space-xs) 0;
   align-items: center;
   gap: var(--space-sm);
 }
@@ -35,11 +35,11 @@ page {
 
 .badge-name {
   overflow-wrap: anywhere;
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
 }
 
 .badge-level {
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
 }
 
 .badge-desc {
@@ -99,7 +99,7 @@ page {
   height: 30rpx;
   flex-shrink: 0;
   border-radius: 100%;
-  margin-right: 10rpx;
+  margin-right: var(--space-xs);
   display: inline-block;
 }
 

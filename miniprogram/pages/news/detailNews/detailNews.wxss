@@ -70,7 +70,7 @@ page,
   display: block;
   width: 165.9rpx;
   height: 90.3rpx;
-  margin: 40rpx auto var(--space-sm);
+  margin: var(--space-xl) auto var(--space-sm);
 }
 
 .album {

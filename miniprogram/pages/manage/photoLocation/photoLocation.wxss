@@ -18,7 +18,7 @@ page {
 /* 页签里的计数：同一个数不再在页面上出现第二次 */
 .segment-num {
   margin-left: var(--space-xs);
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
   opacity: 0.8;
 }
 
@@ -78,7 +78,7 @@ page {
   align-items: center;
   justify-content: center;
   color: var(--color-gray-max);
-  font-size: 20rpx;
+  font-size: var(--font-size-caption2);
 }
 
 /* 锚点标：照片右下角的定位图钉，点开看说明 */

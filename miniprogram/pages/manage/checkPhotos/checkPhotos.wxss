@@ -5,7 +5,7 @@
 
 page {
   width: 750rpx;
-  padding: 35rpx 35rpx 160rpx 35rpx;
+  padding: var(--space-lg) var(--space-lg) 160rpx var(--space-lg);
   box-sizing: border-box;
   background: var(--color-gray-light);
 }
@@ -13,7 +13,7 @@ page {
 button {
   width: 47%;
   display: inline-block;
-  font-size: 30rpx;
+  font-size: var(--font-size-headline);
   box-sizing: border-box;
 }
 
@@ -28,7 +28,7 @@ button + button {
 }
 
 button.long {
-  margin: 20rpx 0 0 0;
+  margin: var(--space-md) 0 0 0;
   width: 100%;
 }
 
@@ -39,15 +39,15 @@ button.long {
 }
 
 image {
-  border-radius: 10rpx;
+  border-radius: var(--radius-sm);
   width: 210rpx;
   height: 210rpx;
   background-color: var(--color-gray-light);
-  margin-top: 10rpx;
+  margin-top: var(--space-xs);
 }
 
 .review-card .info-box .info {
-  margin-left: 20rpx;
+  margin-left: var(--space-md);
 }
 .review-card .label.user { color: var(--color-gray-max); line-height: 1.7; }
 .review-card .info-box > image { flex-shrink: 0; margin-top: 0; }
@@ -55,12 +55,12 @@ image {
 .card-actions .review-option.danger { margin-right: auto; }
 
 .label {
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   font-weight: 300;
 }
 
 .label.user.shotTime{
-  margin-bottom: 20rpx;
+  margin-bottom: var(--space-md);
 }
 
 
@@ -75,7 +75,7 @@ image {
 /* 提示选择 */
 .tip {
   width: 100%;
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   color: var(--color-gray-dark);
   text-align: center;
 }
@@ -97,16 +97,16 @@ image {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 10rpx;
+  margin-bottom: var(--space-xs);
 }
 
 .history-summary {
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   color: var(--color-gray-dark);
 }
 
 .img-toggle {
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   color: var(--color-gray-dark);
 }
 
@@ -125,14 +125,14 @@ image {
 
 .img-deleted,
 .img-hidden {
-  border-radius: 10rpx;
+  border-radius: var(--radius-sm);
   background-color: var(--color-gray-light);
   color: var(--color-gray-dark);
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: 10rpx;
+  margin-top: var(--space-xs);
 }
 
 /* 可点击加载单张图片 */

@@ -37,16 +37,16 @@
 }
 
 .face-label {
-  margin-top: 14rpx;
+  margin-top: var(--space-sm);
   text-align: center;
   color: var(--color-gray-max);
-  font-size: 23rpx;
+  font-size: var(--font-size-footnote);
   line-height: 1.5;
 }
 
 .auto-back {
   color: var(--color-gray-max);
-  font-size: 23rpx;
+  font-size: var(--font-size-footnote);
 }
 
 /* 名称文字色 */
@@ -59,24 +59,24 @@
 }
 
 .preview-name {
-  font-size: 32rpx;
+  font-size: var(--font-size-headline);
   font-weight: 600;
 }
 
 /* 同「我的成就」卡片右侧的 .achv-cur */
 .preview-pill {
   flex-shrink: 0;
-  padding: 7rpx 20rpx;
+  padding: var(--space-xs) var(--space-md);
   border-radius: var(--radius-pill);
   color: var(--color-gray-max);
   background: var(--color-gray-light);
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
 }
 
 .color-dot {
   width: 22rpx;
   height: 22rpx;
-  margin-right: 10rpx;
+  margin-right: var(--space-xs);
   border-radius: 50%;
   box-shadow: inset 0 0 0 1rpx rgba(0, 0, 0, 0.12);
 }
@@ -99,7 +99,7 @@
   flex-shrink: 0;
   width: 64rpx;
   color: var(--color-gray-max);
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
 }
 
 .hsl-slider {
@@ -159,7 +159,7 @@
 }
 .iconfont.path-sep {
   flex-shrink: 0;
-  padding-bottom: 20rpx;
+  padding-bottom: var(--space-md);
   color: var(--color-gray-max);
   font-size: var(--font-size-section);
   line-height: 48rpx;
@@ -183,9 +183,9 @@
 .clear-cat {
   flex-shrink: 0;
   margin: -16rpx;
-  padding: 16rpx;
+  padding: var(--space-sm);
   color: var(--color-gray-max);
-  font-size: 28rpx;
+  font-size: var(--font-size-callout);
 }
 /* 锁定类标签：规则已锁定、已有人获得，统一浅灰底加锁图标 */
 .lock-tag {
@@ -193,7 +193,7 @@
   color: var(--color-gray-max);
 }
 .lock-tag .iconfont {
-  margin-right: 6rpx;
+  margin-right: var(--space-xs);
   font-size: 22rpx;
 }
 .rule-preview {

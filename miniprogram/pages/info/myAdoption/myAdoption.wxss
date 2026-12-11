@@ -9,18 +9,18 @@
 }
 .empty {
   text-align: center;
-  padding: 120rpx 0;
+  padding: var(--space-empty) 0;
 }
 
 .empty-text {
-  font-size: 32rpx;
+  font-size: var(--font-size-headline);
   color: var(--color-black-min);
 }
 
 .empty-tip {
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   color: var(--color-gray-max);
-  margin-top: 16rpx;
+  margin-top: var(--space-sm);
 }
 
 .card-header {
@@ -38,33 +38,33 @@
 }
 
 .apply-time {
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   color: var(--color-gray-max);
-  margin-top: 12rpx;
+  margin-top: var(--space-sm);
 }
 
 .review-note {
   font-size: var(--font-size-body);
   color: var(--color-black-min);
   background: var(--color-gray-light);
-  border-radius: 12rpx;
-  padding: 16rpx;
-  margin-top: 16rpx;
+  border-radius: var(--radius-md);
+  padding: var(--space-sm);
+  margin-top: var(--space-sm);
   line-height: 1.7;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .timeline {
-  margin-top: 24rpx;
+  margin-top: var(--space-md);
   border-top: 1rpx solid var(--color-gray-normal);
-  padding-top: 24rpx;
+  padding-top: var(--space-md);
 }
 
 .timeline-item {
   display: flex;
   position: relative;
-  padding-bottom: 28rpx;
+  padding-bottom: var(--space-lg);
 }
 
 .timeline-item::before {
@@ -86,7 +86,7 @@
   height: 20rpx;
   border-radius: 50%;
   background: var(--color-gray);
-  margin-right: 24rpx;
+  margin-right: var(--space-md);
   flex-shrink: 0;
 }
 
@@ -99,19 +99,19 @@
 }
 
 .step-status {
-  font-size: 28rpx;
+  font-size: var(--font-size-callout);
   color: var(--color-black-light);
   font-weight: 500;
 }
 
 .step-note {
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   color: var(--color-black-min);
-  margin-top: 6rpx;
+  margin-top: var(--space-xs);
 }
 
 .step-time {
   font-size: var(--font-size-caption);
   color: var(--color-gray-max);
-  margin-top: 6rpx;
+  margin-top: var(--space-xs);
 }

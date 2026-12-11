@@ -30,7 +30,7 @@ page {
   width: 100%;
   text-align: center;
   color: var(--color-gray-max);
-  font-size: 26rpx;
+  font-size: var(--font-size-subhead);
   z-index: 50;
 }
 
@@ -61,11 +61,7 @@ page {
   height: 0;
   overflow: visible;
   z-index: 20;
-  transition:
-    opacity 0.3s,
-    transform 0.3s,
-    left 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
-    top 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: opacity var(--duration-base) ease, transform var(--duration-base) var(--ease-out), left var(--duration-sheet) var(--ease-spring), top var(--duration-sheet) var(--ease-spring);
 }
 
 .avatar-box {
@@ -81,9 +77,7 @@ page {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition:
-    transform 0.3s,
-    opacity 0.3s;
+  transition: transform var(--duration-base) var(--ease-out), opacity var(--duration-base) ease;
   z-index: 1;
 }
 
@@ -112,10 +106,10 @@ page {
   right: 0;
   background: var(--color-primary);
   color: var(--color-text-onPrimary);
-  font-size: 20rpx;
+  font-size: var(--font-size-caption2);
   min-width: 32rpx;
   height: 32rpx;
-  border-radius: 16rpx;
+  border-radius: var(--radius-pill);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -129,11 +123,11 @@ page {
   left: 0;
   top: 0;
   transform: translate(-50%, calc(var(--size) / 2 + var(--gap, 10rpx)));
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
   color: var(--text-main);
   background: var(--color-surface);
-  padding: 4rpx 12rpx;
-  border-radius: 10rpx;
+  padding: var(--space-xxs) var(--space-sm);
+  border-radius: var(--radius-sm);
   box-shadow: var(--shadow-hairline);
   font-weight: bold;
   white-space: nowrap;
@@ -164,9 +158,7 @@ page {
   transform-origin: 0 50%;
   z-index: 1;
   pointer-events: none;
-  transition:
-    opacity 0.3s,
-    width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: opacity var(--duration-base) ease, width var(--duration-sheet) var(--ease-spring);
 }
 .line.dashed {
   background: transparent;
@@ -179,10 +171,10 @@ page {
   top: 50%;
 }
 .label {
-  font-size: 18rpx;
+  font-size: var(--font-size-caption2);
   background: var(--color-surface);
-  padding: 2rpx 8rpx;
-  border-radius: 8rpx;
+  padding: 2rpx var(--space-xs);
+  border-radius: var(--radius-xs);
   color: var(--text-sub);
   border: 1rpx solid var(--color-graph-node-border);
   max-width: 220rpx;
@@ -306,7 +298,7 @@ page {
 .sheet-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 20rpx;
+  gap: var(--space-md);
   align-content: flex-start;
   /* padding: 0 20rpx; */
 }
@@ -314,9 +306,9 @@ page {
   flex: 0 0 calc(50% - 10rpx);
   margin: 0;
   background: var(--color-surface);
-  border-radius: 20rpx;
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-hairline);
-  padding: 16rpx;
+  padding: var(--space-sm);
   display: flex;
   align-items: center;
   box-sizing: border-box;
@@ -331,11 +323,11 @@ page {
 }
 .sheet-card-info {
   flex: 1;
-  margin-left: 16rpx;
+  margin-left: var(--space-sm);
   min-width: 0;
 }
 .sheet-card-name {
-  font-size: 28rpx;
+  font-size: var(--font-size-callout);
   /* color: var(--color-primary-text); */
   white-space: nowrap;
   overflow: hidden;
@@ -344,7 +336,7 @@ page {
   max-width: 100%;
 }
 .relation-tag {
-  margin-top: 8rpx;
+  margin-top: var(--space-xs);
 }
 
 /* 重置 */
@@ -357,9 +349,9 @@ page {
   backdrop-filter: blur(3rpx);
   color: var(--color-primary-text);
   border: 1rpx solid var(--color-primary-text);
-  font-size: 26rpx;
-  padding: 16rpx 28rpx;
-  border-radius: 999rpx;
+  font-size: var(--font-size-subhead);
+  padding: var(--space-sm) var(--space-lg);
+  border-radius: var(--radius-pill);
   box-shadow: var(--shadow-card-strong);
 }
 
@@ -372,9 +364,9 @@ page {
   z-index: 50;
   background: rgba(255, 255, 255, 0.9);
   color: var(--text-sub);
-  font-size: 26rpx;
-  padding: 12rpx 20rpx;
-  border-radius: 999rpx;
+  font-size: var(--font-size-subhead);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-pill);
   box-shadow: var(--shadow-card);
 }
 

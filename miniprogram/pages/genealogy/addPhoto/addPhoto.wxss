@@ -10,10 +10,10 @@
 
 .location-clear {
   margin: -12rpx -12rpx -12rpx 0;
-  padding: 12rpx;
+  padding: var(--space-sm);
   background: transparent;
   color: var(--color-gray-max);
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   line-height: 1.5;
   text-decoration: underline;
 }

@@ -8,14 +8,14 @@
   justify-content: center;
 }
 .h-filter-item.long {
-  margin: 20rpx 10rpx;
+  margin: var(--space-md) var(--space-xs);
 }
 
 .tip {
   width: 100%;
   text-align: center;
   color: var(--color-gray-dark);
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
 }
 
 .badge-sections {
@@ -34,7 +34,7 @@
 .badge-img {
   width: 120rpx;
   height: 120rpx;
-  border-radius: 20rpx;
+  border-radius: var(--radius-md);
   flex-shrink: 0;
 }
 
@@ -46,16 +46,16 @@
 
 .badge-name {
   overflow-wrap: anywhere;
-  font-size: 28rpx;
+  font-size: var(--font-size-callout);
 }
 
 .badge-desc {
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
   color: var(--color-black-transparent);
 }
 
 .badge-to-detail {
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
   flex-shrink: 0;
   white-space: nowrap;
   text-decoration: underline;
@@ -80,7 +80,7 @@
   height: 80rpx;
   flex-shrink: 0;
   border-radius: 100%;
-  margin-left: 20rpx;
+  margin-left: var(--space-md);
   background-position: center center;
   background-repeat: no-repeat;
   background-size: 70% 70%;
@@ -90,7 +90,7 @@
 .badge-cat-order {
   width: 30rpx;
   flex-shrink: 0;
-  font-size: 28rpx;
+  font-size: var(--font-size-callout);
   color: var(--color-gray-dark);
 }
 
@@ -109,15 +109,15 @@
 
 .badge-cat-name {
   overflow-wrap: anywhere;
-  font-size: 30rpx;
+  font-size: var(--font-size-headline);
 }
 
 .badge-cat-campus {
-  font-size: 20rpx;
+  font-size: var(--font-size-caption2);
   color: var(--color-gray-dark);
 }
 .badge-cat-habit {
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
   color: var(--color-gray-max);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -128,12 +128,12 @@
   text-align: right;
   width: 40rpx;
   flex-shrink: 0;
-  font-size: 28rpx;
+  font-size: var(--font-size-callout);
   font-weight: bold;
 }
 
 .badge-cat-count.highlight {
-  font-size: 28rpx;
+  font-size: var(--font-size-callout);
   color: var(--color-primary-text);
   font-weight: bold;
 }
@@ -171,5 +171,5 @@
   width: 165.9rpx;
   height: 90.3rpx;
   display: block;
-  margin: 10rpx auto;
+  margin: var(--space-xs) auto;
 }

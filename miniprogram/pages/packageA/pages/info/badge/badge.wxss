@@ -8,9 +8,9 @@ page {
   display: flex;
   flex-direction: row;
   flex-wrap: nowrap;
-  margin: 10rpx 0;
+  margin: var(--space-xs) 0;
   align-items: center;
-  padding: 10rpx 30rpx;
+  padding: var(--space-xs) var(--space-lg);
   background-color: var(--color-surface);
   justify-content: space-between;
 }
@@ -25,7 +25,7 @@ page {
 }
 
 .badge-desc, .badge-count {
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
   color: var(--color-gray-dark);
 }
 
@@ -36,12 +36,12 @@ page {
   border: 1rpx solid var(--color-primary-dark);
   background-color: var(--color-primary);
   color: var(--color-text-onPrimary);
-  border-radius: 10rpx;
-  padding: 10rpx 30rpx;
+  border-radius: var(--radius-pill);
+  padding: var(--space-xs) var(--space-lg);
   margin-left: auto;
   line-break: strict;
   text-align: center;
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   line-height: 30rpx;
 }
 
@@ -52,7 +52,7 @@ page {
 }
 
 button.primary {
-  margin: 20rpx auto 30rpx auto;
+  margin: var(--space-md) auto var(--space-lg) auto;
   background-color: var(--color-primary);
   color: var(--color-text-onPrimary);
   width: 300rpx;
@@ -112,8 +112,8 @@ page {
   background-color: var(--badge-cyan-7);
   width: 300rpx;
   height: 300rpx;
-  padding: 4rpx;
-  margin: 20rpx;
+  padding: var(--space-xxs);
+  margin: var(--space-md);
 }
 
 .up-part .balls {
@@ -134,18 +134,18 @@ page {
   height: 70rpx;
   background-color: var(--badge-cyan-1);
   box-shadow: 0px 7px 0px 0px var(--badge-cyan-3);
-  border-radius: 20rpx;
-  font-size: 22rpx;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-caption1);
   color: var(--badge-text);
   display: flex;
   align-items: center;
-  padding: 0 20rpx;
+  padding: 0 var(--space-md);
 }
 
 .btn .logo {
   width: 40rpx;
   height: 40rpx;
-  margin-right: 20rpx;
+  margin-right: var(--space-md);
 }
 
 .btn.active {
@@ -159,7 +159,7 @@ page {
 }
 
 .btn-tip {
-  font-size: 18rpx;
+  font-size: var(--font-size-caption2);
   color: var(--color-gray-max);
 }
 
@@ -187,15 +187,15 @@ page {
 
 .tip {
   text-align: center;
-  font-size: 20rpx;
+  font-size: var(--font-size-caption2);
   color: var(--badge-gold-deep);
 }
 
 .badge-list {
   width: 730rpx;
-  margin: 20rpx 10rpx;
-  border-radius: 50rpx;
-  padding: 20rpx;
+  margin: var(--space-md) var(--space-xs);
+  border-radius: var(--radius-xl);
+  padding: var(--space-md);
   background-color: var(--badge-cyan-5);
   box-sizing: border-box;
 }
@@ -204,7 +204,7 @@ page {
   width: 690rpx;
   height: 480rpx;
   background-color: var(--color-surface);
-  border-radius: 20rpx;
+  border-radius: var(--radius-lg);
   overflow: hidden;
   box-sizing: border-box;
 }
@@ -215,35 +215,35 @@ page {
 }
 
 .badge-count {
-  font-size: 34rpx;
+  font-size: var(--font-size-title3);
   font-weight: bold;
   color: var(--color-primary);
 }
 
 .badge-level {
-  font-size: 28rpx;
+  font-size: var(--font-size-callout);
 }
 
 .badge-list-title {
   width: 100%;
   color: var(--badge-text-sub);
-  font-size: 32rpx;
+  font-size: var(--font-size-headline);
   font-weight: bold;
-  padding: 0 0 20rpx 20rpx;
+  padding: 0 0 var(--space-md) var(--space-md);
   display: flex;
   align-items: center;
 }
 
 .sub-title, .sub-title-btn {
-  margin-left: 20rpx;
-  font-size: 24rpx;
+  margin-left: var(--space-md);
+  font-size: var(--font-size-footnote);
   font-weight: normal;
   color: var(--badge-text-muted);
 }
 
 .sub-title-btn {
   margin-left: auto;
-  margin-right: 30rpx;
+  margin-right: var(--space-lg);
   text-decoration: underline;
 }
 
@@ -252,14 +252,14 @@ page {
   display: flex;
   justify-content: space-evenly;
   align-items: center;
-  margin: 10rpx 0;
+  margin: var(--space-xs) 0;
 }
 
 .input-code, .code-btn {
   background-color: var(--badge-yellow);
-  padding: 10rpx 5rpx;
-  border-radius: 10rpx;
-  font-size: 24rpx;
+  padding: var(--space-xs) var(--space-xxs);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-footnote);
   height: 40rpx;
   line-height: 40rpx;
   text-align: center;
@@ -272,8 +272,8 @@ page {
 }
 
 .code-btn {
-  font-size: 26rpx;
-  padding: 10rpx 30rpx;
+  font-size: var(--font-size-subhead);
+  padding: var(--space-xs) var(--space-lg);
   color: var(--color-text-onPrimary);
   background-color: var(--color-primary);
 }

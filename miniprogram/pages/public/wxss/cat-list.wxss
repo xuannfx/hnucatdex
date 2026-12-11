@@ -33,7 +33,7 @@
 .cat-name {
   overflow: hidden;
   color: var(--color-black-light);
-  font-size: 30rpx;
+  font-size: var(--font-size-headline);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -43,7 +43,7 @@
   overflow: hidden;
   margin-top: var(--space-xs);
   color: var(--color-gray-max);
-  font-size: 23rpx;
+  font-size: var(--font-size-footnote);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -55,7 +55,7 @@
   border-radius: var(--radius-pill);
   background-color: var(--color-gray-light);
   color: var(--color-black-min);
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
 }
 
 /* 可点的列表行：按下的灰底比内容大一圈——左右各多出 --space-sm、用负外边距抵回去，内容仍与标题对齐。

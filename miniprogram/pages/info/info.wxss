@@ -14,7 +14,7 @@ page {
   flex-direction: column;
   flex-wrap: wrap;
   align-items: center;
-  padding: 40rpx 0 15rpx 0;
+  padding: var(--space-xl) 0 var(--space-sm) 0;
 }
 
 /* 卡片布局 */
@@ -59,7 +59,7 @@ page {
 .icon-wrap {
   position: relative;
   flex-shrink: 0;
-  margin-right: 20rpx;
+  margin-right: var(--space-md);
   line-height: 0;
 }
 
@@ -87,7 +87,7 @@ page {
 .icon {
   width: 56rpx;
   height: 56rpx;
-  margin-right: 20rpx;
+  margin-right: var(--space-md);
   flex-shrink: 0;
 }
 
@@ -133,25 +133,25 @@ page {
 .mina-info image {
   width: 150rpx;
   height: 150rpx;
-  border-radius: 75rpx;
+  border-radius: 50%;
   box-shadow: 0 0 10rpx var(--color-gray);
 }
 
 .mina-info .title {
-  font-size: 33rpx;
+  font-size: var(--font-size-title3);
   font-weight: 500;
-  margin-top: 20rpx;
+  margin-top: var(--space-md);
 }
 
 .mina-info .dev {
-  font-size: 23rpx;
+  font-size: var(--font-size-footnote);
   font-weight: 300;
-  margin-top: 5rpx;
+  margin-top: var(--space-xxs);
   text-align: center;
 }
 
 .block-name {
-  font-size:30rpx;
+  font-size:var(--font-size-headline);
   font-weight: 400;
   margin-top: var(--space-lg);
   margin-bottom: var(--space-sm);
@@ -207,7 +207,7 @@ page {
   width: calc((100vw - var(--space-lg) * 2) / 4);
   box-sizing: border-box;
   flex: 0 0 auto;
-  padding: 0 12rpx; /* 左右各半格 → 相邻卡片之间是 24rpx，与组间接缝一致 */
+  padding: 0 var(--space-sm); /* 左右各半格 → 相邻卡片之间是 24rpx，与组间接缝一致 */
   display: inline-flex;
   flex-direction: column;
   align-items: center;
@@ -218,7 +218,7 @@ page {
 .friend-link image {
   width: 100rpx;
   height: 100rpx;
-  border-radius: 50rpx;
+  border-radius: 50%;
   flex-shrink: 0;
 }
 
@@ -237,7 +237,7 @@ page {
   width: 100%;
   margin-top: -6rpx;
   color: var(--color-gray-max);
-  font-size: 18rpx;
+  font-size: var(--font-size-caption2);
   line-height: 1.4;
   text-align: center;
   white-space: nowrap;
@@ -317,7 +317,7 @@ page {
 
 .grid-text {
   width: 100%;
-  font-size: 25rpx;
+  font-size: var(--font-size-subhead);
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
@@ -338,15 +338,15 @@ page {
   min-width: 26rpx;
   height: 26rpx;
   line-height: 26rpx;
-  border-radius: 26rpx;
+  border-radius: var(--radius-pill);
   background-color: var(--color-red);
   color: white;
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
   font-weight: bold;
   overflow: hidden;
   white-space: nowrap;
   border: 4rpx solid white;
-  padding: 4rpx;
+  padding: var(--space-xxs);
 }
 
 .dot {
@@ -364,7 +364,7 @@ page {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10rpx 0 0rpx 0;
+  padding: var(--space-xs) 0 0 0;
   width: 100%;
 }
 
@@ -374,7 +374,7 @@ page {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding: 0 40rpx;
+  padding: 0 var(--space-xl);
   height: auto;
   box-sizing: border-box;
   position: relative;
@@ -393,11 +393,11 @@ page {
 
 .num-title {
   margin-bottom: -10rpx;
-  font-size: 25rpx;
+  font-size: var(--font-size-subhead);
   text-align: center;
   white-space: nowrap;
 }
 .small-title {
-  font-size: 20rpx;
+  font-size: var(--font-size-caption2);
   font-weight: 300;
 }

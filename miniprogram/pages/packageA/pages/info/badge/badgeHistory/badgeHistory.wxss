@@ -6,30 +6,30 @@ page {
 
 .bd-block {
   width: 690rpx;
-  margin: 50rpx 30rpx;
+  margin: var(--space-2xl) var(--space-lg);
   background-color: white;
-  border-radius: 30rpx;
+  border-radius: var(--radius-xl);
   overflow: hidden;
 }
 
 .bd-title {
   width: 100%;
-  padding: 20rpx 30rpx;
-  font-size: 28rpx;
+  padding: var(--space-md) var(--space-lg);
+  font-size: var(--font-size-callout);
   font-weight: bold;
 }
 
 .bd-item {
   display: flex;
   flex-direction: row;
-  margin: 10rpx 0;
+  margin: var(--space-xs) 0;
   align-items: center;
   justify-content: space-evenly;
 }
 
 .badge-order {
   width: 30rpx;
-  font-size: 20rpx;
+  font-size: var(--font-size-caption2);
   text-align: center;
 }
 
@@ -49,15 +49,15 @@ page {
 }
 
 .badge-name {
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
 }
 
 .badge-level {
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
 }
 
 .badge-desc {
-  font-size: 16rpx;
+  font-size: var(--font-size-caption2);
   color: var(--color-gray-max);
 }
 
@@ -87,7 +87,7 @@ page {
 
 .user-info-name{
   width: 200rpx;
-  font-size: 18rpx;
+  font-size: var(--font-size-caption2);
   color: var(--color-black-min);
   display: flex;
   flex-direction: row;
@@ -106,23 +106,23 @@ page {
   width: 30rpx;
   height: 30rpx;
   border-radius: 100%;
-  margin-right: 10rpx;
+  margin-right: var(--space-xs);
   display: inline-block;
 }
 
 .badge-count {
   width: 50rpx;
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
   text-align: center;
 }
 
 .user-info-time {
-  font-size: 16rpx;
+  font-size: var(--font-size-caption2);
   color: var(--color-gray-dark);
 }
 
 .user-info-small-text {
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   color: var(--color-black-light);
 }
 /* pages/genealogy/detailCat/badgeDetail/badgeDetail.wxss 内容拷贝结束 */

@@ -27,7 +27,7 @@ page { background: var(--color-gray-light); }
 .source-copy {
   flex-shrink: 0;
   color: var(--color-primary-text);
-  font-size: 32rpx;
+  font-size: var(--font-size-headline);
 }
 
 /* 上游版本：标签 + 版本号 + 发布时间，右侧一枚状态签 */
@@ -52,11 +52,11 @@ page { background: var(--color-gray-light); }
 /* 「上游版本」是分类标签，「最新 / 上游有新版」是状态签，两者故意长得不一样 */
 .release-label {
   flex-shrink: 0;
-  padding: 2rpx 10rpx;
+  padding: 2rpx var(--space-xs);
   border-radius: var(--radius-xs);
   background: var(--color-gray-light);
   color: var(--color-gray-max);
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
   line-height: 1.5;
 }
 
@@ -73,11 +73,11 @@ page { background: var(--color-gray-light); }
 
 .release-tag {
   flex-shrink: 0;
-  padding: 4rpx 16rpx;
+  padding: var(--space-xxs) var(--space-sm);
   border-radius: var(--radius-pill);
   background: var(--color-gray-light);
   color: var(--color-gray-max);
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
   line-height: 1.6;
 }
 

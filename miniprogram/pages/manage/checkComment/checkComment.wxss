@@ -19,7 +19,7 @@
 .user-avatar {
   width: 40rpx;
   height: 40rpx;
-  margin: 0 10rpx 0 0;
+  margin: 0 var(--space-xs) 0 0;
 }
 
 

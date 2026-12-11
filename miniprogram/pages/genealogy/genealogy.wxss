@@ -42,15 +42,15 @@ scroll-view {
   position: relative;
   z-index: 1;
   width: 625rpx;
-  margin-bottom: 50rpx;
+  margin-bottom: var(--space-2xl);
   border-radius: var(--radius-xl);
   box-sizing: border-box;
   background-color: var(--color-surface);
   /* 均匀轻投影，不再向右下偏移 */
   box-shadow: var(--shadow-card);
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   /* 平滑过渡：宽度、阴影、上浮在展开/收起时动画 */
-  transition: width 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease, margin 0.3s ease;
+  transition: width var(--duration-base) var(--ease-out), box-shadow var(--duration-base) ease, transform var(--duration-base) var(--ease-out), margin var(--duration-base) var(--ease-out);
 }
 
 .card.wide {
@@ -89,7 +89,7 @@ scroll-view {
 }
 
 .card view.image.no-photo .photo-overlay {
-  padding-top: 28rpx;
+  padding-top: var(--space-lg);
 }
 
 .card view.image > image {
@@ -130,14 +130,14 @@ scroll-view {
   display: flex;
   align-items: center;
   height: 44rpx;
-  padding: 0 18rpx 0 16rpx;
+  padding: 0 var(--space-sm) 0 var(--space-sm);
   border: 1rpx solid var(--glass-dark-border);
   border-radius: var(--radius-pill);
   background-color: var(--glass-dark-bg);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   color: var(--color-text-inverse);
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
   font-weight: 600;
   box-sizing: border-box;
 }
@@ -149,22 +149,22 @@ scroll-view {
 .new-dot {
   width: 12rpx;
   height: 12rpx;
-  margin-right: 10rpx;
+  margin-right: var(--space-xs);
   border-radius: 50%;
   background-color: var(--color-paw);
 }
 
 .new-photo-time {
-  margin-left: 6rpx;
+  margin-left: var(--space-xs);
   font-weight: 400;
   opacity: 0.8;
 }
 
 .photo-chip.card-manage-btn {
   right: 20rpx;
-  padding: 0 22rpx;
+  padding: 0 var(--space-md);
   font-weight: 500;
-  animation: cardBtnFadeIn 0.3s ease 0.1s both;
+  animation: cardBtnFadeIn var(--duration-base) var(--ease-out) 0.1s both;
 }
 
 .photo-chip.card-manage-btn:active {
@@ -180,8 +180,8 @@ scroll-view {
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 12rpx;
-  padding: 92rpx 28rpx 20rpx;
+  gap: var(--space-sm);
+  padding: 92rpx var(--space-lg) var(--space-md);
   background: var(--grad-photo-overlay);
   color: var(--color-text-inverse);
 }
@@ -195,7 +195,7 @@ scroll-view {
 .overlay-head .name {
   max-width: 300rpx;
   overflow: hidden;
-  font-size: 40rpx;
+  font-size: var(--font-size-title2);
   font-weight: 700;
   line-height: 1.2;
   text-overflow: ellipsis;
@@ -206,17 +206,17 @@ scroll-view {
   flex-shrink: 0;
   width: 28rpx;
   height: 28rpx;
-  margin-left: 10rpx;
+  margin-left: var(--space-xs);
 }
 
 .overlay-counts {
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 20rpx;
+  gap: var(--space-md);
   margin-left: auto;
   color: var(--color-text-inverse);
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   font-weight: 600;
 }
 
@@ -227,7 +227,7 @@ scroll-view {
 
 /* 热度、留言图标压在照片上，和数字一样用白色 */
 .overlay-counts .iconfont {
-  margin-right: 6rpx;
+  margin-right: var(--space-xs);
   color: var(--color-text-inverse);
   font-size: 26rpx;
   line-height: 1;
@@ -237,7 +237,7 @@ scroll-view {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12rpx;
+  gap: var(--space-sm);
 }
 
 .overlay-chips .cat-status-rows {
@@ -251,27 +251,27 @@ scroll-view {
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   color: inherit;
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
   line-height: 1.4;
 }
 
 .overlay-chip .iconfont {
-  margin-right: 6rpx;
+  margin-right: var(--space-xs);
   font-size: 22rpx;
   line-height: 1;
 }
 
 .overlay-credit {
   color: var(--color-text-inverse-secondary);
-  font-size: 20rpx;
+  font-size: var(--font-size-caption2);
 }
 
 /* 照片下方：生日、特征、性格逐行，底栏左评分右序号 */
 .card .info {
   display: flex;
   flex-direction: column;
-  gap: 14rpx;
-  padding: 28rpx 32rpx 32rpx;
+  gap: var(--space-sm);
+  padding: var(--space-lg) var(--space-lg) var(--space-lg);
 }
 
 .card .hoverInfo {
@@ -281,20 +281,20 @@ scroll-view {
 
 .iconfont {
   font-size: 25rpx;
-  margin-right: 8rpx;
+  margin-right: var(--space-xs);
 }
 
 .card .line {
   display: flex;
   align-items: flex-start;
   color: var(--color-black-min);
-  font-size: 26rpx;
+  font-size: var(--font-size-subhead);
   line-height: 1.55;
 }
 
 .card .line .iconfont {
   flex-shrink: 0;
-  margin-right: 12rpx;
+  margin-right: var(--space-sm);
   color: var(--color-gray-dark);
   font-size: 26rpx;
   line-height: 40rpx;
@@ -304,7 +304,7 @@ scroll-view {
   display: flex;
   align-items: center;
   min-height: 36rpx;
-  padding-top: 18rpx;
+  padding-top: var(--space-sm);
   border-top: 1rpx solid var(--color-gray-normal);
 }
 
@@ -317,28 +317,28 @@ scroll-view {
 .info-foot .index {
   margin-left: auto;
   color: var(--color-gray);
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
   font-variant-numeric: tabular-nums;
 }
 
 .loading image {
   width: 165.9rpx;
   height: 90.3rpx;
-  margin: 10rpx 292rpx 200rpx 292rpx;
+  margin: var(--space-xs) 292rpx 200rpx 292rpx;
 }
 .loadnomore image {
   width: 750rpx;
   height: 100rpx;
-  margin: 10rpx 0 200rpx 0;
+  margin: var(--space-xs) 0 200rpx 0;
 }
 
 /* 展开卡片的动作按钮组：底部三个按钮（上传喵照 / 便利贴墙 / 猫猫详情） */
 .card-action-row {
   display: flex;
-  margin-top: 8rpx;
-  gap: 16rpx;
+  margin-top: var(--space-xs);
+  gap: var(--space-sm);
   z-index: 5;
-  animation: cardBtnFadeIn 0.3s ease 0.1s both;
+  animation: cardBtnFadeIn var(--duration-base) var(--ease-out) 0.1s both;
 }
 
 /* 两个次按钮灰底、「详情相册」黄底，样式见 public/wxss/button.wxss */
@@ -363,7 +363,7 @@ scroll-view {
   flex-direction: column;
   align-items: center;
   width: 625rpx;
-  margin-bottom: 50rpx;
+  margin-bottom: var(--space-2xl);
   border-radius: var(--radius-xl);
   background-color: var(--color-surface);
   box-shadow: var(--shadow-card);
@@ -391,7 +391,7 @@ scroll-view {
   z-index: 61;
   height: var(--nav-bottom, 176rpx);
   background-color: var(--color-bg-page);
-  transition: box-shadow 0.2s ease;
+  transition: background-color var(--duration-base) ease;
 }
 
 /* 收起后卡片从导航栏下面经过：实底换成磨砂材质，底边渐隐（与 tab 页导航栏一致，.bar-material 见 app.wxss） */
@@ -412,7 +412,7 @@ scroll-view {
   display: flex;
   align-items: center;
   color: var(--color-text-main);
-  font-size: 38rpx;
+  font-size: var(--font-size-title2);
   font-weight: 800;
   letter-spacing: 2rpx;
 }
@@ -447,7 +447,7 @@ scroll-view {
   justify-content: center;
   width: 80rpx;
   height: calc(var(--search-h, 80rpx) - 16rpx);
-  margin-left: 8rpx;
+  margin-left: var(--space-xs);
   color: var(--color-black-min);
 }
 
@@ -485,8 +485,7 @@ scroll-view {
   color: var(--color-black-min);
   box-sizing: border-box;
   /* 状态切换与筛选卡片弹出同时长、同曲线；宽高由 collapseNav.wxs 逐帧写，不加过渡 */
-  transition: background-color 0.25s cubic-bezier(.3, .7, .2, 1), border-color 0.25s cubic-bezier(.3, .7, .2, 1),
-    border-width 0.25s cubic-bezier(.3, .7, .2, 1), color 0.25s cubic-bezier(.3, .7, .2, 1), transform 0.15s ease;
+  transition: background-color var(--duration-base) var(--ease-out), border-color var(--duration-base) var(--ease-out), border-width var(--duration-base) var(--ease-out), color var(--duration-base) var(--ease-out), transform var(--duration-press) var(--ease-out);
 }
 
 /* 按下：轻微缩小，松手回弹 */
@@ -521,12 +520,12 @@ scroll-view {
   right: -6rpx;
   min-width: 32rpx;
   height: 32rpx;
-  padding: 0 6rpx;
+  padding: 0 var(--space-xs);
   border-radius: var(--radius-pill);
   border: 3rpx solid var(--color-surface);
   background-color: var(--color-primary);
   color: var(--color-text-onPrimary);
-  font-size: 18rpx;
+  font-size: var(--font-size-caption2);
   font-weight: 700;
   line-height: 26rpx;
   text-align: center;
@@ -561,7 +560,7 @@ scroll-view {
   opacity: 0;
   transform: translateY(-12rpx) scale(0.97);
   pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(.3, .7, .2, 1);
+  transition: opacity var(--duration-fast) ease, transform var(--duration-base) var(--ease-out);
 }
 
 .filter-card.show {
@@ -585,7 +584,7 @@ scroll-view {
   color: var(--color-black-light);
   font-size: var(--font-size-body);
   /* 选中只靠颜色和对勾变化：不加按压底色、不换字重，避免点一下先闪灰底、文字宽度跳动 */
-  transition: color 0.2s ease;
+  transition: color var(--duration-fast) ease;
 }
 
 .sort-row-icon {
@@ -594,7 +593,7 @@ scroll-view {
   line-height: 1;
   text-align: center;
   color: var(--color-gray-max);
-  transition: color 0.2s ease;
+  transition: color var(--duration-fast) ease;
 }
 
 .sort-row-name {
@@ -602,12 +601,12 @@ scroll-view {
 }
 
 .sort-row-check {
-  font-size: 32rpx;
+  font-size: var(--font-size-headline);
   color: var(--color-primary-text);
   /* 勾选：淡入并从小弹到原大，取消时淡出 */
   opacity: 0;
   transform: scale(0.5);
-  transition: opacity 0.18s ease, transform 0.25s cubic-bezier(.3, 1.4, .5, 1);
+  transition: opacity var(--duration-fast) ease, transform var(--duration-base) var(--ease-spring);
 }
 
 .sort-row.active {
@@ -637,10 +636,10 @@ scroll-view {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8rpx;
+  gap: var(--space-xs);
   color: var(--color-gray-max);
   font-size: var(--font-size-body);
-  transition: color 0.2s ease;
+  transition: color var(--duration-fast) ease;
 }
 
 .filter-tab.active {
@@ -651,11 +650,11 @@ scroll-view {
 .filter-tab-count {
   min-width: 30rpx;
   height: 30rpx;
-  padding: 0 8rpx;
+  padding: 0 var(--space-xs);
   border-radius: var(--radius-pill);
   background-color: var(--color-primary);
   color: var(--color-text-onPrimary);
-  font-size: 19rpx;
+  font-size: var(--font-size-caption2);
   font-weight: 700;
   line-height: 30rpx;
   text-align: center;
@@ -677,7 +676,7 @@ scroll-view {
   background-color: var(--color-primary-dark);
   opacity: 0;
   transform: scale(0.5);
-  transition: opacity 0.18s ease, transform 0.2s ease;
+  transition: opacity var(--duration-fast) ease, transform var(--duration-fast) var(--ease-out);
 }
 
 .filter-tab-dot.on {
@@ -690,9 +689,9 @@ scroll-view {
   bottom: 10rpx;
   width: 28rpx;
   height: 6rpx;
-  border-radius: 3rpx;
+  border-radius: var(--radius-pill);
   background-color: var(--color-primary-dark);
-  transition: left 300ms cubic-bezier(.3, .7, .2, 1);
+  transition: left var(--duration-base) var(--ease-out);
 }
 
 /* 内容区外层：高度由 JS 按内容量出，过渡平滑伸缩；上限与内层 scroll-view 相同 */
@@ -700,7 +699,7 @@ scroll-view {
   flex-shrink: 0;
   overflow: hidden;
   max-height: calc(100vh - var(--filter-top, var(--search-area)) - 232rpx - var(--tab-bar-height));
-  transition: height 0.25s cubic-bezier(.3, .7, .2, 1);
+  transition: height var(--duration-base) var(--ease-out);
 }
 
 .filter-body-wrap .filter-body {
@@ -709,7 +708,7 @@ scroll-view {
 
 /* 切页签、展开区域时新出现的内容淡入，配合外层高度伸缩 */
 .filter-body-inner > view {
-  animation: filter-content-in 0.22s ease both;
+  animation: filter-content-in var(--duration-fast) var(--ease-out) both;
 }
 
 @keyframes filter-content-in {
@@ -730,7 +729,7 @@ scroll-view {
 .filter-chip-row {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-sm) 12rpx;
+  gap: var(--space-sm) var(--space-sm);
   padding: var(--space-md);
 }
 
@@ -748,13 +747,13 @@ scroll-view {
   justify-content: space-between;
   padding: var(--space-md) var(--space-md) 0;
   color: var(--color-black-light);
-  font-size: 26rpx;
+  font-size: var(--font-size-subhead);
   font-weight: 600;
 }
 
 .filter-group-hint {
   color: var(--color-gray-max);
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
   font-weight: 400;
 }
 
@@ -763,13 +762,13 @@ scroll-view {
   display: flex;
   align-items: center;
   height: 60rpx;
-  padding: 0 24rpx;
+  padding: 0 var(--space-md);
   border: 2rpx solid var(--color-gray-normal);
   border-radius: var(--radius-pill);
   color: var(--color-black-min);
   font-size: var(--font-size-chip);
   box-sizing: border-box;
-  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+  transition: border-color var(--duration-fast) ease, background-color var(--duration-fast) ease, color var(--duration-fast) ease;
 }
 
 .filter-chip.active {
@@ -801,7 +800,7 @@ scroll-view {
   flex-shrink: 0;
   padding: var(--space-md) var(--space-md) var(--space-xs);
   color: var(--color-gray-max);
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
 }
 
 /* 六项按最低 96rpx 排，合计约 576rpx，加标题与按钮在小屏上也放得下 */
@@ -843,11 +842,11 @@ scroll-view {
 }
 
 #find-adopt .count {
-  margin-top: 5rpx;
-  font-size: 20rpx;
-  padding: 1rpx 10rpx;
+  margin-top: var(--space-xxs);
+  font-size: var(--font-size-caption2);
+  padding: 1rpx var(--space-xs);
   background-color:white;
-  border-radius: 25rpx;
+  border-radius: var(--radius-pill);
   color:black;
   letter-spacing: 1rpx;
   border: 3rpx solid var(--color-primary);
@@ -885,8 +884,8 @@ scroll-view {
 .adopt-filter-tip .content {
   white-space: nowrap;
   text-align: center;
-  font-size: 22rpx;
-  padding: 10rpx;
+  font-size: var(--font-size-caption1);
+  padding: var(--space-xs);
   background-color: var(--color-black-transparent);
   color: var(--color-text-inverse);
 
@@ -966,7 +965,7 @@ scroll-view {
 #back-to-firstpage .back-btn {
   width: 80rpx;
   height: 80rpx;
-  margin: 0rpx 10rpx;
+  margin: 0 var(--space-xs);
   display: block;
 }
 
@@ -999,7 +998,7 @@ scroll-view {
 }
 
 .score {
-  margin-left: 20rpx;
+  margin-left: var(--space-md);
   width: 30rpx;
   text-align: center;
   color: var(--color-primary);

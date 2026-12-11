@@ -11,7 +11,7 @@
 .progress-line-fill {
   height: 100%;
   background: var(--color-primary);
-  transition: width .4s ease;
+  transition: width var(--duration-sheet) var(--ease-out);
 }
 .progress-line-fill.done {
   background: var(--color-green);

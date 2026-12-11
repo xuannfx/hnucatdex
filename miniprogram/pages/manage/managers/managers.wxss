@@ -38,7 +38,7 @@ page {
   border-radius: var(--radius-pill);
   background: var(--color-red);
   color: var(--color-text-inverse);
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
   line-height: 32rpx;
   vertical-align: middle;
 }
@@ -73,13 +73,13 @@ page {
   display: flex;
   align-items: center;
   color: var(--color-black-min);
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
 }
 
 .old-invite {
   margin-bottom: var(--space-md);
   color: var(--color-gray-max);
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   text-align: center;
   text-decoration: underline;
 }
@@ -110,7 +110,7 @@ page {
 .user-name {
   overflow: hidden;
   color: var(--color-black-light);
-  font-size: 30rpx;
+  font-size: var(--font-size-headline);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -119,7 +119,7 @@ page {
 .user-summary {
   overflow: hidden;
   color: var(--color-gray-max);
-  font-size: 23rpx;
+  font-size: var(--font-size-footnote);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -132,7 +132,7 @@ page {
 .map-access-label {
   margin-bottom: var(--space-xxs);
   color: var(--color-gray-max);
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
 }
 
 .editor-user {
@@ -169,7 +169,7 @@ page {
   gap: var(--space-sm);
   margin: var(--space-md) 0;
   color: var(--color-black-min);
-  font-size: 25rpx;
+  font-size: var(--font-size-subhead);
 }
 
 .attention-tip {
@@ -180,6 +180,6 @@ page {
 .management-loading {
   padding: var(--space-xl) var(--space-md);
   color: var(--color-gray-max);
-  font-size: 27rpx;
+  font-size: var(--font-size-callout);
   text-align: center;
 }

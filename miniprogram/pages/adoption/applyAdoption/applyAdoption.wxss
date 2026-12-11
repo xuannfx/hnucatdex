@@ -14,19 +14,19 @@
 }
 
 .cat-info {
-  margin-left: 24rpx;
+  margin-left: var(--space-md);
 }
 
 .cat-name {
-  font-size: 36rpx;
+  font-size: var(--font-size-title3);
   font-weight: bold;
   color: var(--color-text-main);
 }
 
 .cat-desc {
-  font-size: 26rpx;
+  font-size: var(--font-size-subhead);
   color: var(--color-text-muted);
-  margin-top: 8rpx;
+  margin-top: var(--space-xs);
 }
 
 /* 历史申请状态卡片 */
@@ -34,11 +34,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16rpx;
+  margin-bottom: var(--space-sm);
 }
 
 .status-label {
-  font-size: 28rpx;
+  font-size: var(--font-size-callout);
   font-weight: 500;
   color: var(--color-text-main);
 }
@@ -52,25 +52,25 @@
 
 
 .status-line {
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   color: var(--color-text-muted);
   line-height: 1.8;
 }
 
 .status-note {
-  font-size: 26rpx;
+  font-size: var(--font-size-subhead);
   color: var(--color-text-secondary);
   background: var(--color-gray-light);
-  border-radius: 12rpx;
-  padding: 16rpx 20rpx;
-  margin-top: 12rpx;
+  border-radius: var(--radius-md);
+  padding: var(--space-sm) var(--space-md);
+  margin-top: var(--space-sm);
   line-height: 1.6;
 }
 
 .status-tip {
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   color: var(--color-primary-text);
-  margin-top: 16rpx;
+  margin-top: var(--space-sm);
   line-height: 1.6;
 }
 
@@ -79,5 +79,5 @@
 }
 
 .adoption-tip {
-  margin: var(--space-md) 8rpx;
+  margin: var(--space-md) var(--space-xs);
 }

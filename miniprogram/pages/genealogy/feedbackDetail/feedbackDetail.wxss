@@ -3,7 +3,7 @@
 .feedback-agreement {
   margin: var(--space-md) 0;
   color: var(--color-black-min);
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   line-height: 1.6;
 }
 

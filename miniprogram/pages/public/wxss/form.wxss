@@ -10,9 +10,9 @@ page {
     calc(180rpx + env(safe-area-inset-bottom));
 }
 .form-state {
-  padding: 120rpx var(--space-lg);
+  padding: var(--space-empty) var(--space-lg);
   text-align: center;
   color: var(--color-gray-max);
-  font-size: 27rpx;
+  font-size: var(--font-size-callout);
   line-height: 1.6;
 }

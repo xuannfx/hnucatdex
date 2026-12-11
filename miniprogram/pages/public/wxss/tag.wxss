@@ -7,7 +7,7 @@
   box-sizing: border-box;
   min-height: 64rpx;
   margin: 0;
-  padding: 8rpx 18rpx;
+  padding: var(--space-xs) var(--space-sm);
   border-radius: var(--radius-pill);
   background: var(--color-gray-light);
   color: var(--color-black-min);
@@ -39,7 +39,7 @@ button.chip[disabled],
   box-sizing: border-box;
   flex-shrink: 0;
   max-width: 100%;
-  padding: 6rpx 14rpx;
+  padding: var(--space-xs) var(--space-sm);
   border-radius: var(--radius-pill);
   background: var(--color-primary-light);
   color: var(--color-primary-text);
@@ -89,7 +89,7 @@ button.chip[disabled],
   gap: var(--space-xs);
 }
 .cat-status-tag {
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
   line-height: 1.4;
 }
 
@@ -98,7 +98,7 @@ button.chip[disabled],
   display: inline-flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8rpx;
+  gap: var(--space-xs);
   max-width: 100%;
   min-width: 0;
 }
@@ -106,7 +106,7 @@ button.chip[disabled],
   display: inline-flex;
   flex: 0 1 auto;
   max-width: 100%;
-  gap: 4rpx;
+  gap: var(--space-xxs);
   overflow-x: auto;
   border-radius: var(--radius-pill);
 }

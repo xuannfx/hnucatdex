@@ -33,7 +33,7 @@ page {
   flex-direction: column;
   min-width: 0;
   overflow: hidden;
-  margin-left: 20rpx;
+  margin-left: var(--space-md);
 }
 
 .avatar {
@@ -47,11 +47,11 @@ page {
 }
 
 .badge {
-  margin-top: 10rpx;
+  margin-top: var(--space-xs);
   text-overflow: ellipsis;
   width: fit-content;
   white-space: nowrap;
-  padding: 4rpx 14rpx;
+  padding: var(--space-xxs) var(--space-sm);
   border-radius: var(--radius-pill);
   font-size: var(--font-size-tag);
   line-height: 1.5;
@@ -147,7 +147,7 @@ page {
   height: 1rpx;
   background-color: var(--color-gray-normal);
   width: 80%;
-  margin: 15rpx 10%;
+  margin: var(--space-sm) 10%;
 }
 .menu-item {
   display: flex;
@@ -179,10 +179,10 @@ page {
   flex: 1;
 }
 .right-arrow image {
-  margin-right: 40rpx;
+  margin-right: var(--space-xl);
   height: 30rpx;
   width: 30rpx;
-  margin-top: 15rpx;
+  margin-top: var(--space-sm);
   filter: invert(100%);
 }
 /* 成就展示位 */
@@ -235,7 +235,7 @@ page {
   width: 33.333%;
   min-width: 0;
   box-sizing: border-box;
-  padding: 0 6rpx;
+  padding: 0 var(--space-xs);
 }
 
 .showcase-medal {
@@ -250,9 +250,9 @@ page {
 }
 
 .showcase-name {
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   color: var(--color-black-min);
-  margin-top: 10rpx;
+  margin-top: var(--space-xs);
   text-align: center;
   width: 100%;
   line-height: 34rpx;
@@ -260,7 +260,7 @@ page {
 }
 
 .showcase-time {
-  margin-top: 4rpx;
+  margin-top: var(--space-xxs);
   color: var(--color-gray-max);
   font-size: var(--font-size-caption);
   text-align: center;
@@ -268,10 +268,10 @@ page {
 }
 
 .showcase-empty {
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   color: var(--color-gray-max);
   text-align: center;
-  padding: 18rpx 0;
+  padding: var(--space-sm) 0;
 }
 
 .showcase-add {
@@ -282,7 +282,7 @@ page {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin: 0 0 18rpx;
+  margin: 0 0 var(--space-sm);
 }
 
 .achv-picker-tip {
@@ -295,11 +295,11 @@ page {
   display: flex;
   align-items: center;
   box-sizing: border-box;
-  padding: 18rpx;
-  border-radius: 16rpx;
+  padding: var(--space-sm);
+  border-radius: var(--radius-md);
   border: 2rpx solid transparent;
   background: var(--color-gray-light);
-  margin-bottom: 12rpx;
+  margin-bottom: var(--space-sm);
 }
 
 .achv-pick-item.selected {
@@ -310,7 +310,7 @@ page {
 .achv-pick-info {
   flex: 1;
   min-width: 0;
-  margin-left: 18rpx;
+  margin-left: var(--space-sm);
 }
 
 .achv-pick-name {
@@ -322,13 +322,13 @@ page {
 .achv-pick-desc {
   font-size: var(--font-size-caption);
   color: var(--color-gray-max);
-  margin-top: 4rpx;
+  margin-top: var(--space-xxs);
   line-height: 1.5;
 }
 
 .achv-pick-check {
   width: 44rpx;
-  font-size: 34rpx;
+  font-size: var(--font-size-title3);
   color: var(--color-primary-text);
   text-align: center;
 }

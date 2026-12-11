@@ -50,7 +50,7 @@ page {
 }
 
 #authTips text {
-  font-size: 30rpx;
+  font-size: var(--font-size-headline);
   color: white;
 }
 
@@ -75,7 +75,7 @@ page {
   position: absolute;
   /* top,left,width,height在wxml中绑定JS计算结果 */
   border: 4rpx solid var(--color-gray);
-  border-radius: 10rpx;
+  border-radius: var(--radius-sm);
   box-sizing: border-box;
 }
 
@@ -84,7 +84,7 @@ page {
 }
 
 #cameraControll {
-  padding: 0 40rpx;
+  padding: 0 var(--space-xl);
   display: flex;
   align-items: center;
   box-sizing: border-box;
@@ -106,7 +106,7 @@ page {
   width: 100rpx;
   height: 100rpx;
   background-color: var(--color-primary);
-  border-radius: 50rpx;
+  border-radius: 50%;
   border: 8rpx solid white;
   box-shadow: 0 0 0 8rpx var(--color-primary);
 }
@@ -221,7 +221,7 @@ page {
   margin-left: var(--space-sm);
 }
 .prob .rank-ticket-value {
-  margin-bottom: 14rpx;
+  margin-bottom: var(--space-sm);
 }
 .prob-meter {
   height: 4rpx;
@@ -239,7 +239,7 @@ page {
   color: var(--color-gray-max);
 }
 .prob-secondary .rank-ticket-number {
-  font-size: 36rpx;
+  font-size: var(--font-size-title3);
   font-weight: 500;
 }
 

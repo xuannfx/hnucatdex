@@ -5,14 +5,14 @@
 .note-header {
   display: flex;
   align-items: center;
-  gap: 12rpx;
+  gap: var(--space-sm);
   min-height: 40rpx;
 }
 
 .note-author {
   display: flex;
   align-items: center;
-  gap: 10rpx;
+  gap: var(--space-xs);
   flex: 1;
   min-width: 0;
 }
@@ -28,7 +28,7 @@
 .note-username {
   overflow: hidden;
   color: var(--color-black-light);
-  font-size: 28rpx;
+  font-size: var(--font-size-callout);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -36,7 +36,7 @@
 .note-cat {
   display: flex;
   align-items: center;
-  gap: 10rpx;
+  gap: var(--space-xs);
   flex: 1;
   min-width: 0;
 }
@@ -44,7 +44,7 @@
 .note-cat-name {
   overflow: hidden;
   color: var(--color-primary-text);
-  font-size: 25rpx;
+  font-size: var(--font-size-subhead);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -52,15 +52,15 @@
 
 .note-delete {
   margin-left: auto;
-  padding: 10rpx 0 10rpx 10rpx;
+  padding: var(--space-xs) 0 var(--space-xs) var(--space-xs);
   flex-shrink: 0;
   color: var(--color-black-min);
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
 }
 
 
 .note-status {
-  margin-left: 10rpx;
+  margin-left: var(--space-xs);
   font-size: var(--font-size-tag);
 }
 
@@ -106,7 +106,7 @@
 
 .comment-paper .paper {
   background-color: transparent;
-  padding: 34rpx 30rpx 20rpx;
+  padding: var(--space-lg) var(--space-lg) var(--space-md);
 }
 
 .comment-paper .tape {
@@ -155,8 +155,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16rpx;
-  margin-top: 8rpx;
+  gap: var(--space-sm);
+  margin-top: var(--space-xs);
   min-height: 44rpx;
 }
 
@@ -164,7 +164,7 @@
   flex: 1;
   min-width: 0;
   color: var(--color-gray-max);
-  font-size: 21rpx;
+  font-size: var(--font-size-caption1);
   line-height: 1.5;
   text-align: left;
 }
@@ -174,7 +174,7 @@
   align-items: center;
   flex-shrink: 0;
   min-height: 44rpx;
-  gap: 6rpx;
+  gap: var(--space-xs);
   color: var(--color-gray-max);
 }
 
@@ -194,13 +194,13 @@
 }
 
 .note-like-count {
-  font-size: 26rpx;
+  font-size: var(--font-size-subhead);
 }
 
 .comment-paper .note-content {
-  margin-top: 24rpx;
+  margin-top: var(--space-md);
   color: var(--color-black-light);
-  font-size: 28rpx;
+  font-size: var(--font-size-callout);
   line-height: 1.6;
   overflow-wrap: break-word;
 }

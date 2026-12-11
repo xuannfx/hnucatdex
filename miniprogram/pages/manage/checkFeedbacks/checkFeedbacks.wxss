@@ -12,7 +12,7 @@ page {
 .reply-heading {
   flex-wrap: wrap;
   color: var(--color-black-min);
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -25,7 +25,7 @@ page {
   gap: var(--space-xs) var(--space-sm);
   margin-top: var(--space-sm);
   color: var(--color-gray-max);
-  font-size: 23rpx;
+  font-size: var(--font-size-footnote);
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -33,7 +33,7 @@ page {
 .reply-content {
   display: block;
   color: var(--color-black-light);
-  font-size: 28rpx;
+  font-size: var(--font-size-callout);
   line-height: 1.7;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -44,28 +44,28 @@ page {
   gap: var(--space-xxs);
   margin-top: var(--space-md);
   color: var(--color-black-min);
-  font-size: 25rpx;
+  font-size: var(--font-size-subhead);
   line-height: 1.6;
   overflow-wrap: anywhere;
   align-items: flex-end;
   text-align: right;
 }
-.contact-label { color: var(--color-gray-max); font-size: 23rpx; }
+.contact-label { color: var(--color-gray-max); font-size: var(--font-size-footnote); }
 .feedback-reply {
   margin-top: var(--space-md);
 }
-.reply-date { color: var(--color-gray-max); font-size: 22rpx; }
-.reply-content { color: var(--color-bubble-admin-text); font-size: 26rpx; }
+.reply-date { color: var(--color-gray-max); font-size: var(--font-size-caption1); }
+.reply-content { color: var(--color-bubble-admin-text); font-size: var(--font-size-subhead); }
 .feedback-notice {
   margin-top: var(--space-md);
   color: var(--color-gray-max);
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   line-height: 1.6;
 }
 .form-button.feedback-copy { margin-right: auto; }
 .feedback-empty {
-  padding: 100rpx 0;
+  padding: var(--space-empty) 0;
   text-align: center;
   color: var(--color-gray-max);
-  font-size: 28rpx;
+  font-size: var(--font-size-callout);
 }

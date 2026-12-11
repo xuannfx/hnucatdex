@@ -5,7 +5,7 @@
 .relation-section {
   box-sizing: border-box;
   width: 100%;
-  padding: 0 30rpx;
+  padding: 0 var(--space-lg);
 }
 
 /* 关系列表 */
@@ -15,10 +15,10 @@
 }
 
 .relation-item {
-  margin-bottom: 24rpx;
+  margin-bottom: var(--space-md);
   width: 100%;
   background-color: var(--color-surface);
-  border-radius: 16rpx;
+  border-radius: var(--radius-md);
   overflow: hidden;
   box-shadow: var(--shadow-hairline);
   position: relative;
@@ -30,18 +30,18 @@
   position: absolute;
   top: 0;
   left: 0;
-  font-size: 18rpx;
+  font-size: var(--font-size-caption2);
   color: var(--color-text-inverse);
   background-color: var(--color-gray-dark);
   opacity: 0.6;
-  padding: 2rpx 12rpx;
+  padding: 2rpx var(--space-sm);
   border-bottom-right-radius: 12rpx;
   z-index: 5;
 }
 
 .relation-content {
   flex: 1;
-  padding: 20rpx 20rpx 20rpx 30rpx;
+  padding: var(--space-md) var(--space-md) var(--space-md) var(--space-lg);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -55,7 +55,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  margin: 0 20rpx;
+  margin: 0 var(--space-md);
 }
 
 .chip.relation-type {
@@ -80,7 +80,7 @@
 }
 
 .alias-text {
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
   color: var(--color-text-main);
   white-space: nowrap;
   overflow: hidden;
@@ -91,14 +91,14 @@
 .alias-icon {
   font-size: 20rpx;
   color: var(--color-gray);
-  margin-left: 4rpx;
+  margin-left: var(--space-xxs);
 }
 
 /* 如果备注为空 */
 .relation-alias.empty .alias-text {
   color: var(--color-gray-dark);
   font-style: italic;
-  font-size: 20rpx;
+  font-size: var(--font-size-caption2);
 }
 
 /* 竖向分割线 */
@@ -106,7 +106,7 @@
   width: 2rpx;
   height: 60rpx;
   background-color: var(--color-gray-normal);
-  margin-right: 20rpx;
+  margin-right: var(--space-md);
   flex-shrink: 0;
 }
 
@@ -127,7 +127,7 @@
 }
 
 .relation-cat-info {
-  margin-left: 20rpx;
+  margin-left: var(--space-md);
   flex: 1;
   min-width: 0;
   display: flex;
@@ -136,17 +136,17 @@
 }
 
 .relation-cat-name {
-  font-size: 28rpx;
+  font-size: var(--font-size-callout);
   color: var(--color-text-main);
   font-weight: bold;
-  margin-bottom: 4rpx;
+  margin-bottom: var(--space-xxs);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .relation-cat-location {
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
   color: var(--color-gray-dark);
   align-self: flex-start;
   max-width: 100%;
@@ -157,9 +157,9 @@
 
 /* 删除按钮 */
 .relation-delete-btn {
-  padding: 20rpx; /* 增大点击区域 */
+  padding: var(--space-md); /* 增大点击区域 */
   color: var(--color-red);
-  transition: all 0.2s;
+  transition: opacity var(--duration-fast) ease, transform var(--duration-press) var(--ease-out);
 }
 
 .relation-delete-btn .iconfont {
@@ -209,9 +209,9 @@
 /* 空数据提示 */
 .empty-tip {
   text-align: center;
-  padding: 60rpx 0;
+  padding: var(--space-section) 0;
   color: var(--color-gray-max);
-  font-size: 28rpx;
+  font-size: var(--font-size-callout);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -220,20 +220,13 @@
 .empty-icon {
   font-size: 80rpx;
   color: var(--color-gray);
-  margin-bottom: 20rpx;
-  animation: bounceIn 0.6s ease;
+  margin-bottom: var(--space-md);
+  animation: bounceIn var(--duration-sheet) var(--ease-out) both;
 }
 
 @keyframes bounceIn {
   from {
     opacity: 0;
-    transform: scale(0.3);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.05);
-  }
-  70% {
     transform: scale(0.9);
   }
   to {
@@ -246,14 +239,14 @@
 .relation-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 16rpx;
+  gap: var(--space-sm);
   /* 左右不再缩进，和上方搜索框对齐 */
-  padding: 20rpx 0 0;
+  padding: var(--space-md) 0 0;
 }
 
 .relation-card {
   background-color: var(--color-surface);
-  border-radius: 16rpx;
+  border-radius: var(--radius-xl);
   box-shadow: var(--shadow-hairline);
   overflow: hidden;
   display: flex;
@@ -266,7 +259,7 @@
 }
 
 .relation-card.highlight {
-  animation: flash 600ms ease-in-out;
+  animation: flash 600ms var(--ease-out);
   border-color: var(--color-primary);
   background-color: var(--color-primary-bg);
 }
@@ -279,24 +272,24 @@
 }
 
 .relaCard-header {
-  padding: 16rpx 20rpx;
+  padding: var(--space-sm) var(--space-md);
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
 .relaCard-left .relaCard-label {
-  font-size: 28rpx;
+  font-size: var(--font-size-callout);
   display: flex;
   align-items: baseline;
   flex-wrap: nowrap;
 }
 
 .relaCard-left .label-inverse {
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
   color: var(--color-gray-dark);
   font-weight: 400;
-  margin-left: 6rpx;
+  margin-left: var(--space-xs);
 }
 
 .relaCard-right .iconfont {
@@ -320,9 +313,9 @@
 
 .search-empty {
   text-align: center;
-  padding: 40rpx 0;
+  padding: var(--space-xl) 0;
   color: var(--color-gray-dark);
-  font-size: 26rpx;
+  font-size: var(--font-size-subhead);
 }
 
 /* 滚动区域 */
@@ -333,20 +326,20 @@
 
 .popup-body .card {
   background: var(--color-surface);
-  border-radius: 24rpx;
-  padding: 20rpx;
-  margin-bottom: 30rpx;
+  border-radius: var(--radius-lg);
+  padding: var(--space-md);
+  margin-bottom: var(--space-lg);
   box-shadow: var(--shadow-hairline);
 }
 .popup-body .card:last-child {
   margin-bottom: 0;
 }
 .popup-body .card .card-label {
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   font-weight: bold;
   color: var(--color-gray-max);
   text-transform: uppercase;
-  margin-bottom: 20rpx;
+  margin-bottom: var(--space-md);
 }
 .card-header-row {
   display: flex;
@@ -357,7 +350,7 @@
 /* 输入框组 */
 .input-group {
   position: relative;
-  margin-bottom: 40rpx;
+  margin-bottom: var(--space-xl);
 }
 .icon-tag {
   position: absolute;
@@ -371,8 +364,8 @@
   background: transparent;
   height: auto;
   border-radius: 0;
-  padding: 15rpx 24rpx 15rpx 60rpx;
-  font-size: 30rpx;
+  padding: var(--space-sm) var(--space-md) var(--space-sm) var(--space-section);
+  font-size: var(--font-size-headline);
   font-weight: bold;
   color: var(--color-black-min);
   border: none;
@@ -386,18 +379,18 @@
 
 /* 分段控制器 */
 .segment-group {
-  margin-top: 20rpx;
+  margin-top: var(--space-md);
 }
 .segment-label {
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   color: var(--color-gray-dark);
-  margin-bottom: 16rpx;
+  margin-bottom: var(--space-sm);
 }
 .segment-control {
   display: flex;
   background: var(--color-gray-light);
-  padding: 8rpx;
-  border-radius: 16rpx;
+  padding: var(--space-xs);
+  border-radius: var(--radius-pill);
   position: relative;
 }
 
@@ -408,9 +401,9 @@
   width: calc((100% - 16rpx) / 3);
   height: calc(100% - 16rpx);
   background: var(--color-surface);
-  border-radius: 12rpx;
+  border-radius: var(--radius-pill);
   box-shadow: var(--shadow-hairline);
-  transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  transition: transform var(--duration-base) var(--ease-out);
 }
 
 .segment-item {
@@ -419,10 +412,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 26rpx;
+  font-size: var(--font-size-subhead);
   color: var(--color-gray-max);
-  border-radius: 12rpx;
-  transition: all 0.2s;
+  border-radius: var(--radius-pill);
+  transition: color var(--duration-fast) ease;
   z-index: 1;
 }
 
@@ -435,22 +428,22 @@
   height: 32rpx;
 }
 .segment-item .gender-icon {
-  margin-right: 8rpx;
+  margin-right: var(--space-xs);
 }
 
 /* 切换开关 */
 .toggle-wrapper {
   display: flex;
   align-items: center;
-  margin-bottom: 20rpx;
-  padding: 6rpx 10rpx;
-  border-radius: 30rpx;
+  margin-bottom: var(--space-md);
+  padding: var(--space-xs) var(--space-xs);
+  border-radius: var(--radius-pill);
 }
 .toggle-text {
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
   color: var(--color-gray-dark);
-  margin: 0 10rpx;
-  transition: color 0.2s;
+  margin: 0 var(--space-xs);
+  transition: color var(--duration-fast) ease;
 }
 .toggle-text.active {
   color: var(--color-black-min);
@@ -464,9 +457,9 @@
   width: 70rpx;
   height: 40rpx;
   background: var(--color-gray-light);
-  border-radius: 20rpx;
+  border-radius: var(--radius-pill);
   position: relative;
-  transition: background 0.3s;
+  transition: background-color var(--duration-base) ease;
 }
 .toggle-bg.active {
   background: var(--color-primary);
@@ -479,7 +472,7 @@
   position: absolute;
   top: 4rpx;
   left: 4rpx;
-  transition: transform 0.3s;
+  transition: transform var(--duration-base) var(--ease-out);
   box-shadow: var(--shadow-hairline);
 }
 .toggle-bg.active .toggle-dot {
@@ -490,7 +483,7 @@
 .relation-inputs {
   display: flex;
   flex-direction: column;
-  gap: 30rpx;
+  gap: var(--space-lg);
 }
 .row-input {
   display: flex;
@@ -499,12 +492,12 @@
 .icon-box {
   width: 64rpx;
   height: 64rpx;
-  border-radius: 16rpx;
+  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 32rpx;
-  margin-right: 24rpx;
+  margin-right: var(--space-md);
   flex-shrink: 0;
 }
 .icon-box.blue {
@@ -526,26 +519,26 @@
 
 .input-right {
   flex: 1;
-  padding-bottom: 10rpx;
+  padding-bottom: var(--space-xs);
 }
 .sub-label {
   display: block;
-  font-size: 20rpx;
+  font-size: var(--font-size-caption2);
   color: var(--color-gray-dark);
-  margin-bottom: 4rpx;
+  margin-bottom: var(--space-xxs);
 }
 .line-input {
-  font-size: 28rpx;
+  font-size: var(--font-size-callout);
   color: var(--color-black-min);
   font-weight: 500;
   width: 100%;
   background: transparent;
   border: none;
   border-bottom: 1rpx solid var(--color-gray-light);
-  padding: 10rpx 0;
+  padding: var(--space-xs) 0;
 }
 .hint-text {
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
   color: var(--color-gray-dark);
   /* margin-top: 20rpx; */
   text-align: center;
@@ -555,6 +548,6 @@
 .chip-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 16rpx;
+  gap: var(--space-sm);
 }
 

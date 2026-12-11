@@ -3,26 +3,26 @@
 swiper {
   width: 692rpx;
   height: 261rpx;
-  margin: 20rpx 29rpx;
-  border-radius: 15rpx;
+  margin: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-lg);
   overflow: hidden;
 }
 
 swiper image {
   width: 692rpx;
   height: 261rpx;
-  border-radius: 15rpx;
+  border-radius: var(--radius-lg);
 }
 
 /* 下面是qna环节 */
 .qna {
   width: 692rpx;
-  margin: 30rpx 29rpx;
-  border-radius: 15rpx;
-  font-size: 30rpx;
+  margin: var(--space-lg) var(--space-lg);
+  border-radius: var(--radius-xl);
+  font-size: var(--font-size-headline);
   /* background-color: rgb(229,229,229); */
   border: 3rpx solid var(--color-primary);
-  padding: 30rpx;
+  padding: var(--space-lg);
   box-sizing: border-box;
 }
 
@@ -32,7 +32,7 @@ swiper image {
 
 .qna .answer {
   height: 0;
-  font-size: 26rpx;
+  font-size: var(--font-size-subhead);
   line-height: 40rpx;
   overflow: hidden;
 }
@@ -47,5 +47,5 @@ swiper image {
 
 .qna.active .answer {
   height: auto;
-  margin-top: 20rpx;
+  margin-top: var(--space-md);
 }

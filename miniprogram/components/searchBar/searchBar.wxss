@@ -10,7 +10,7 @@
   align-items: center;
   /* 高度可由外部 --search-h 覆盖（首页上滑时收矮） */
   height: var(--search-h, 80rpx);
-  padding: 0 8rpx 0 28rpx;
+  padding: 0 var(--space-xs) 0 var(--space-lg);
   border-radius: var(--radius-pill);
   box-sizing: border-box;
 }
@@ -33,7 +33,7 @@
 
 .search-icon {
   flex-shrink: 0;
-  margin-right: 14rpx;
+  margin-right: var(--space-sm);
   color: var(--color-gray-max);
   font-size: 34rpx;
   line-height: 1;

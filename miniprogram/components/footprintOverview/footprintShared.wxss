@@ -44,7 +44,7 @@
   border-radius: 0;
   background: transparent;
   color: var(--color-gray-max);
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   line-height: 52rpx;
 }
 
@@ -58,12 +58,12 @@
   gap: var(--space-xs);
   margin: var(--space-sm) 0 0;
   color: var(--color-gray-max);
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
 }
 
 .stats-number {
   color: var(--color-black-light);
-  font-size: 30rpx;
+  font-size: var(--font-size-headline);
   font-weight: 600;
 }
 
@@ -76,7 +76,7 @@
 .load-more-tip {
   padding: var(--space-section) 0;
   color: var(--color-gray-max);
-  font-size: 25rpx;
+  font-size: var(--font-size-subhead);
   text-align: center;
 }
 
@@ -99,7 +99,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-auto-rows: 196rpx;
-  gap: 12rpx;
+  gap: var(--space-sm);
   margin-top: var(--space-lg);
 }
 
@@ -135,7 +135,7 @@
   border-radius: var(--radius-pill);
   background-color: var(--color-black-transparent);
   color: var(--color-text-inverse);
-  font-size: 20rpx;
+  font-size: var(--font-size-caption2);
   line-height: 1.4;
 }
 
@@ -199,7 +199,7 @@
 .photo-cat {
   overflow: hidden;
   color: var(--color-black-light);
-  font-size: 27rpx;
+  font-size: var(--font-size-callout);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -218,7 +218,7 @@
   overflow: hidden;
   margin-top: var(--space-xs);
   color: var(--color-gray-max);
-  font-size: 20rpx;
+  font-size: var(--font-size-caption2);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

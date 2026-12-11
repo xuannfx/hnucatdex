@@ -12,12 +12,12 @@ page {
 
 .follow-count {
   color: var(--color-gray-max);
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
 }
 
 .follow-count-number {
   color: var(--color-black-light);
-  font-size: 30rpx;
+  font-size: var(--font-size-headline);
   font-weight: 600;
 }
 

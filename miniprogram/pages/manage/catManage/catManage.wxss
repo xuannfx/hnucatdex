@@ -23,7 +23,7 @@
   transform: translateX(-50%);
   display: flex;
   background-color: var(--color-surface);
-  border-radius: 999rpx;
+  border-radius: var(--radius-pill);
   overflow: hidden;
   box-shadow: var(--shadow-card-strong);
   z-index: 100;
@@ -36,9 +36,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 15rpx 0;
+  padding: var(--space-sm) 0;
   position: relative;
-  transition: all 0.3s ease;
+  transition: background-color var(--duration-base) ease, transform var(--duration-press) var(--ease-out);
   overflow: hidden;
   z-index: 1;
 }
@@ -46,14 +46,14 @@
 .tab .iconfont {
   font-size: 40rpx;
   color: var(--color-gray-max);
-  margin-bottom: 5rpx;
-  transition: all 0.3s ease;
+  margin-bottom: var(--space-xxs);
+  transition: color var(--duration-base) ease, transform var(--duration-base) var(--ease-out);
 }
 
 .tab .tab-text {
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   color: var(--color-gray-max);
-  transition: all 0.3s ease;
+  transition: color var(--duration-base) ease;
 }
 
 .tab.active .iconfont,
@@ -74,17 +74,17 @@
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  margin-bottom: 30rpx;
+  margin-bottom: var(--space-lg);
   width: 100%;
-  padding: 0 30rpx;
+  padding: 0 var(--space-lg);
   box-sizing: border-box;
 }
 
 .cat-avatar {
   width: 120rpx;
   height: 120rpx;
-  border-radius: 60rpx;
-  margin-right: 20rpx;
+  border-radius: 50%;
+  margin-right: var(--space-md);
   background-color: var(--color-gray-normal);
   flex-shrink: 0;
 }
@@ -97,13 +97,13 @@
 }
 
 .cat-name {
-  font-size: 34rpx;
+  font-size: var(--font-size-title3);
   font-weight: bold;
-  margin-bottom: 10rpx;
+  margin-bottom: var(--space-xs);
 }
 
 .cat-details {
-  font-size: 26rpx;
+  font-size: var(--font-size-subhead);
   color: var(--color-gray-max);
 }
 
@@ -124,7 +124,7 @@
   z-index: 90;
   display: flex;
   flex-direction: column;
-  gap: 20rpx;
+  gap: var(--space-md);
 }
 
 .cat-manage-action {
@@ -134,11 +134,8 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  box-shadow: 0 6rpx 20rpx rgba(0, 0, 0, 0.15);
-  transition:
-    transform 0.3s ease,
-    background-color 0.3s ease,
-    box-shadow 0.3s ease;
+  box-shadow: var(--shadow-card-strong);
+  transition: transform var(--duration-base) var(--ease-out), background-color var(--duration-base) ease, box-shadow var(--duration-base) ease;
   z-index: 100;
   font-size: 55rpx;
   background-color: var(--color-primary);
@@ -246,30 +243,23 @@
   transform: translate(-50%, calc(-50% - 0.5 * 100%));
   text-align: center;
   width: 100%;
-  padding: 100rpx 0;
+  padding: var(--space-empty) 0;
   color: var(--color-gray-max);
 }
 
 .tip-icon {
   font-size: 80rpx;
-  margin-bottom: 20rpx;
-  animation: bounceIn 0.6s ease;
+  margin-bottom: var(--space-md);
+  animation: bounceIn var(--duration-sheet) var(--ease-out) both;
 }
 
 .tip-text {
-  font-size: 28rpx;
+  font-size: var(--font-size-callout);
 }
 
 @keyframes bounceIn {
   from {
     opacity: 0;
-    transform: scale(0.3);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.05);
-  }
-  70% {
     transform: scale(0.9);
   }
   to {
@@ -284,10 +274,10 @@
 }
 
 .haunt-empty {
-  font-size: 28rpx;
+  font-size: var(--font-size-callout);
   color: var(--color-text-muted);
   text-align: center;
-  padding: 60rpx 0;
+  padding: var(--space-section) 0;
 }
 
 .haunt-item {
@@ -295,26 +285,26 @@
   align-items: center;
   justify-content: space-between;
   background: var(--color-surface);
-  border-radius: 16rpx;
-  padding: 24rpx;
-  margin-bottom: 16rpx;
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  margin-bottom: var(--space-sm);
 }
 
 .haunt-name {
-  font-size: 30rpx;
+  font-size: var(--font-size-headline);
   color: var(--color-text-main);
 }
 
 .haunt-coord {
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
   color: var(--color-text-muted);
-  margin-top: 6rpx;
+  margin-top: var(--space-xs);
 }
 
 .haunt-del {
-  font-size: 26rpx;
+  font-size: var(--font-size-subhead);
   color: var(--color-red);
-  padding: 10rpx 20rpx;
+  padding: var(--space-xs) var(--space-md);
 }
 
 .haunt-del:active {

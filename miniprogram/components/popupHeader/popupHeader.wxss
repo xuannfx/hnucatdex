@@ -21,7 +21,7 @@
   flex: 1;
   min-width: 0;
   color: var(--color-black-light);
-  font-size: 30rpx;
+  font-size: var(--font-size-headline);
   font-weight: 600;
   line-height: 1.4;
   text-align: center;
@@ -69,7 +69,7 @@
 }
 
 .heading-button {
-  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), opacity 160ms ease;
+  transition: transform var(--duration-press) var(--ease-out), opacity var(--duration-press) ease;
 }
 
 .heading-hover {

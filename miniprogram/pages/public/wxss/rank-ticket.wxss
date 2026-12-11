@@ -6,7 +6,7 @@
   flex-direction: column;
   box-sizing: border-box;
   min-width: 160rpx;
-  padding: 16rpx 18rpx 18rpx;
+  padding: var(--space-sm) var(--space-sm) var(--space-sm);
   border-radius: var(--radius-xl) var(--radius-sm) var(--radius-xl) var(--radius-sm);
   color: var(--color-text-onLight);
 }
@@ -24,7 +24,7 @@
 }
 .rank-ticket-label {
   color: var(--rank-ticket-accent);
-  font-size: 18rpx;
+  font-size: var(--font-size-caption2);
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: 1.8rpx;
@@ -46,6 +46,6 @@
 }
 .rank-ticket-unit {
   color: var(--rank-ticket-accent);
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
   font-weight: 400;
 }

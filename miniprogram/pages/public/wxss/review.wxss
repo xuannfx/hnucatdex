@@ -14,7 +14,7 @@
 .review-object {
   min-width: 0;
   color: var(--color-black-light);
-  font-size: 28rpx;
+  font-size: var(--font-size-callout);
   font-weight: 500;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -61,7 +61,7 @@
   font-size: var(--font-size-caption);
   line-height: 1.5;
 }
-.review-chevron { flex-shrink: 0; color: var(--color-gray-max); font-size: 24rpx; }
+.review-chevron { flex-shrink: 0; color: var(--color-gray-max); font-size: var(--font-size-footnote); }
 
 .review-meta {
   display: flex;
@@ -69,7 +69,7 @@
   flex-wrap: wrap;
   gap: var(--space-xs) var(--space-sm);
   color: var(--color-gray-max);
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
@@ -77,7 +77,7 @@
   display: block;
   margin-top: var(--space-md);
   color: var(--color-black-light);
-  font-size: 28rpx;
+  font-size: var(--font-size-callout);
   line-height: 1.7;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -90,7 +90,7 @@
   width: fit-content;
   max-width: 90%;
   margin-top: var(--space-sm);
-  padding: 12rpx 20rpx;
+  padding: var(--space-sm) var(--space-md);
   border-radius: var(--radius-md);
 }
 .user-bubble {

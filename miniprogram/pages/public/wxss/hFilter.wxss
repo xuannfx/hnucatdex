@@ -5,7 +5,7 @@
   width: 750rpx;
   min-height: 80rpx;
   flex-direction: row;
-  padding: 8rpx 20rpx;
+  padding: var(--space-xs) var(--space-md);
   white-space: nowrap;
   box-sizing: border-box;
 }
@@ -16,15 +16,15 @@
   display: inline-flex;
   min-width: 100%;
   box-sizing: border-box;
-  padding: 8rpx 20rpx;
+  padding: var(--space-xs) var(--space-md);
 }
 .h-filter-content .h-filter-item { flex-shrink: 0; }
 
 .h-filter-item {
   display: inline-flex;
   min-height: 64rpx;
-  padding: 6rpx 18rpx;
-  font-size: 24rpx;
+  padding: var(--space-xs) var(--space-sm);
+  font-size: var(--font-size-footnote);
   border: 2rpx solid var(--color-gray);
   transition: transform var(--duration-press) var(--ease-out),
         color var(--duration-fast) ease,
@@ -50,14 +50,14 @@
 .h-filter-item .location-logo {
   width: 24rpx;
   height: 24rpx;
-  margin-right: 4rpx;
+  margin-right: var(--space-xxs);
 }
 
 
 .h-filter-item .icon-clock {
   font-family: 'iconfont';
   font-size: 28rpx;
-  margin-right: 4rpx;
+  margin-right: var(--space-xxs);
 }
 
 ::-webkit-scrollbar {

@@ -6,7 +6,7 @@
   box-sizing: border-box;
   width: 100%;
   margin: 0;
-  padding: 0 24rpx;
+  padding: 0 var(--space-md);
   border-radius: var(--radius-pill);
   background: var(--color-gray-normal);
   color: var(--color-black-light);
@@ -60,7 +60,7 @@ button.form-button[disabled],
 .form-button.compact {
   --form-button-height: 64rpx;
   width: auto;
-  padding: 0 20rpx;
+  padding: 0 var(--space-md);
   font-size: var(--font-size-caption);
 }
 
@@ -154,7 +154,7 @@ button.form-button[disabled],
   width: 60rpx;
   height: 60rpx;
   margin: 0;
-  border-radius: 20rpx;
+  border-radius: var(--radius-md);
   background: var(--color-primary-bg);
   color: var(--color-primary-text);
   font-size: 40rpx;

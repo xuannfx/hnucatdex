@@ -2,7 +2,7 @@
 
 /* 状态卡片 */
 .status-card {
-  padding: 40rpx 30rpx;
+  padding: var(--space-xl) var(--space-lg);
   text-align: center;
 }
 
@@ -23,57 +23,57 @@
 
 .status-icon {
   font-size: 64rpx;
-  margin-bottom: 16rpx;
+  margin-bottom: var(--space-sm);
 }
 
 .status-title {
-  font-size: 34rpx;
+  font-size: var(--font-size-title3);
   font-weight: 600;
-  margin-bottom: 16rpx;
+  margin-bottom: var(--space-sm);
 }
 
 .status-detail {
-  font-size: 26rpx;
+  font-size: var(--font-size-subhead);
   color: var(--color-black-min);
-  margin-top: 8rpx;
+  margin-top: var(--space-xs);
   line-height: 1.6;
 }
 
 .status-hint {
-  font-size: 26rpx;
+  font-size: var(--font-size-subhead);
   color: var(--color-black-min);
-  margin-top: 20rpx;
+  margin-top: var(--space-md);
   line-height: 1.6;
 }
 
 .reapply-btn {
-  margin-top: 30rpx;
+  margin-top: var(--space-lg);
 }
 
 /* 申请条件 */
 .req-desc {
-  font-size: 26rpx;
+  font-size: var(--font-size-subhead);
   color: var(--color-black-min);
-  margin-bottom: 12rpx;
+  margin-bottom: var(--space-sm);
 }
 
 .req-stats {
-  font-size: 28rpx;
+  font-size: var(--font-size-callout);
   color: var(--color-warm-sub);
   font-weight: 500;
-  margin-bottom: 10rpx;
+  margin-bottom: var(--space-xs);
 }
 
 .req-status.unmet {
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   color: var(--color-red);
-  margin-top: 8rpx;
+  margin-top: var(--space-xs);
 }
 
 .req-status.met {
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   color: var(--color-green);
-  margin-top: 8rpx;
+  margin-top: var(--space-xs);
 }
 
 /* 自动通过规则 */
@@ -82,9 +82,9 @@
 }
 
 .auto-pass-desc {
-  font-size: 26rpx;
+  font-size: var(--font-size-subhead);
   color: var(--color-black-min);
-  margin-top: 8rpx;
+  margin-top: var(--space-xs);
   line-height: 1.6;
 }
 

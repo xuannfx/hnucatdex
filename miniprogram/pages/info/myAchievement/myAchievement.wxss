@@ -54,7 +54,7 @@ page {
 .stat-label {
   font-size: var(--font-size-caption);
   color: var(--color-gray-max);
-  margin-top: 8rpx;
+  margin-top: var(--space-xs);
   line-height: 1.5;
 }
 
@@ -86,7 +86,7 @@ page {
 .progress-text {
   font-size: var(--font-size-caption);
   color: var(--color-gray-max);
-  margin-top: 14rpx;
+  margin-top: var(--space-sm);
   text-align: center;
   line-height: 1.5;
 }
@@ -129,18 +129,18 @@ page {
 .achv-desc {
   font-size: var(--font-size-caption);
   color: var(--color-gray-max);
-  margin-top: 6rpx;
+  margin-top: var(--space-xs);
   line-height: 1.5;
 }
 
 .achv-cur {
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
   color: var(--color-gray-max);
   background: var(--color-gray-light);
   border-radius: var(--radius-pill);
-  padding: 7rpx 20rpx;
+  padding: var(--space-xs) var(--space-md);
   flex-shrink: 0;
-  margin-left: 12rpx;
+  margin-left: var(--space-sm);
   font-weight: 400;
 }
 
@@ -185,7 +185,7 @@ page {
   align-items: center;
   justify-content: center;
   min-height: 56rpx;
-  margin-top: 10rpx;
+  margin-top: var(--space-xs);
   color: var(--color-black-light);
   font-size: var(--font-size-caption);
   font-weight: 600;
@@ -198,9 +198,9 @@ page {
 }
 
 .tier-threshold {
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   color: var(--color-black-min);
-  margin-top: 4rpx;
+  margin-top: var(--space-xxs);
   font-weight: 500;
 }
 
@@ -211,7 +211,7 @@ page {
 .tier-time {
   font-size: var(--font-size-caption);
   color: var(--color-gray-max);
-  margin-top: 6rpx;
+  margin-top: var(--space-xs);
   text-align: center;
   line-height: 1.5;
 }
@@ -236,12 +236,12 @@ page {
   top: -12rpx;
   right: -24rpx;
   height: 32rpx;
-  padding: 0 14rpx 0 12rpx;
+  padding: 0 var(--space-sm) 0 var(--space-sm);
   border-radius: 16rpx 16rpx 16rpx 6rpx;
   background: linear-gradient(135deg, var(--color-red) 0%, var(--color-red-dark) 100%);
   box-shadow: 0 4rpx 8rpx rgba(233, 21, 45, 0.28);
   color: var(--color-text-inverse);
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
   font-weight: 700;
   line-height: 32rpx;
   transform: rotate(-7deg);

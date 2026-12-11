@@ -70,13 +70,13 @@ page {
   line-height: var(--cap-h, 64rpx);
   text-align: center;
   color: var(--color-text-main);
-  font-size: 32rpx;
+  font-size: var(--font-size-headline);
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   opacity: 0;
-  transition: opacity 0.2s ease;
+  transition: opacity var(--duration-fast) ease;
 }
 .detail-nav.solid .nav-title {
   opacity: 1;
@@ -141,7 +141,7 @@ swiper-item image {
 .info {
   width: 750rpx;
   box-sizing: border-box;
-  padding: 30rpx var(--space-lg) 15rpx;
+  padding: var(--space-lg) var(--space-lg) var(--space-sm);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -164,37 +164,37 @@ swiper-item image {
   display: flex;
   flex-direction: row;
   align-items: flex-end;
-  margin-bottom: 30rpx;
+  margin-bottom: var(--space-lg);
 }
 
 /* 以下为信息部分 */
 .info .name {
   height: 36rpx;
-  font-size: 40rpx;
+  font-size: var(--font-size-title2);
   line-height: 36rpx;
 
   font-weight: 450;
   letter-spacing: 4rpx;
-  margin-left: 8rpx;
-  padding-bottom: 12rpx;
+  margin-left: var(--space-xs);
+  padding-bottom: var(--space-sm);
   display: flex;
   align-items: center;
 }
 
 .info image.gender {
-  margin-left: 10rpx;
+  margin-left: var(--space-xs);
   height: 34rpx;
   width: 34rpx;
-  padding-bottom: 12rpx;
+  padding-bottom: var(--space-sm);
 }
 
 .info .count {
-  margin-left: 20rpx;
+  margin-left: var(--space-md);
   order: 2;
   flex-direction: column;
   display: flex;
   align-items: center;
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
   font-weight: bold;
   letter-spacing: 1rpx;
   color: var(--color-black-light);
@@ -208,7 +208,7 @@ swiper-item image {
 .count image {
   height: 20rpx;
   width: 35rpx;
-  margin: 0 3rpx 0 5rpx;
+  margin: 0 3rpx 0 var(--space-xxs);
 }
 
 .comment image {
@@ -234,17 +234,17 @@ swiper-item image {
   flex-shrink: 0;
   min-width: 64rpx;
   min-height: 64rpx;
-  font-size: 40rpx;
+  font-size: var(--font-size-title2);
   color: var(--color-primary-text);
 }
 
 .badge-all {
   float: right;
-  font-size: 20rpx;
+  font-size: var(--font-size-caption2);
   font-weight: 500;
   height: 40rpx;
   line-height: 40rpx;
-  padding: 0 20rpx;
+  padding: 0 var(--space-md);
   text-align: center;
   margin-left: auto;
   background-color: var(--color-primary-light);
@@ -257,11 +257,11 @@ swiper-item image {
 }
 
 .badge-all + .badge-all {
-  margin-right: 20rpx;
+  margin-right: var(--space-md);
 }
 
 .details {
-  margin-top: 35rpx;
+  margin-top: var(--space-lg);
 
   display: flex;
   justify-content: space-between;
@@ -292,7 +292,7 @@ swiper-item image {
 .card-title .iconfont {
   font-size: 40rpx;
   color: var(--color-primary);
-  margin-right: 10rpx;
+  margin-right: var(--space-xs);
 }
 
 .details .item {
@@ -319,19 +319,19 @@ swiper-item image {
 .details .item .label-block {
   width: 8rpx;
   height: 24rpx;
-  margin-right: 10rpx;
-  border-radius: 4rpx;
+  margin-right: var(--space-xs);
+  border-radius: var(--radius-pill);
   background-color: var(--color-primary);
   display: inline-block;
 }
 .details .small {
-  font-size: 16rpx;
+  font-size: var(--font-size-caption2);
 }
 
 .details .item .label {
   width: 100%;
-  font-size: 22rpx;
-  padding-bottom: 10rpx;
+  font-size: var(--font-size-caption1);
+  padding-bottom: var(--space-xs);
   align-items: center;
   display: flex;
   color: var(--color-black-min);
@@ -339,9 +339,9 @@ swiper-item image {
 
 .details .item .value {
   width: 100%;
-  font-size: 26rpx;
+  font-size: var(--font-size-subhead);
   line-height: 40rpx;
-  padding-bottom: 5rpx;
+  padding-bottom: var(--space-xxs);
   letter-spacing: 2rpx;
 }
 
@@ -355,12 +355,12 @@ swiper-item image {
 }
 
 .sort-button {
-  font-size: 25rpx;
+  font-size: var(--font-size-subhead);
   height: 55rpx;
   box-sizing: border-box;
   border-radius: var(--radius-md);
   /* background-color: var(--color-primary); */
-  padding: 30rpx 30rpx;
+  padding: var(--space-lg) var(--space-lg);
 
   display: flex;
   align-items: center;
@@ -370,26 +370,26 @@ swiper-item image {
 .sort-button .icon {
   height: 25rpx;
   width: 25rpx;
-  margin: 0 0 0 10rpx;
+  margin: 0 0 0 var(--space-xs);
 }
 .sort-button .type {
   font-weight: 400;
-  margin-left: 5rpx;
+  margin-left: var(--space-xxs);
 }
 
 .sort-button .picker {
   display: flex;
   align-items: center;
   line-height: 28rpx;
-  font-size: 28rpx;
+  font-size: var(--font-size-callout);
 }
 .sort-button .picker .iconfont {
-  margin: 0 5rpx;
+  margin: 0 var(--space-xxs);
 }
 
 /* 下面开始相册 */
 .album {
-  padding: 15rpx 30rpx;
+  padding: var(--space-sm) var(--space-lg);
   box-sizing: border-box;
   display: flex;
   justify-content: flex-start;
@@ -403,9 +403,9 @@ swiper-item image {
   box-sizing: border-box;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 10rpx;
+  gap: var(--space-xs);
   justify-content: center;
-  margin-bottom: 25rpx;
+  margin-bottom: var(--space-md);
   border-radius: var(--radius-md);
   overflow: hidden;
 }
@@ -414,36 +414,36 @@ swiper-item image {
   display: flex;
   align-items: center;
   width: 100%;
-  padding: 20rpx 0;
+  padding: var(--space-md) 0;
   box-sizing: border-box;
   grid-column: 1 / -1; /* 让header横跨所有列 */
 }
 
 .album-block .header .icon-clock {
   font-size: 35rpx;
-  margin-right: 10rpx;
+  margin-right: var(--space-xs);
   color: var(--color-primary);
 }
 
 .album-block .header .time {
   height: 35rpx;
-  font-size: 35rpx;
+  font-size: var(--font-size-title3);
   line-height: 35rpx;
   display: inline-block;
-  margin-right: 10rpx;
+  margin-right: var(--space-xs);
   color: var(--color-black-min);
 }
 .album-block .header .age {
   height: 28rpx;
-  font-size: 28rpx;
+  font-size: var(--font-size-callout);
   line-height: 28rpx;
   display: inline-block;
   color: var(--color-gray-max);
-  margin-right: 10rpx;
+  margin-right: var(--space-xs);
 }
 
 .album-block .header .birthday {
-  font-size: 28rpx;
+  font-size: var(--font-size-callout);
 }
 
 .album-block .album-image {
@@ -467,8 +467,8 @@ swiper-item image {
   text-align: center;
   background-color: var(--color-surface);
   color: var(--color-gray);
-  font-size: 28rpx;
-  margin-top: 10rpx;
+  font-size: var(--font-size-callout);
+  margin-top: var(--space-xs);
   padding-bottom: constant(safe-area-inset-bottom);
   padding-bottom: env(safe-area-inset-bottom);
 }
@@ -516,7 +516,7 @@ swiper-item image {
 }
 .button-text {
   width: 100%;
-  font-size: 25rpx;
+  font-size: var(--font-size-subhead);
   text-align: center;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -545,8 +545,8 @@ swiper-item image {
 .big-header .avatar {
   width: 70rpx;
   height: 70rpx;
-  border-radius: 70rpx;
-  margin: 30rpx;
+  border-radius: 50%;
+  margin: var(--space-lg);
 }
 .big-header .name-and-count {
   display: inline-block;
@@ -555,9 +555,9 @@ swiper-item image {
 .big-header .name-and-count .name {
   height: 36rpx;
   line-height: 36rpx;
-  font-size: 36rpx;
+  font-size: var(--font-size-title3);
   font-weight: 450;
-  margin: 30rpx 0 10rpx 0;
+  margin: var(--space-lg) 0 var(--space-xs) 0;
   width: 380rpx;
   white-space: nowrap;
   overflow: hidden;
@@ -566,10 +566,10 @@ swiper-item image {
 .big-header .name-and-count .count {
   height: 28rpx;
   line-height: 28rpx;
-  font-size: 28rpx;
+  font-size: var(--font-size-callout);
   color: var(--color-black-min);
   font-weight: 400;
-  margin-bottom: 30rpx;
+  margin-bottom: var(--space-lg);
 }
 
 /* 点赞数：照片右下角的深色玻璃胶囊，避开底部圆角和指示点 */
@@ -578,7 +578,7 @@ swiper-item image {
   right: var(--space-lg);
   bottom: 56rpx;
   height: 56rpx;
-  padding: 0 20rpx;
+  padding: 0 var(--space-md);
   border-radius: var(--radius-pill);
   background: var(--glass-dark-bg);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -587,14 +587,14 @@ swiper-item image {
   color: var(--color-text-inverse);
   display: flex;
   align-items: center;
-  font-size: 26rpx;
+  font-size: var(--font-size-subhead);
   font-weight: 600;
 }
 
 .like-logo {
   width: 30rpx;
   height: 30rpx;
-  margin-right: 5rpx;
+  margin-right: var(--space-xxs);
 }
 
 .album-image .like-count {
@@ -604,13 +604,13 @@ swiper-item image {
   color: var(--color-gray-light);
   display: flex;
   align-items: center;
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
 }
 
 .like-logo.small {
   width: 20rpx;
   height: 20rpx;
-  margin-right: 5rpx;
+  margin-right: var(--space-xxs);
 }
 
 /* 猫猫关系 */
@@ -635,7 +635,7 @@ swiper-item image {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  padding: 10rpx 0;
+  padding: var(--space-xs) 0;
   border-radius: var(--radius-lg);
 }
 .relation-block.tap,
@@ -654,10 +654,10 @@ swiper-item image {
 .user-badge-item-count {
   max-width: 100rpx;
   margin-top: -20rpx;
-  font-size: 20rpx;
+  font-size: var(--font-size-caption2);
   background-color: var(--color-primary-light);
-  padding: 5rpx 10rpx;
-  border-radius: 10rpx;
+  padding: var(--space-xxs) var(--space-xs);
+  border-radius: var(--radius-sm);
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
@@ -665,7 +665,7 @@ swiper-item image {
 .relation-cat-name,
 .badge-item-name {
   max-width: 150rpx;
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   color: var(--color-primary-text);
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -687,13 +687,13 @@ swiper-item image {
 
 .user-badge-item {
   width: 20%;
-  padding: 10rpx;
+  padding: var(--space-xs);
   display: flex;
   flex-direction: column;
   align-items: center;
   border: 4rpx solid transparent;
   border-radius: var(--radius-lg);
-  margin: 6rpx 2.5%;
+  margin: var(--space-xs) 2.5%;
   box-sizing: border-box;
   height: 180rpx;
 }
@@ -712,7 +712,7 @@ swiper-item image {
 }
 
 .user-badge-item-name {
-  font-size: 20rpx;
+  font-size: var(--font-size-caption2);
 }
 
 .badge-level-A.active .user-badge-item-avatar {
@@ -778,10 +778,10 @@ swiper-item image {
 }
 
 .user-badge-item-count {
-  font-size: 18rpx;
+  font-size: var(--font-size-caption2);
   background-color: var(--color-gray-light);
   opacity: 0.7;
-  padding: 3rpx 6rpx;
+  padding: 3rpx var(--space-xs);
 }
 
 /* 「添加」格不显示小标，只留透明占位，让下面的文字和其他格对齐 */
@@ -805,7 +805,7 @@ swiper-item image {
 
 .one-rating .title,
 one-rating-title {
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   text-align: right;
 }
 
@@ -834,7 +834,7 @@ one-rating-title {
 }
 
 .score {
-  margin-left: 20rpx;
+  margin-left: var(--space-md);
   width: 50rpx;
   text-align: center;
   color: var(--color-primary);
@@ -845,7 +845,7 @@ one-rating-title {
 .medical-card-actions {
   display: flex;
   align-items: center;
-  gap: 12rpx;
+  gap: var(--space-sm);
   margin-left: auto;
 }
 
@@ -863,7 +863,7 @@ one-rating-title {
 .timeline-meta {
   display: flex;
   align-items: center;
-  gap: 12rpx;
+  gap: var(--space-sm);
 }
 
 .medical-type-tag.recent {
@@ -874,7 +874,7 @@ one-rating-title {
 .medical-summary-check {
   flex: none;
   color: var(--color-medical);
-  font-size: 40rpx;
+  font-size: var(--font-size-title2);
 }
 
 .medical-summary-title,
@@ -889,7 +889,7 @@ one-rating-title {
 }
 
 .medical-summary-title {
-  font-size: 28rpx;
+  font-size: var(--font-size-callout);
 }
 
 .medical-summary-date,
@@ -897,31 +897,31 @@ one-rating-title {
   flex: none;
   margin-left: auto;
   color: var(--color-gray-max);
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
   white-space: nowrap;
 }
 
 .medical-empty,
 .medical-timeline-empty {
   color: var(--color-gray-max);
-  font-size: 26rpx;
+  font-size: var(--font-size-subhead);
 }
 
 .medical-timeline-empty {
-  padding: 60rpx 0;
+  padding: var(--space-section) 0;
   text-align: center;
 }
 
 .medical-timeline {
   /* 时间轴节点以左侧 26rpx 为中心：最近一条的节点（半径 20rpx + 6rpx 光圈）左沿正好落在外层内边距上，不再探出 */
-  padding: 0 0 0 26rpx;
+  padding: 0 0 0 var(--space-md);
   position: relative;
 }
 
 .timeline-item {
   position: relative;
   display: flex;
-  margin-bottom: 20rpx;
+  margin-bottom: var(--space-md);
 }
 .timeline-item:last-child {
   margin-bottom: 0;
@@ -949,7 +949,7 @@ one-rating-title {
   border-radius: 50%;
   background-color: var(--color-medical-light);
   color: var(--color-medical-text);
-  font-size: 26rpx;
+  font-size: var(--font-size-subhead);
   line-height: 40rpx;
   text-align: center;
   box-shadow: 0 0 0 6rpx var(--color-medical-ring);
@@ -975,8 +975,8 @@ one-rating-title {
   z-index: 1;
   flex: 1;
   min-width: 0;
-  margin-left: 28rpx;
-  padding: 22rpx 24rpx;
+  margin-left: var(--space-lg);
+  padding: var(--space-md) var(--space-md);
   border: 1rpx solid var(--color-gray-normal);
   border-radius: var(--radius-xl);
   background-color: var(--color-surface);
@@ -989,7 +989,7 @@ one-rating-title {
 }
 
 .timeline-title {
-  font-size: 26rpx;
+  font-size: var(--font-size-subhead);
 }
 
 .timeline-chevron {
@@ -1004,17 +1004,17 @@ one-rating-title {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6rpx 20rpx;
-  margin-top: 10rpx;
+  gap: var(--space-xs) var(--space-md);
+  margin-top: var(--space-xs);
   color: var(--color-gray-max);
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   line-height: 1.5;
 }
 
 .timeline-info {
   display: flex;
   align-items: center;
-  gap: 6rpx;
+  gap: var(--space-xs);
   min-width: 0;
   word-break: break-all;
 }

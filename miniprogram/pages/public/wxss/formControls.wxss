@@ -4,7 +4,7 @@
 
 .retry-button {
   margin-top: var(--space-md);
-  font-size: 27rpx;
+  font-size: var(--font-size-callout);
 }
 .section-heading {
   display: flex;
@@ -17,14 +17,14 @@
 }
 /* 字段标签使用辅助字号，与分组标题区分。 */
 .field-label {
-  margin-bottom: 12rpx;
+  margin-bottom: var(--space-sm);
   color: var(--color-black-min);
   font-size: var(--font-size-caption);
   font-weight: 400;
 }
 .field-required::after {
   content: "*";
-  margin-left: 8rpx;
+  margin-left: var(--space-xs);
   color: var(--color-red);
   font-weight: 500;
 }
@@ -40,7 +40,7 @@
   background: var(--color-gray-light);
   border-radius: var(--radius-md);
   color: var(--color-black-light);
-  font-size: 28rpx;
+  font-size: var(--font-size-callout);
 }
 .field-input {
   height: 88rpx;
@@ -52,7 +52,7 @@
   justify-content: space-between;
   gap: var(--space-sm);
   min-height: 88rpx;
-  padding: 20rpx var(--space-md);
+  padding: var(--space-md) var(--space-md);
 }
 .picker-arrow {
   width: 12rpx;
@@ -61,7 +61,7 @@
   border-right: 2rpx solid var(--color-gray-max);
   border-bottom: 2rpx solid var(--color-gray-max);
   transform: rotate(-45deg);
-  margin-right: 4rpx;
+  margin-right: var(--space-xxs);
 }
 .count-field {
   display: flex;
@@ -74,12 +74,12 @@
   flex: 1;
   min-width: 0;
   height: 88rpx;
-  font-size: 30rpx;
+  font-size: var(--font-size-headline);
 }
 .count-unit {
   flex-shrink: 0;
   color: var(--color-gray-max);
-  font-size: 26rpx;
+  font-size: var(--font-size-subhead);
 }
 .quantity-row {
   display: flex;
@@ -90,22 +90,22 @@
 .quantity-label {
   flex: 1;
   color: var(--color-black-min);
-  font-size: 25rpx;
+  font-size: var(--font-size-subhead);
 }
 .quantity-row .count-field {
   flex: 0 0 240rpx;
   width: 240rpx;
 }
 .field-hint {
-  margin-top: 12rpx;
+  margin-top: var(--space-sm);
   color: var(--color-gray-max);
-  font-size: 23rpx;
+  font-size: var(--font-size-footnote);
   line-height: 1.6;
 }
 .field-counter {
-  margin-top: 8rpx;
+  margin-top: var(--space-xs);
   color: var(--color-gray-max);
-  font-size: 23rpx;
+  font-size: var(--font-size-footnote);
   line-height: 1.5;
   text-align: right;
 }
@@ -143,12 +143,12 @@
   flex: 1;
   min-width: 0;
   color: var(--color-black-min);
-  font-size: 26rpx;
+  font-size: var(--font-size-subhead);
   line-height: 1.6;
   overflow-wrap: break-word;
 }
 .context-copy .field-hint {
-  margin-top: 6rpx;
+  margin-top: var(--space-xs);
 }
 /* 选图入口统一虚线框，和已选的图片区分开 */
 .image-upload {
@@ -167,7 +167,7 @@
 .image-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12rpx;
+  gap: var(--space-sm);
 }
 
 /* 缩略图和添加格都按列宽取正方形，不写死高度，列宽随卡片内边距变化也不会变形 */
@@ -193,7 +193,7 @@
   min-height: 0;
   height: auto;
   aspect-ratio: 1 / 1;
-  padding: 16rpx;
+  padding: var(--space-sm);
   border-radius: var(--radius-md);
 }
 
@@ -218,7 +218,7 @@
   box-sizing: border-box;
   width: 64rpx;
   height: 64rpx;
-  padding: 10rpx;
+  padding: var(--space-xs);
 }
 .image-remove .iconfont {
   display: flex;
@@ -243,8 +243,8 @@
   color: var(--color-gray-max);
 }
 .upload-label {
-  margin-top: 16rpx;
-  font-size: 26rpx;
+  margin-top: var(--space-sm);
+  font-size: var(--font-size-subhead);
 }
 .status-row {
   display: flex;
@@ -257,11 +257,11 @@
 }
 .status-title {
   color: var(--color-black-light);
-  font-size: 28rpx;
+  font-size: var(--font-size-callout);
   font-weight: 500;
 }
 .status-copy .field-hint {
-  margin-top: 6rpx;
+  margin-top: var(--space-xs);
 }
 .more-toggle {
   display: flex;
@@ -270,17 +270,17 @@
   min-height: 32rpx;
   gap: var(--space-sm);
   color: var(--color-black-min);
-  font-size: 26rpx;
+  font-size: var(--font-size-subhead);
 }
 .more-summary {
   margin-left: var(--space-sm);
   color: var(--color-gray-max);
-  font-size: 23rpx;
+  font-size: var(--font-size-footnote);
 }
 .more-action {
   flex-shrink: 0;
   color: var(--color-gray-max);
-  font-size: 23rpx;
+  font-size: var(--font-size-footnote);
 }
 .more-fields {
   margin-top: var(--space-md);
@@ -290,8 +290,8 @@
 .chip-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 12rpx;
-  margin-top: 14rpx;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
 }
 
 
@@ -300,7 +300,7 @@
 .description-input {
   min-height: 144rpx;
   height: 144rpx;
-  padding: 20rpx var(--space-md);
+  padding: var(--space-md) var(--space-md);
   line-height: 1.5;
 }
 .description-input.long-input {
@@ -317,9 +317,9 @@
   flex: 0 0 180rpx;
   width: 180rpx;
   background: var(--color-gray-light);
-  font-size: 26rpx;
+  font-size: var(--font-size-subhead);
   line-height: 88rpx;
-  padding: 0 16rpx;
+  padding: 0 var(--space-sm);
   margin: 0;
   border-radius: var(--radius-pill);
 }
@@ -327,8 +327,8 @@
   border: none;
 }
 .form-error {
-  padding: 0 8rpx;
+  padding: 0 var(--space-xs);
   color: var(--color-red);
-  font-size: 24rpx;
+  font-size: var(--font-size-footnote);
   line-height: 1.6;
 }

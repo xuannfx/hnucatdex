@@ -1,16 +1,16 @@
 /* pages/tools/updateUserRole/updateUserRole.wxss */
 
 button {
-  margin: 30rpx;
+  margin: var(--space-lg);
 }
 
 .tip-title {
-  font-size: 30rpx;
+  font-size: var(--font-size-headline);
   text-align: center;
 }
 
 .tip-item {
   text-align: center;
-  font-size: 25rpx;
-  padding: 0 30rpx;
+  font-size: var(--font-size-subhead);
+  padding: 0 var(--space-lg);
 }

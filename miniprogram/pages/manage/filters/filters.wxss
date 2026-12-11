@@ -8,8 +8,8 @@
 .filter-row {
   display: flex;
   align-items: center;
-  gap: 12rpx;
-  padding: 16rpx 0;
+  gap: var(--space-sm);
+  padding: var(--space-sm) 0;
   border-bottom: 1rpx solid var(--color-gray-light);
 }
 
@@ -21,7 +21,7 @@
 
 .filter-name {
   color: var(--color-black-light);
-  font-size: 27rpx;
+  font-size: var(--font-size-callout);
   line-height: 1.5;
 }
 
@@ -29,7 +29,7 @@
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 8rpx;
+  gap: var(--space-xs);
 }
 
 .filter-move .iconfont {
@@ -44,7 +44,7 @@
 .filter-category-title {
   margin-bottom: var(--space-sm);
   color: var(--color-black-min);
-  font-size: 28rpx;
+  font-size: var(--font-size-callout);
   font-weight: 500;
 }
 

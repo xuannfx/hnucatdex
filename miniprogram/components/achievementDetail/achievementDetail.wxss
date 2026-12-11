@@ -46,13 +46,13 @@
 
 .stamp-caption,
 .stamp-year {
-  font-size: 20rpx;
+  font-size: var(--font-size-caption2);
   font-weight: 600;
   line-height: 1.2;
 }
 
 .stamp-day {
-  font-size: 34rpx;
+  font-size: var(--font-size-title3);
   font-weight: 700;
   line-height: 1.1;
 }
@@ -73,9 +73,9 @@
 }
 
 .badge-name {
-  margin: 12rpx 0 28rpx;
+  margin: var(--space-sm) 0 var(--space-lg);
   color: var(--color-black-light);
-  font-size: 32rpx;
+  font-size: var(--font-size-headline);
   font-weight: 600;
   text-align: center;
 }
@@ -83,36 +83,36 @@
 .condition-card {
   box-sizing: border-box;
   width: 100%;
-  padding: 24rpx;
-  border-radius: 24rpx;
+  padding: var(--space-md);
+  border-radius: var(--radius-xl);
   background: var(--color-gray-light);
 }
 
 .condition-top {
   display: flex;
   align-items: center;
-  gap: 16rpx;
+  gap: var(--space-sm);
 }
 
 .condition-title {
   flex: 1;
   min-width: 0;
   color: var(--color-black-light);
-  font-size: 25rpx;
+  font-size: var(--font-size-subhead);
   font-weight: 600;
 }
 
 .condition-status {
   flex-shrink: 0;
-  padding: 8rpx 16rpx;
+  padding: var(--space-xs) var(--space-sm);
   border: 2rpx solid var(--color-gray-max);
-  border-radius: 999rpx;
+  border-radius: var(--radius-pill);
   color: var(--color-gray-max);
   font-size: var(--font-size-tag);
 }
 
 .condition-progress {
-  margin-top: 12rpx;
+  margin-top: var(--space-sm);
   color: var(--color-gray-max);
-  font-size: 22rpx;
+  font-size: var(--font-size-caption1);
 }

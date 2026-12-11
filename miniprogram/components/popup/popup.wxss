@@ -74,7 +74,7 @@
 .popup-grabber-bar {
   width: 72rpx;
   height: 10rpx;
-  margin-top: 14rpx;
+  margin-top: var(--space-sm);
   border-radius: var(--radius-pill);
   background-color: rgba(var(--rgb-ink), 0.16);
 }
