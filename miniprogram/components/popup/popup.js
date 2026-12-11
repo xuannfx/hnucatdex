@@ -12,10 +12,19 @@ Component({
       value: false,
       observer(show) {
         if (show) {
-          // Reopening cancels the previous close, including its delayed cleanup.
+          // 重新打开会取消上一次关闭（包括延迟卸载）；正在关闭时直接从当前位置掉头
           clearTimeout(this._timer);
           this._timer = null;
-          this.setData({ internalShow: true, closing: false }, () => this._measureBody());
+          clearTimeout(this._openTimer);
+          if (this.data.internalShow) {
+            this.setData({ closing: false, open: true });
+            return;
+          }
+          // 先以收起状态挂载，下一帧再加 open，过渡才有起点
+          this.setData({ internalShow: true, closing: false, open: false }, () => {
+            this._measureBody();
+            this._openTimer = setTimeout(() => this.setData({ open: true }), 20);
+          });
         } else if (this.data.internalShow) {
           this._autoHide();
         }
@@ -41,6 +50,12 @@ Component({
     bodyMaxHeight: 0,
     closing: false,
     internalShow: false,
+    // 已挂载且处于展开状态（开合动画靠这个 class 切换）
+    open: false,
+    // 弹窗本体高度（px），下拉关闭按它判断拖得够不够远
+    panelHeight: 0,
+    // 每次加一，通知 drag.wxs 清掉下拉留下的位移
+    dragReset: 0,
   },
 
   methods: {
@@ -65,20 +80,27 @@ Component({
       this.createSelectorQuery()
         .select('.popup-header-area').boundingClientRect()
         .select('.popup-footer-area').boundingClientRect()
-        .exec(([header, footer]) => {
+        .select('.popup-panel').boundingClientRect()
+        .exec(([header, footer, panel]) => {
           const used = (header ? header.height : 0) + (footer ? footer.height : 0);
           const bodyMaxHeight = Math.max(0, Math.floor(this._toPx(this.data.maxHeight) - used));
-          if (bodyMaxHeight !== this.data.bodyMaxHeight) this.setData({ bodyMaxHeight });
+          const panelHeight = panel ? Math.round(panel.height) : 0;
+          if (bodyMaxHeight !== this.data.bodyMaxHeight || panelHeight !== this.data.panelHeight) {
+            this.setData({ bodyMaxHeight, panelHeight });
+          }
         });
     },
 
     _autoHide() {
       if (this.data.closing) return;
-      this.setData({ closing: true });
+      clearTimeout(this._openTimer);
+      clearTimeout(this._dragTimer);
+      this.setData({ closing: true, open: false });
       clearTimeout(this._timer);
+      // 等出场过渡（--duration-sheet-exit 280ms）走完再卸载，并清掉下拉位移
       this._timer = setTimeout(() => {
         this._timer = null;
-        this.setData({ internalShow: false, closing: false });
+        this.setData({ internalShow: false, closing: false, dragReset: this.data.dragReset + 1 });
       }, 300);
     },
 
@@ -91,12 +113,23 @@ Component({
     onMaskTap() {
       if (this.data.closeOnMask) this.hide();
     },
+
+    // drag.wxs 判定下拉够远 / 够快时调用。页面可能拒绝关闭（不改 show），稍后仍未关闭就让面板回弹
+    onDragDismiss() {
+      this.hide();
+      clearTimeout(this._dragTimer);
+      this._dragTimer = setTimeout(() => {
+        if (!this.data.closing) this.setData({ dragReset: this.data.dragReset + 1 });
+      }, 120);
+    },
   },
 
   lifetimes: {
     detached() {
       clearTimeout(this._measureTimer);
       clearTimeout(this._timer);
+      clearTimeout(this._openTimer);
+      clearTimeout(this._dragTimer);
       this._timer = null;
     },
   },

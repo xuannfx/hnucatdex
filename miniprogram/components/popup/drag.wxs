@@ -1,0 +1,88 @@
+// 底部弹层下拉关闭：在渲染层跟手，不走 setData。
+// 拖动只移动内层 .popup-panel；松手时按「当前位移 + 惯性投射」判断关不关：
+//   关：通知 JS 关闭，外层从当前位置继续往下滑走，没有回跳；
+//   不关：内层清掉位移，按 .popup-panel 的过渡回到原位。
+// 往上拖超出顶部时加橡皮筋阻尼，越拖越沉。
+var SLOP = 6;            // 移动超过这么多 px 才算开始拖，避免误触标题栏按钮
+var HISTORY_MS = 100;    // 用最后这么长时间的轨迹算松手速度
+var DECELERATION = 0.998; // 惯性投射的减速率（和系统滚动一致）
+
+function rubberband(overshoot, dimension) {
+  var c = 0.55;
+  return (overshoot * dimension * c) / (dimension + c * Math.abs(overshoot));
+}
+
+function panelOf(ownerIns) {
+  return ownerIns.selectComponent('.popup-panel');
+}
+
+function start(e, ownerIns) {
+  var st = ownerIns.getState();
+  var t = e.touches[0];
+  st.y0 = t.clientY;
+  st.dy = 0;
+  st.dragging = false;
+  st.hist = [{ y: t.clientY, t: e.timeStamp }];
+}
+
+function move(e, ownerIns) {
+  var st = ownerIns.getState();
+  if (st.y0 === undefined || st.y0 === null) return;
+  var t = e.touches[0];
+  var dy = t.clientY - st.y0;
+  if (!st.dragging) {
+    if (dy < SLOP && dy > -SLOP) return;
+    st.dragging = true;
+  }
+  st.dy = dy;
+  st.hist.push({ y: t.clientY, t: e.timeStamp });
+  if (st.hist.length > 8) st.hist.shift();
+  var h = e.currentTarget.dataset.h || 600;
+  var y = dy >= 0 ? dy : rubberband(dy, h);
+  var panel = panelOf(ownerIns);
+  if (panel) panel.setStyle({ transform: 'translateY(' + y + 'px)', transition: 'none' });
+}
+
+function end(e, ownerIns) {
+  var st = ownerIns.getState();
+  if (!st.dragging) {
+    st.y0 = null;
+    return;
+  }
+  st.dragging = false;
+  st.y0 = null;
+  // 松手速度（px/s）：取最后 HISTORY_MS 内的轨迹
+  var hist = st.hist;
+  var last = hist[hist.length - 1];
+  var first = hist[0];
+  for (var i = hist.length - 1; i >= 0; i--) {
+    if (last.t - hist[i].t > HISTORY_MS) break;
+    first = hist[i];
+  }
+  var dt = last.t - first.t;
+  var v = dt > 0 ? (last.y - first.y) / dt * 1000 : 0;
+  // 惯性投射：按速度推算手指"想把它甩到哪"
+  var projected = st.dy + (v / 1000) * DECELERATION / (1 - DECELERATION);
+  var h = e.currentTarget.dataset.h || 600;
+  var panel = panelOf(ownerIns);
+  if (st.dy > 0 && projected > h * 0.5) {
+    ownerIns.callMethod('onDragDismiss');
+  } else if (panel) {
+    // 回弹：清掉内联位移，交给 .popup-panel 的过渡
+    panel.setStyle({});
+  }
+}
+
+// JS 关闭完成或关闭被拒绝时调用：清掉内层位移
+function reset(newVal, oldVal, ownerIns) {
+  if (!oldVal && oldVal !== 0) return;
+  var panel = panelOf(ownerIns);
+  if (panel) panel.setStyle({});
+}
+
+module.exports = {
+  start: start,
+  move: move,
+  end: end,
+  reset: reset
+};

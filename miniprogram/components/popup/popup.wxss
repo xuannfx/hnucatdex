@@ -8,6 +8,7 @@
 }
 
 /* 弹窗 = 标题栏 + 正文 + 底栏（可选）。
+   外层 .popup-container 只管定位和开合动画；内层 .popup-panel 是弹窗本体，下拉关闭时只移动内层。
    左右留白 --space-lg 由三段各自给出；正文是唯一滚动区且撑满弹窗宽度，滚动条在最外侧；
    底部留白 --popup-pad-bottom 由最后一段给出（无底栏时是正文，可滑到底边）。页面内容不写贴边的上下左右边距 */
 .popup-container {
@@ -18,10 +19,7 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  transition: all 0.3s ease;
   --popup-pad-bottom: var(--space-lg);
-  background-color: var(--popup-background, var(--color-gray-light));
-  filter: drop-shadow(0px 12rpx 12rpx rgba(0, 0, 0, 0.15));
   pointer-events: auto;
 }
 
@@ -29,11 +27,44 @@
   pointer-events: none;
 }
 
+.popup-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  max-height: inherit;
+  border-radius: inherit;
+  background-color: var(--popup-background, var(--color-gray-light));
+  filter: drop-shadow(0 12rpx 24rpx rgba(40, 25, 10, 0.18));
+  /* 下拉没够远时回弹到原位 */
+  transition: transform var(--duration-sheet) var(--ease-drawer);
+}
+
 .popup-header-area {
   /* 不裁切：允许装饰元素（如新闻弹窗的小猫）伸出弹窗 */
   position: relative;
   flex-shrink: 0;
   padding: 0 var(--space-lg);
+}
+
+/* 底部弹层顶部的抓手：提示可以下拉关闭；浮在标题栏上方，不占高度 */
+.popup-grabber {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  height: 40rpx;
+  display: flex;
+  justify-content: center;
+}
+
+.popup-grabber-bar {
+  width: 72rpx;
+  height: 10rpx;
+  margin-top: 14rpx;
+  border-radius: var(--radius-pill);
+  background-color: rgba(43, 33, 28, 0.16);
 }
 
 .popup-body {
@@ -63,7 +94,8 @@
   padding: var(--space-md) var(--space-lg) var(--popup-pad-bottom);
 }
 
-/* 底部弹出样式 */
+/* 底部弹层：从底边滑上来，原路滑下去。进场 400ms、出场 280ms，都用 iOS 抽屉曲线；
+   用 transition 而不是 keyframes，开到一半又关（或反过来）会从当前位置掉头 */
 .popup-container.bottom {
   bottom: 0;
   width: 100%;
@@ -72,75 +104,45 @@
   /* 底部面板：留白取 32rpx 与安全区中较大者 */
   --popup-pad-bottom: max(var(--space-lg), env(safe-area-inset-bottom));
   transform: translateY(100%);
+  transition: transform var(--duration-sheet-exit) var(--ease-drawer);
 }
 
-.popup-container.bottom.show {
-  animation: slideUp 0.3s forwards;
+.popup-container.bottom.open {
+  transform: translateY(0);
+  transition-duration: var(--duration-sheet);
 }
 
-.popup-container.bottom.hide {
-  animation: slideDown 0.3s forwards;
-}
-
-@keyframes slideUp {
-  from {
-    transform: translateY(100%);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-
-@keyframes slideDown {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(100%);
-  }
-}
-
-/* 中部弹出样式：所有居中弹窗统一宽 620rpx（含两侧留白） */
+/* 居中弹窗：不锚定在某个按钮上，所以从中心出现。从 0.95 倍淡入（不从很小放大），出场更快 */
 .popup-container.center {
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%) scale(0.8);
   width: 620rpx;
   max-width: calc(100vw - 48rpx);
   border-radius: var(--radius-modal);
   opacity: 0;
+  transform: translate(-50%, -50%) scale(0.95);
+  transition: transform 180ms var(--ease-out), opacity 180ms var(--ease-out);
 }
 
-.popup-container.center.show {
+.popup-container.center.open {
   opacity: 1;
   transform: translate(-50%, -50%) scale(1);
-  animation: scaleIn 0.3s forwards;
+  transition-duration: var(--duration-base);
 }
 
-.popup-container.center.hide {
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(0.8);
-  animation: scaleOut 0.3s forwards;
-}
-
-@keyframes scaleIn {
-  from {
-    transform: translate(-50%, -50%) scale(0.8);
+/* 减少动态效果：不位移、不缩放，只淡入淡出 */
+@media (prefers-reduced-motion: reduce) {
+  .popup-container.bottom,
+  .popup-container.bottom.open {
+    transform: none;
     opacity: 0;
+    transition: opacity var(--duration-fast) ease;
   }
-  to {
-    transform: translate(-50%, -50%) scale(1);
+  .popup-container.bottom.open {
     opacity: 1;
   }
-}
-
-@keyframes scaleOut {
-  from {
-    transform: translate(-50%, -50%) scale(1);
-    opacity: 1;
-  }
-  to {
-    transform: translate(-50%, -50%) scale(0.8);
-    opacity: 0;
+  .popup-container.center,
+  .popup-container.center.open {
+    transform: translate(-50%, -50%);
   }
 }
