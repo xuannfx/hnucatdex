@@ -44,7 +44,7 @@
 }
 
 .h-filter-item.active {
-  border-color: var(--color-primary);
+  border-color: var(--color-selected-bg);
 }
 
 .h-filter-item .location-logo {

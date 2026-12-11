@@ -54,8 +54,8 @@
   font-weight: 500;
 }
 .owner-pick.active {
-  background: var(--color-primary);
-  color: var(--color-text-onPrimary);
+  background: var(--color-selected-bg);
+  color: var(--color-selected-text);
 }
 .user-picker {
   margin-top: var(--space-sm);

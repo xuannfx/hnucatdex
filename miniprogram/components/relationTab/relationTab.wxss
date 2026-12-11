@@ -462,7 +462,7 @@
   transition: background-color var(--duration-base) ease;
 }
 .toggle-bg.active {
-  background: var(--color-primary);
+  background: var(--color-selected-bg);
 }
 .toggle-dot {
   width: 32rpx;

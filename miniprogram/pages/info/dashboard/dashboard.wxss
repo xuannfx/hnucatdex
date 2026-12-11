@@ -457,8 +457,8 @@
 }
 
 .campus-tab.active {
-  color: var(--color-primary-text);
-  background-color: var(--color-primary-light);
+  color: var(--color-selected-soft-text);
+  background-color: var(--color-selected-soft);
 }
 
 /* 排序按钮 */

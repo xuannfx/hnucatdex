@@ -98,8 +98,8 @@ page {
 
 /* 按钮选中 */
 .checked_button {
-  border-color: var(--color-primary-dark);
-  color: var(--color-primary-text);
+  border-color: var(--color-indicator);
+  color: var(--color-selected-soft-text);
   font-weight: bold;
 }
 
@@ -110,7 +110,7 @@ page {
   transition: background-color var(--duration-fast) ease, border-color var(--duration-fast) ease, color var(--duration-fast) ease;
 }
 .checked_button .tab-logo {
-background-color: var(--color-primary-light);
+background-color: var(--color-selected-soft);
 border-radius: var(--radius-sm);
 }
 
@@ -120,7 +120,7 @@ border-radius: var(--radius-sm);
 }
 
 .checked_button.tab-text{
-  color: var(--color-primary-text);
+  color: var(--color-selected-soft-text);
   font-weight: 500;
 }
 

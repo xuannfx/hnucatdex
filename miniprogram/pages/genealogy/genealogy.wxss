@@ -151,7 +151,7 @@ scroll-view {
   height: 12rpx;
   margin-right: var(--space-xs);
   border-radius: 50%;
-  background-color: var(--color-paw);
+  background-color: var(--color-dot);
 }
 
 .new-photo-time {
@@ -509,9 +509,9 @@ scroll-view {
 }
 
 .filter-btn.active {
-  border: 3rpx solid var(--color-primary);
-  background-color: var(--color-primary-light);
-  color: var(--color-primary-text);
+  border: 3rpx solid var(--color-indicator);
+  background-color: var(--color-selected-soft);
+  color: var(--color-selected-soft-text);
 }
 
 .filter-count {
@@ -673,7 +673,7 @@ scroll-view {
   width: 12rpx;
   height: 12rpx;
   border-radius: 50%;
-  background-color: var(--color-primary-dark);
+  background-color: var(--color-indicator);
   opacity: 0;
   transform: scale(0.5);
   transition: opacity var(--duration-fast) ease, transform var(--duration-fast) var(--ease-out);
@@ -690,7 +690,7 @@ scroll-view {
   width: 28rpx;
   height: 6rpx;
   border-radius: var(--radius-pill);
-  background-color: var(--color-primary-dark);
+  background-color: var(--color-indicator);
   transition: left var(--duration-base) var(--ease-out);
 }
 
@@ -772,9 +772,9 @@ scroll-view {
 }
 
 .filter-chip.active {
-  border-color: var(--color-primary);
-  background-color: var(--color-primary);
-  color: var(--color-text-onPrimary);
+  border-color: var(--color-selected-bg);
+  background-color: var(--color-selected-bg);
+  color: var(--color-selected-text);
   font-weight: 600;
 }
 
