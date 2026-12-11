@@ -14,7 +14,8 @@ import {
   getAvatar
 } from "../../utils/cat";
 import {
-  showTab
+  showTab,
+  tabBarOnScroll
 } from "../../utils/page";
 
 import api from "../../utils/cloudApi";
@@ -157,6 +158,11 @@ Page({
   /**
    * 生命周期函数--监听页面显示
    */
+  // 列表滚动：tabBar 跟随滚动方向收起 / 展开
+  onListScroll(e) {
+    tabBarOnScroll(this, e.detail.scrollTop);
+  },
+
   onShow() {
     // 切换自定义tab
     showTab(this);

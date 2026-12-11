@@ -1,4 +1,4 @@
-import { getGlobalSettings, getCurrentPath } from "../utils/page";
+import { getGlobalSettings, getCurrentPath, setTabBarCollapsed } from "../utils/page";
 import { sleep } from "../utils/utils";
 import { checkCanFullTabBar, checkCanUseMap } from "../utils/user";
 import tab from "./tab";
@@ -24,7 +24,8 @@ function isTabPath(path) {
 Component({
   data: {
     list: getTabBarList(),
-    activePath: null
+    activePath: null,
+    collapsed: false, // 滚动时收成小胶囊，由页面通过 utils/page.js 的 tabBarOnScroll 控制
   },
   async created() {
     const currentPath = getCurrentPath();
@@ -83,6 +84,10 @@ Component({
     async switchTab(e) {
       const {path} = e.currentTarget.dataset;
       if (path == this.data.activePath) {
+        // 收起时只剩当前项，点它展开
+        if (this.data.collapsed) {
+          setTabBarCollapsed(getCurrentPages().pop(), false);
+        }
         return;
       }
 

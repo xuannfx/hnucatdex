@@ -7,7 +7,7 @@
 <swiper class="rank-swiper" current="{{threadsActive}}" indicator-dots="{{false}}" bindchange="onSwiperChange">
   <!-- 徽章榜 -->
   <swiper-item>
-    <scroll-view scroll-y="1" style="height: 100%;">
+    <scroll-view scroll-y="1" style="height: 100%;" bindscroll="onListScroll">
       <badgeRank id="badge-rank"></badgeRank>
     </scroll-view>
   </swiper-item><!-- 徽章榜 end -->
@@ -15,7 +15,7 @@
   <!-- 照片点赞榜 -->
   <swiper-item>
     <!-- 照片的滑动框 -->
-    <scroll-view scroll-y="1" style="height: 100%;" bindscrolltolower="onReachBottom">
+    <scroll-view scroll-y="1" style="height: 100%;" bindscroll="onListScroll" bindscrolltolower="onReachBottom">
       <!-- 外显筛选 -->
       <view class="h-filter-list" wx:if="{{filters.length > 1}}">
         <view class='h-filter-item long {{item.active? "active": ""}}' bindtap='fClickTime' data-index='{{index}}' wx:for="{{filters}}" wx:key="name">
@@ -67,14 +67,14 @@
 
   <!-- 拍照月榜 -->
   <swiper-item>
-    <scroll-view scroll-y="1" style="height: 100%;">
+    <scroll-view scroll-y="1" style="height: 100%;" bindscroll="onListScroll">
       <photoRank id="photo-rank" bind:editprofile="openProfileEditor"></photoRank>
     </scroll-view>
   </swiper-item><!-- 拍照月榜 end -->
 
   <!-- 成就榜 -->
   <swiper-item>
-    <scroll-view scroll-y="1" style="height: 100%;">
+    <scroll-view scroll-y="1" style="height: 100%;" bindscroll="onListScroll">
       <achievementRank id="achievement-rank" bind:showcase="openAchievementShowcase" bind:editprofile="openProfileEditor"></achievementRank>
     </scroll-view>
   </swiper-item><!-- 成就榜 end -->

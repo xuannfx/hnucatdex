@@ -19,7 +19,7 @@ import {
 import { getUserInfo } from "../../utils/user";
 import cache from "../../utils/cache";
 import config from "../../config";
-import { loadFilter, getGlobalSettings, showTab } from "../../utils/page";
+import { loadFilter, getGlobalSettings, showTab, setTabBarCollapsed } from "../../utils/page";
 import { isManagerAsync, checkCanShowNews, checkCanUpload, checkCanComment } from "../../utils/user";
 import { signCosUrl } from "../../utils/common";
 
@@ -833,6 +833,11 @@ Page({
   // collapseNav.wxs 回报搜索栏最终是否收起
   onNavState: function ({ collapsed }) {
     this.jsData.navCollapsed = collapsed;
+  },
+
+  // collapseNav.wxs 判断滚动方向后调用，只在收起 / 展开切换时来
+  onTabBarCollapse: function ({ collapsed }) {
+    setTabBarCollapsed(this, collapsed);
   },
 
   // collapseNav.wxs 在滚动停稳且搜索栏收起时调用：滚动事件可能漏掉或晚到，这里量一次真实位置，

@@ -60,6 +60,49 @@ function showTab(page) {
   });
 }
 
+// 滚动收起 tabBar：往下滑收成只剩当前项的小胶囊，往上滑或回到顶部附近展开。
+// 页面在滚动事件里调 tabBarOnScroll(this, scrollTop)；只在收起 / 展开切换时才 setData。
+const TAB_COLLAPSE_START = 80; // 离顶部不到这么远（px）时始终展开
+const TAB_COLLAPSE_DELTA = 8;  // 同一方向累计滑过这么多（px）才算换方向，过滤手指抖动
+
+function tabCollapseState(page) {
+  if (!page._tabCollapse) {
+    page._tabCollapse = { last: 0, collapsed: false };
+  }
+  return page._tabCollapse;
+}
+
+function tabBarOnScroll(page, scrollTop) {
+  const s = tabCollapseState(page);
+  if (scrollTop < TAB_COLLAPSE_START) {
+    s.last = scrollTop;
+    setTabBarCollapsed(page, false);
+    return;
+  }
+  if (s.last === Infinity) {
+    s.last = scrollTop;
+    return;
+  }
+  const dy = scrollTop - s.last;
+  if (Math.abs(dy) < TAB_COLLAPSE_DELTA) {
+    return;
+  }
+  s.last = scrollTop;
+  setTabBarCollapsed(page, dy > 0);
+}
+
+function setTabBarCollapsed(page, collapsed) {
+  const s = tabCollapseState(page);
+  if (s.collapsed === collapsed) {
+    return;
+  }
+  s.collapsed = collapsed;
+  const tabBar = typeof page.getTabBar === 'function' && page.getTabBar();
+  if (tabBar) {
+    tabBar.setData({ collapsed });
+  }
+}
+
 // 跳转到设置页，并发起提示
 function toSettings(tip) {
   const curPath = getCurrentPath();
@@ -75,6 +118,8 @@ module.exports = {
   loadFilter,
   getGlobalSettings,
   showTab,
+  tabBarOnScroll,
+  setTabBarCollapsed,
   getCurrentPath,
   toSettings,
 }

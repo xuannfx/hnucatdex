@@ -18,7 +18,18 @@
   box-shadow: 0 20rpx 56rpx -24rpx rgba(40, 25, 10, 0.35), 0 2rpx 12rpx rgba(40, 25, 10, 0.06);
   display: flex;
   align-items: center;
-  transition: opacity 0.2s ease, transform 0.3s ease;
+  transition: right 0.45s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.2s ease, transform 0.3s ease;
+}
+
+/* 往下滚时收成只剩当前项的小胶囊，靠左停着，把内容让出来 */
+.tab-bar.collapsed {
+  right: calc(100% - 40rpx - 160rpx);
+}
+
+.tab-bar.collapsed .tab-bar-item:not(.active) {
+  flex: 0 0 0;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .tab-bar.hidden {
@@ -33,14 +44,17 @@
 }
 
 .tab-bar-item {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
   height: 100rpx;
   display: flex;
   justify-content: center;
   align-items: center;
   flex-direction: column;
   color: #8a7d74;
-  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: flex-grow 0.45s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.2s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* 当前页只靠图标和文字区分：未选中图标淡一些，选中的图标不透明、文字暖墨加粗 */
