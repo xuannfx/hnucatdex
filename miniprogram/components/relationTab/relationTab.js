@@ -1,3 +1,4 @@
+const theme = require("../../utils/theme");
 import { confirmDiscard } from "../../utils/popup";
 import { getAvatar, getCatItemMulti } from "../../utils/cat";
 import api from "../../utils/cloudApi";
@@ -687,7 +688,7 @@ Component({
           title: '确认删除',
           content: `确定要删除与${relationCatName}的${relationType}关系吗？`,
           confirmText: '删除',
-          confirmColor: '#e64340',
+          confirmColor: theme.modal.danger,
           cancelText: '取消',
           success: (res) => {
             resolve(res);
@@ -910,7 +911,7 @@ Component({
           title: '确认删除',
           content: `确定删除关系类型“${name}”吗？`,
           confirmText: '删除',
-          confirmColor: '#e64340',
+          confirmColor: theme.modal.danger,
           cancelText: '取消',
           success: (res) => resolve(res)
         });

@@ -1,3 +1,4 @@
+const theme = require("../../utils/theme");
 import { serializeCommentPaper } from "../../utils/commentPaper";
 import {
   deepcopy,
@@ -325,7 +326,7 @@ Page({
         ? (cat._id === this.data.currentCatId)
           ? gradientAvatarSvg('url(#gradient)', '5, 15') // 选中状态
           : gradientAvatarSvg('url(#gradient)', '0')     // 有新动态，未选中
-        : gradientAvatarSvg('#ccc');                     // 无新动态
+        : gradientAvatarSvg(theme.storyRing.idle);                     // 无新动态
 
       cat.selected = hasNewDynamic && (cat._id === this.data.currentCatId);
     });

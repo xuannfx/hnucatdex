@@ -35,7 +35,7 @@
   max-height: inherit;
   border-radius: inherit;
   background-color: var(--popup-background, var(--color-gray-light));
-  filter: drop-shadow(0 12rpx 24rpx rgba(40, 25, 10, 0.18));
+  filter: drop-shadow(0 12rpx 24rpx rgba(var(--rgb-shadow), 0.18));
   /* 下拉没够远时回弹到原位 */
   transition: transform var(--duration-sheet) var(--ease-drawer);
 }
@@ -76,7 +76,7 @@
   height: 10rpx;
   margin-top: 14rpx;
   border-radius: var(--radius-pill);
-  background-color: rgba(43, 33, 28, 0.16);
+  background-color: rgba(var(--rgb-ink), 0.16);
 }
 
 .popup-body {

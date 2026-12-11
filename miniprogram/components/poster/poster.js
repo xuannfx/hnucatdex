@@ -1,3 +1,4 @@
+const theme = require("../../utils/theme");
 // wx-canvas-2d - 2.0 使用文档 https://kiccer.github.io/wx-canvas-2d/
 let WxCanvas2d, Text, Image, Rect, SaveToAlbum, Debugger, canvas;
 try {
@@ -108,7 +109,7 @@ Component({
                 canvas.create({
                     query: '.poster-canvas', // 必传，canvas元素的查询条件
                     rootWidth: 750, // 参考设备宽度 (即开发时UI设计稿的宽度，默认375，可改为750)
-                    bgColor: '#fff', // 背景色，默认透明
+                    bgColor: theme.poster.bg, // 背景色，默认透明
                     component: this, // 自定义组件内需要传 this
                     radius: 20 // 海报图圆角，如果不需要可不填
                 })
@@ -134,7 +135,7 @@ Component({
                     content: '请到手机端体验~(^・ω・^ )',
                     mask: true,
                     showCancel: false,
-                    confirmColor: '#222',
+                    confirmColor: theme.modal.confirm,
                 });
                 return false;
             }
@@ -304,7 +305,7 @@ Component({
                     y: 595,
                     width: coverWidth,
                     height: 30,
-                    bgColor: 'rgba(34, 34, 34, 0.4)'
+                    bgColor: theme.poster.coverMask
                 }, {
                     type: Text,
                     text: photographer,
@@ -315,7 +316,7 @@ Component({
                     ellipsis: 1,    // 超出部分显示省略号
                     lineHeight: 30,
                     align: 'center',
-                    color: 'rgba(255, 255, 255, 0.4)'
+                    color: theme.poster.coverText
                 },
                 // 猫猫信息
                 {
@@ -328,7 +329,7 @@ Component({
                     lineHeight: name * 1.6,
                     width: name_width,
                     ellipsis: 1,    // 超出部分显示省略号
-                    color: '#222',
+                    color: theme.poster.text,
                     fontWeight: 'bold'
                 }, {
                     type: Image,
@@ -347,7 +348,7 @@ Component({
                     lineHeight: desc,
                     align: 'right',
                     fontSize: desc,
-                    color: '#222'
+                    color: theme.poster.text
                 },
                 // 判断性别是否有记录,没有的话此时wx-canvas-2d debugger会报错，但不影响使用
                 cat.gender ? {
@@ -406,7 +407,7 @@ Component({
                     y: 705,
                     width: to_starWidth + tagPadding * 2,
                     height: tagBgHeight,
-                    bgColor: '#888',
+                    bgColor: theme.poster.codePlaceholder,
                     radius: tagBgHeight / 2
                 } : null,
                 cat.to_star ? {
@@ -419,7 +420,7 @@ Component({
                     ellipsis: 1,
                     align: 'center',
                     fontWeight: 'bold',
-                    color: '#fff'
+                    color: theme.poster.codeText
                 } : null,
                 // 这里是分界线
                 {
@@ -429,7 +430,7 @@ Component({
                     y: 790,
                     fontSize: title,
                     lineHeight: title * 1.8,
-                    color: '#222'
+                    color: theme.poster.text
                 }, {
                     type: Text,
                     text: text_cfg.detail_cat.slogan1,
@@ -437,7 +438,7 @@ Component({
                     y: 790 + title * 1.8,
                     fontSize: desc,
                     lineHeight: desc + lineHeight_n,
-                    color: '#777'
+                    color: theme.poster.subText
                 }, {
                     type: Text,
                     text: text_cfg.detail_cat.slogan2,
@@ -445,7 +446,7 @@ Component({
                     y: 790 + title * 1.8 + desc + lineHeight_n,
                     fontSize: desc,
                     lineHeight: desc + lineHeight_n,
-                    color: '#777'
+                    color: theme.poster.subText
                 }, {
                     type: Image,
                     url: await signCosUrl(cat.mpcode),

@@ -1,3 +1,4 @@
+const theme = require("../../utils/theme");
 import { text as text_cfg, cat_status_adopt } from "../../config";
 import { checkAuth, fillUserInfo, isManagerAsync } from "../../utils/user";
 import { loadFilter } from "../../utils/page";
@@ -651,9 +652,9 @@ Component({
           title: '删除确认',
           content: '确定要删除这只猫猫吗？此操作不可逆，删除后猫猫数据将不再显示！',
           confirmText: '确定删除',
-          confirmColor: '#ff383c',
+          confirmColor: theme.modal.danger,
           cancelText: '取消',
-          cancelColor: '#333333'
+          cancelColor: theme.modal.cancel
         });
 
         if (!modalRes.confirm) {

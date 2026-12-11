@@ -1,3 +1,4 @@
+const theme = require("../../utils/theme");
 import api from "../../utils/cloudApi";
 import { signCosUrl } from "../../utils/common";
 import { MEDICAL_TYPE_NAMES, formatMedicalRecord, sortMedicalRecords, ymd } from "../../utils/medical";
@@ -145,7 +146,7 @@ Component({
         title: '删除记录',
         content: `确定删除「${record.title || MEDICAL_TYPE_NAMES[record.type]}」吗？`,
         confirmText: '删除',
-        confirmColor: '#d84a43',
+        confirmColor: theme.modal.danger,
       });
       if (!confirmation.confirm) return;
       wx.showLoading({ title: '删除中...', mask: true });

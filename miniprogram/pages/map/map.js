@@ -1,3 +1,4 @@
+const theme = require("../../utils/theme");
 import { showTab, loadFilter } from "../../utils/page";
 import config from "../../config";
 import { isDemoMode, getDemoMapData } from "../../utils/demo";
@@ -277,7 +278,7 @@ Page({
             // 白色圆形背景（边框）
             ctx.beginPath();
             ctx.arc(cx, cy, radius + borderWidth / 2, 0, Math.PI * 2);
-            ctx.fillStyle = '#FFFFFF';
+            ctx.fillStyle = theme.map.markerRing;
             ctx.fill();
 
             // 裁剪为圆形画头像
@@ -364,10 +365,10 @@ Page({
         iconPath,
         callout: {
           content: cat.name || '猫咪',
-          color: '#5D4037',
+          color: theme.warmText,
           fontSize: 11,
           borderRadius: 6,
-          bgColor: '#fff',
+          bgColor: theme.surface,
           padding: 4,
           display: 'ALWAYS',
           textAlign: 'center'
@@ -393,10 +394,10 @@ Page({
           iconPath: '/pages/public/images/map/haunt_pin.png',
           callout: {
             content: `${cat.name || '猫咪'} · ${h.name || '常出没'}`,
-            color: '#92400E',
+            color: theme.map.hauntCalloutText,
             fontSize: 11,
             borderRadius: 6,
-            bgColor: '#ffd101',
+            bgColor: theme.map.hauntCalloutBg,
             padding: 4,
             display: 'ALWAYS',
             textAlign: 'center'
@@ -784,18 +785,18 @@ Page({
         // 白色外圈（边框）
         ctx.beginPath();
         ctx.arc(size / 2, size / 2, size / 2 - 1, 0, Math.PI * 2);
-        ctx.fillStyle = '#FFFFFF';
+        ctx.fillStyle = theme.map.markerRing;
         ctx.fill();
 
         // 暖橙内圈（对齐关系图谱中心节点色）
         ctx.beginPath();
         ctx.arc(size / 2, size / 2, size / 2 - 4, 0, Math.PI * 2);
-        ctx.fillStyle = '#FFB347';
+        ctx.fillStyle = theme.map.clusterFill;
         ctx.fill();
 
         // 白色数字（数字越多字号越小）
         const fontSize = text.length >= 3 ? 18 : (text.length === 2 ? 20 : 22);
-        ctx.fillStyle = '#FFFFFF';
+        ctx.fillStyle = theme.map.markerRing;
         ctx.font = `bold ${fontSize}px sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -898,7 +899,7 @@ Page({
       // 生成 polyline：红线连接所有点
       const polyline = [{
         points: formattedPoints.map(p => ({ latitude: p.latitude, longitude: p.longitude })),
-        color: '#FF383C',
+        color: theme.map.trajectory,
         width: 4,
         dottedLine: false,
         arrowLine: true,
@@ -1011,8 +1012,8 @@ Page({
         ctx.scale(dpr, dpr);
 
         // 与关系图谱名字 tag 保持一致：白底 + 深暖色文字 + 轻阴影
-        const themeColor = '#fff';
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.05)';
+        const themeColor = theme.surface;
+        ctx.shadowColor = theme.map.labelShadow;
         ctx.shadowBlur = 3;
         ctx.shadowOffsetY = 1;
         ctx.fillStyle = themeColor;
@@ -1032,7 +1033,7 @@ Page({
         ctx.shadowBlur = 0;
         ctx.shadowOffsetY = 0;
 
-        ctx.fillStyle = '#5D4037';
+        ctx.fillStyle = theme.warmText;
         ctx.font = `bold ${fontSize}px sans-serif`;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';

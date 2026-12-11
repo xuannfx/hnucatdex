@@ -1,3 +1,4 @@
+const theme = require("../../utils/theme");
 // 二级页自定义导航栏（页面 json 需设 "navigationStyle": "custom"）。
 // 页面整页滚动时组件自己感知（占位顶部的哨兵离开屏幕即视为已滚动），不用传 scrolled；
 // scrolled：内容在页内 scroll-view 里滚动、或 overlay 页面时，由页面传入（可用 utils/page.js 的 navTitleOnScroll）；
@@ -50,7 +51,7 @@ Component({
   pageLifetimes: {
     // 状态栏文字固定为深色：别的页面（如猫猫详情）会临时改成白色，部分真机会带到后面的页面
     show() {
-      wx.setNavigationBarColor({ frontColor: '#000000', backgroundColor: '#f6f5f3', animation: { duration: 0 } });
+      wx.setNavigationBarColor({ frontColor: '#000000', backgroundColor: theme.bgPage, animation: { duration: 0 } });
     },
   },
   methods: {

@@ -1,3 +1,4 @@
+const theme = require("../../../utils/theme");
 import config from "../../../config";
 import { formatMedicalRecord, sortMedicalRecords } from "../../../utils/medical";
 import {
@@ -702,7 +703,7 @@ Page({
       this.setData({ navSolid: solid });
       wx.setNavigationBarColor({
         frontColor: solid ? '#000000' : '#ffffff',
-        backgroundColor: '#f7f2ea',
+        backgroundColor: theme.bgPage,
       });
     }
 

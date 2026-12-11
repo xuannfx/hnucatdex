@@ -1,10 +1,11 @@
+const theme = require("../../utils/theme");
 import {
   activateUnlockPresenter,
   deactivateUnlockPresenter,
   dismissAchievementUnlocks,
 } from '../../utils/achievementUnlock';
 
-const COLORS = ['#e74e49', '#ffc043', '#55bfa1', '#6699ed', '#ae84da', '#f594b2'];
+const COLORS = theme.confetti;
 
 function makeConfetti() {
   return Array.from({ length: 40 }, (_, index) => {

@@ -132,7 +132,9 @@ page {
   min-width: 0;
   min-height: 88rpx;
 
-  background-color: var(--color-white-dark);
+  /* 玻璃上的输入框：白底 + 细描边 */
+  background-color: var(--color-surface);
+  border: 1rpx solid rgba(var(--rgb-ink), 0.08);
   color: var(--color-black-light);
   /* 上下内边距 + 行高 = 88rpx，单行时文字（含 placeholder）正好垂直居中。
      iOS 原生 textarea 自带一圈内边距（模拟器没有），wxml 里用 disable-default-padding 去掉，否则真机会被撑高 */

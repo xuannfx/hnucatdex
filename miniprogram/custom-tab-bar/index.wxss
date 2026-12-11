@@ -1,5 +1,10 @@
 /* 悬浮胶囊 tabBar：浮在内容上方，左右和底部留白；高度与 app.wxss 的 --tab-bar-height 保持一致。
- * 自定义 tabBar 拿不到 page 上的 CSS 变量，这里的数值都直接写死。
+ * 自定义 tabBar 拿不到 page 上的 CSS 变量，这里的数值都直接写死，但取值照抄 theme.wxss / app.wxss 的 token。
+ * 换主题时要同步改这里的颜色（清单也写在 utils/theme.js 文件头）：
+ *   底色 = --material-chrome，选中文字 = --color-primary，未选中文字 #8a7d74（墨色的淡版），
+ *   阴影 = --shadow-float，描边 = --material-border；
+ *   动效：展开 = --duration-sheet + --ease-drawer，
+ *   淡入淡出 = --duration-fast，位移 = --duration-base + --ease-out，按压 = --duration-press + --ease-out。改 token 时这里要同步。
  * 比例按系统悬浮 tabBar：两侧留白约 21px，底边离屏幕边缘也约 21px（压进底部安全区、仍在 Home 条上方），
  * 胶囊和屏幕圆角同心；底色接近不透明的白，靠柔和投影浮起来，照片的杂色不会透上来。 */
 .tab-bar {

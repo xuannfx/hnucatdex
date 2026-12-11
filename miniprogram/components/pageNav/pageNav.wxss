@@ -20,8 +20,8 @@
   box-sizing: border-box;
   border-radius: 50%;
   /* 小控件玻璃（app.wxss --glass-*） */
-  border: 1rpx solid var(--glass-border, rgba(43, 33, 28, 0.08));
-  background-color: var(--glass-bg, rgba(250, 249, 247, 0.72));
+  border: 1rpx solid var(--glass-border, rgba(var(--rgb-ink), 0.08));
+  background-color: var(--glass-bg, rgba(var(--rgb-glass), 0.72));
   -webkit-backdrop-filter: var(--glass-blur, blur(20rpx) saturate(1.6));
   backdrop-filter: var(--glass-blur, blur(20rpx) saturate(1.6));
   pointer-events: auto;

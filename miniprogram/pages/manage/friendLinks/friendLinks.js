@@ -1,3 +1,4 @@
+const theme = require("../../../utils/theme");
 // pages/manage/friendLinks/friendLinks.js
 //
 // 友链管理：本机对中心的上报状态、本机信息、友链列表、展示策略。
@@ -11,7 +12,7 @@ import { mpcode_img } from "../../../config";
 import { fallbackLogo, appLogo } from "../../../utils/assets";
 
 // 弹窗确认按钮用纯黑，不跟主题色走：这里多是错误提示，主题色（黄）压在深色底上看不清
-const MODAL_CONFIRM_COLOR = "#000000";
+const MODAL_CONFIRM_COLOR = theme.modal.confirm;
 
 // 展示设置的结构版本。2 起「不限制个数」「自动补充活跃友链」默认开，
 // 库里存的值就是站长的选择；老记录没有这个字段，读的时候按新默认补，

@@ -1,3 +1,4 @@
+const theme = require("../../../utils/theme");
 // 定位体检：找出喵地图上可能标错的照片
 // 地图只认 verified=true + 未删除 + 有经纬度的照片，且每只猫只取 shooting_date 最新的那张当锚点。
 // 这里把「会影响地图」的照片全列出来，自动标出离群 / 校区外 / 坐标异常 / 日期格式不对的，并支持就地修正。
@@ -849,7 +850,7 @@ Page({
       title: "清除定位",
       content: "清除后这张照片不再参与喵地图。\n" + tip,
       confirmText: "清除",
-      confirmColor: "#ff383c",
+      confirmColor: theme.modal.danger,
     });
     if (!res.confirm) return;
 
