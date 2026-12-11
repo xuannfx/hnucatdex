@@ -12,7 +12,7 @@
   color: var(--color-black-light);
   font-size: var(--font-size-body);
   line-height: var(--form-button-height);
-  transition: transform 0.35s var(--ease-spring), background-color 0.2s ease;
+  transition: transform var(--duration-press) var(--ease-out), background-color var(--duration-fast) ease, color var(--duration-fast) ease;
 }
 
 .form-button::after {
@@ -27,7 +27,7 @@
 .form-button:active:not([disabled]) {
   background: var(--color-gray);
   transform: scale(var(--press-scale));
-  transition-duration: 0.08s;
+  transition-duration: 60ms;
 }
 
 .form-button.primary:active:not([disabled]) {
@@ -136,6 +136,15 @@ button.form-button[disabled],
 
 .profile-edit-button::after {
   border: none;
+}
+
+.profile-edit-button {
+  transition: transform var(--duration-press) var(--ease-out);
+}
+
+.profile-edit-button:active {
+  transform: scale(0.92);
+  transition-duration: 60ms;
 }
 
 .profile-edit-button .iconfont {

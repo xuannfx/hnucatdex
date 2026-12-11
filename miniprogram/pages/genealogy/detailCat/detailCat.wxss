@@ -40,11 +40,11 @@ page {
   backdrop-filter: var(--glass-blur);
   border: 1rpx solid var(--glass-dark-border);
   box-sizing: border-box;
-  transition: background-color 0.2s ease, transform 0.35s var(--ease-spring);
+  transition: background-color var(--duration-fast) ease, transform var(--duration-press) var(--ease-out);
 }
 .nav-back:active {
   transform: scale(0.9);
-  transition-duration: 0.08s;
+  transition-duration: 60ms;
 }
 .nav-back-chevron {
   width: 18rpx;

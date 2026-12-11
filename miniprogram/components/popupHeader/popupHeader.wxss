@@ -68,8 +68,14 @@
   color: var(--color-gray-dark);
 }
 
+.heading-button {
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), opacity 160ms ease;
+}
+
 .heading-hover {
   opacity: 0.55;
+  transform: scale(0.9);
+  transition-duration: 60ms;
 }
 
 .heading-button .iconfont {

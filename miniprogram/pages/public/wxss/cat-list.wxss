@@ -66,8 +66,14 @@
   border-radius: var(--radius-lg);
 }
 
+.press-row {
+  transition: background-color var(--duration-fast) ease;
+}
+
+/* 整行按下只换底色、不缩放：宽行缩放会显得整块在晃 */
 .press-row-hover {
   background-color: var(--color-gray-light);
+  transition-duration: 0ms;
 }
 
 /* 猫头像：没有照片时用名字首字（字号随头像尺寸由使用处给）。

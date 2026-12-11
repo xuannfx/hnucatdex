@@ -14,7 +14,7 @@
   font-size: var(--font-size-chip);
   font-weight: 400;
   line-height: 1.5;
-  transition: transform 0.35s var(--ease-spring), background-color 0.2s ease;
+  transition: transform var(--duration-press) var(--ease-out), background-color var(--duration-fast) ease, color var(--duration-fast) ease;
 }
 .chip::after { border: none; }
 .chip.active,
@@ -24,7 +24,7 @@
   font-weight: 500;
 }
 .chip:active:not([disabled]),
-.h-filter-item:active:not([disabled]) { background: var(--color-gray-normal); transform: scale(var(--press-scale)); transition-duration: 0.08s; }
+.h-filter-item:active:not([disabled]) { background: var(--color-gray-normal); transform: scale(var(--press-scale)); transition-duration: 60ms; }
 .chip.active:active:not([disabled]),
 .h-filter-item.active:active:not([disabled]) { background: var(--color-primary-dark); color: var(--color-text-onPrimary); }
 button.chip[disabled],
