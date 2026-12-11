@@ -1,1 +1,8 @@
 @import "/components/footprintOverview/footprintShared.wxss";
+@import "/pages/public/wxss/card.wxss";
+@import "/pages/public/wxss/waterfall.wxss";
+
+/* 页面已有左右内边距，瀑布流不再另加，列宽与榜单照片榜一致 */
+.list-page .waterfall {
+  padding: 0;
+}

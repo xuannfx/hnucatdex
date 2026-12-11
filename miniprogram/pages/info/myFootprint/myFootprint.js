@@ -22,6 +22,9 @@ Page({
     // 我拍的照片
     photos: [],
     displayPhotos: [],
+    // 瀑布流两列，以及等待量尺寸的新一页照片
+    photoColumns: [[], []],
+    measurePhotos: [],
     photosNoMore: false,
     // 照片统计（单次 count，与分页加载无关）
     photoStats: null,
@@ -43,7 +46,7 @@ Page({
     const viewMode = PAGE_TITLES[options.type] ? options.type : 'overview';
     const photoSort = viewMode === 'photos' && options.sort === 'likes' ? 'likes' : 'recent';
     this.setData({ viewMode, photoSort });
-    if (viewMode !== 'overview') wx.setNavigationBarTitle({ title: photoSort === 'likes' ? '照片被赞' : PAGE_TITLES[viewMode] });
+    if (viewMode !== 'overview') this.setData({ navTitle: photoSort === 'likes' ? '照片被赞' : PAGE_TITLES[viewMode] });
     this.jsData.myOpenid = await api.getCurrentUserOpenid();
     if (!this.jsData.myOpenid) {
       wx.showToast({ title: '请先登录', icon: 'none' });
@@ -85,13 +88,14 @@ Page({
   async loadPhotos() {
     // 重置分页游标，重新拉第一页
     this.jsData.photoSkip = 0;
-    this.setData({ photos: [], displayPhotos: [], photosNoMore: false, photosLoading: true });
+    this.jsData.colHeights = [0, 0];
+    this.setData({ photos: [], displayPhotos: [], photoColumns: [[], []], measurePhotos: [], photosNoMore: false, photosLoading: true });
     await this.loadMorePhotos();
   },
 
   // 分页追加：每次拉 PHOTO_PAGE_SIZE 张，触底后由 onReachBottom 触发
   async loadMorePhotos() {
-    if (this.jsData.photosLoading) return;
+    if (this.jsData.photosLoading || this.data.measurePhotos.length) return;
     if (this.jsData.photoSkip > 0 && this.data.photosNoMore) return;
     this.jsData.photosLoading = true;
     const isFirstPage = this.jsData.photoSkip === 0;
@@ -126,6 +130,7 @@ Page({
           cat: catMap[p.cat_id] || {},
           url: await signCosUrl(p.photo_compressed || p.photo_id),
           create_date_formatted: (d && !isNaN(d.getTime())) ? formatDate(d, 'yyyy-MM-dd hh:mm') : '',
+          create_date_short: (d && !isNaN(d.getTime())) ? formatDate(d, 'yyyy-MM-dd') : '',
           status_desc: p.verified ? (p.best ? '精选' : '已通过') : '待审核',
           status_icon: p.verified ? (p.best ? 'icon-star' : 'icon-check') : 'icon-clock',
           status_type: p.verified ? (p.best ? 'best' : 'passed') : 'pending',
@@ -145,9 +150,12 @@ Page({
       this.setData({
         photos: allPhotos,
         displayPhotos: allPhotos,
+        measurePhotos: list.map(p => ({ _id: p._id, url: p.url })),
         photosNoMore: noMore,
         photosLoading: false,
       });
+      this.jsData.measured = {};
+      if (!list.length) this.placeMeasured();
     } catch (err) {
       console.error('[loadMorePhotos] - 加载我的照片失败:', err);
       wx.showToast({ title: '加载失败', icon: 'none' });
@@ -229,6 +237,38 @@ Page({
     }
   },
 
+  // 瀑布流：新一页照片隐藏加载量出比例，全部量完后逐张放进较矮的一列
+  onMeasureLoad(e) {
+    const { width, height } = e.detail;
+    this.recordMeasure(e.currentTarget.dataset.index, width ? height / width : 1);
+  },
+
+  onMeasureError(e) {
+    this.recordMeasure(e.currentTarget.dataset.index, 1);
+  },
+
+  recordMeasure(index, ratio) {
+    const item = this.data.measurePhotos[index];
+    if (!item) return;
+    this.jsData.measured[item._id] = ratio;
+    if (Object.keys(this.jsData.measured).length >= this.data.measurePhotos.length) this.placeMeasured();
+  },
+
+  placeMeasured() {
+    const ids = new Set(this.data.measurePhotos.map(p => p._id));
+    const fresh = this.data.displayPhotos.filter(p => ids.has(p._id));
+    const columns = this.data.photoColumns.map(col => col.slice());
+    const heights = this.jsData.colHeights || [0, 0];
+    for (const photo of fresh) {
+      const col = heights[0] <= heights[1] ? 0 : 1;
+      columns[col].push(photo);
+      // 卡片高度 ≈ 图片高度（按列宽 1 计）+ 信息栏
+      heights[col] += (this.jsData.measured[photo._id] || 1) + 0.35;
+    }
+    this.jsData.colHeights = heights;
+    this.setData({ photoColumns: columns, measurePhotos: [] });
+  },
+
   likePhoto(e) {
     return this.likeItem(e, 'photo', 'photos', 'displayPhotos');
   },
@@ -257,6 +297,14 @@ Page({
         if (index < 0) continue;
         patch[`${field}[${index}].liked`] = true;
         if (added) patch[`${field}[${index}].like_count`] = (Number(this.data[field][index].like_count) || 0) + 1;
+      }
+      if (type === 'photo') {
+        this.data.photoColumns.forEach((col, c) => {
+          const i = col.findIndex(item => item._id === itemId);
+          if (i < 0) return;
+          patch[`photoColumns[${c}][${i}].liked`] = true;
+          if (added) patch[`photoColumns[${c}][${i}].like_count`] = (Number(col[i].like_count) || 0) + 1;
+        });
       }
       this.setData(patch);
       if (!added) wx.showToast({ title: '已经赞过啦', icon: 'none' });

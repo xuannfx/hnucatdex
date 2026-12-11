@@ -1,5 +1,6 @@
 @import "/pages/public/wxss/hFilter.wxss";
 @import "/pages/public/wxss/card.wxss";
+@import "/pages/public/wxss/waterfall.wxss";
 
 page {
   height: 100%;
@@ -19,17 +20,28 @@ page {
   min-height: 0;
 }
 
-.thread-list {
-  flex-shrink: 0;
+/* 频道切换：导航栏标题下方的分段控件（iOS segmented control）。
+   它落在导航栏渐变的下半段，那里的材质已经很薄；所以轨道自带一层玻璃（模糊 + 半透明暖白 + 细描边），
+   不管下面滚过什么都能读清，导航栏本身的渐变不用动。白色滑块随选中项平移，选中项墨色加粗 */
+.seg-wrap {
+  box-sizing: border-box;
+  height: 100%;
+  /* 下边 16rpx + 筛选行自带 8rpx = 胶囊上方 24rpx，与胶囊到卡片的间距相等 */
+  padding: var(--space-xxs) var(--space-lg) var(--space-sm);
 }
 
-.thread-list {
+.seg {
   position: relative;
   display: flex;
-  height: var(--thread-list-height);
-  background-color: var(--color-surface);
-  border-bottom: 1rpx solid var(--color-gray-normal);
+  height: 100%;
+  padding: var(--space-xxs);
   box-sizing: border-box;
+  border-radius: var(--radius-pill);
+  /* 浮动栏材质（与 tabBar 同一档） */
+  background-color: var(--material-chrome);
+  -webkit-backdrop-filter: var(--material-blur);
+  backdrop-filter: var(--material-blur);
+  box-shadow: inset 0 0 0 1rpx var(--material-border), var(--shadow-hairline);
 }
 
 /* 四格平分整行；选中加粗变黑 */
@@ -43,129 +55,21 @@ page {
   transition: color 200ms ease;
 }
 
-.thread-item.active {
-  color: var(--color-black-light);
+.seg-item.active {
+  opacity: 1;
   font-weight: 600;
 }
 
-/* 共用一根短指示条，切换时滑到对应格 */
-.thread-indicator {
-  position: absolute;
-  bottom: 8rpx;
-  width: 28rpx;
-  height: 6rpx;
-  border-radius: 6rpx;
-  background-color: var(--color-primary-dark);
-  transition: left 300ms cubic-bezier(.3, .7, .2, 1);
+.nav-inset {
+  width: 100%;
 }
+
+
 
 /* 左右滑动的频道内容 */
 #main-swiper {
   /* TODO: 偷懒了，不一定充满屏幕 */
   min-height: 80%;
-}
-
-.main {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-md);
-  padding: 0 var(--space-lg);
-}
-
-.column {
-  flex: 1;
-  min-width: 0;
-}
-
-.column_item {
-  width: 100%;
-  padding: 0;
-  overflow: hidden;
-}
-
-.column_pic {
-  position: relative;
-  /* width: 100%; */
-  overflow: hidden;
-}
-.column_pic image {
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  vertical-align: bottom;
-}
-.location {
-  position: absolute;
-  top: 18rpx;
-  right: 15rpx;
-  color: var(--color-gray);
-  text-align: end;
-  font-size: 18rpx;
-  background-color: var(--color-black-transparent);
-  padding: 5rpx 10rpx;
-  border-radius: var(--radius-sm);
-}
-
-.info {
-  width: 100%;
-  display: flex;
-  padding: 18rpx 0rpx 18rpx 24rpx;
-  align-items: center;
-  box-sizing: border-box;
-  justify-content: space-between;
-}
-
-.names {
-  display: inline-block;
-  flex: 1;
-  min-width: 0;
-  box-sizing: border-box;
-}
-
-.cat-name {
-  font-size: 28rpx;
-  font-weight: bold;
-  letter-spacing: 2rpx;
-  color: var(--color-black-min);
-}
-.cat-name .campus {
-  font-size: 18rpx;
-  color: var(--color-gray-dark);
-  font-weight: lighter;
-}
-
-.photo-info {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-}
-.pher-name {
-  font-size: 22rpx;
-  color: var(--color-gray-max);
-  margin-right: 16rpx;
-}
-.photo-date {
-  font-size: 22rpx;
-  color: var(--color-gray-max);
-  flex-shrink: 0;
-}
-
-.like-button {
-  /* width: 100rpx; */
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-heart {
-  margin: -20rpx 0 -25rpx 0;
-}
-
-.like-num {
-  width: 100rpx;
-  text-align: center;
-  font-size: 20rpx;
-  color: var(--color-gray-max);
 }
 
 .hide {
@@ -189,12 +93,12 @@ heart {
   text-overflow: ellipsis;
 }
 
+/* 时间筛选：与首页校区筛选同一套间距（公共 hFilter 的行内边距 8rpx + 胶囊左右 4rpx），
+   行下再留 16rpx，胶囊到卡片的可见间距为 24rpx；只是这里四个胶囊居中排开 */
 .h-filter-list {
   display: flex;
   justify-content: center;
-}
-.h-filter-item.long {
-  margin: 20rpx 20rpx 20rpx 20rpx;
+  margin-bottom: var(--space-sm);
 }
 
 .achievement-showcase-state {

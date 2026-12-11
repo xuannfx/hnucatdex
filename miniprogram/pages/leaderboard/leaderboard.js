@@ -46,6 +46,7 @@ Page({
     text_cfg: config.text
   },
   data: {
+    headerH: 100,
     columns: [
       [],
       []
@@ -359,6 +360,10 @@ Page({
     this.activateThread(index);
   },
   // 列表滚动：tabBar 跟随滚动方向收起 / 展开
+  onNavMetrics(e) {
+    this.setData({ headerH: e.detail.headerH });
+  },
+
   onListScroll(e) {
     tabBarOnScroll(this, e.detail.scrollTop);
     navTitleOnScroll(this, e.detail.scrollTop);

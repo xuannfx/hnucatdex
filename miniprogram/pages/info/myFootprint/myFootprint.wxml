@@ -1,3 +1,4 @@
+<page-nav title="{{navTitle || '我的足迹'}}" />
 <footprintOverview id="footprint-overview" wx:if="{{viewMode === 'overview'}}" openid="{{myOpenid}}" />
 
 <view class="page list-page" wx:if="{{viewMode !== 'overview'}}">
@@ -5,26 +6,30 @@
     <view class="stats-bar" wx:if="{{photoStats && photoSort !== 'likes'}}">已拍 <text class="stats-number">{{photoStats.total}}</text> 张照片 <text class="stats-separator">·</text> 精选 <text class="stats-number">{{photoStats.best}}</text> 张</view>
     <view class="page-state" wx:if="{{photosLoading && photos.length === 0}}">加载中...</view>
     <view class="page-state" wx:if="{{!photosLoading && photos.length === 0}}">还没有上传过照片</view>
-    <view class="photo-grid" wx:if="{{displayPhotos.length > 0}}">
-      <view class="photo-item" wx:for="{{displayPhotos}}" wx:key="_id">
-        <view class="photo-cover">
-          <image class="photo-img" src="{{item.url}}" mode="aspectFill" bindtap="previewPhoto" data-url="{{item.url}}" />
-          <view class="mosaic-likes" catchtap="likePhoto" data-item-id="{{item._id}}" aria-role="button" aria-label="{{item.liked ? '已点赞' : '点赞照片'}}">
-            <view class="footprint-heart-viewport"><view class="footprint-heart-sprite"><heart size="80" liked="{{item.liked}}"></heart></view></view>
-            <text>{{item.like_count || 0}}</text>
+    <!-- 照片瀑布流：与榜单照片点赞榜同一套卡片（pages/public/wxss/waterfall.wxss） -->
+    <view class="waterfall" wx:if="{{displayPhotos.length > 0}}">
+      <view class="wf-col" wx:for="{{photoColumns}}" wx:key="index" wx:for-item="col">
+        <view class="content-card wf-card" wx:for="{{col}}" wx:key="_id">
+          <view class="wf-pic" bindtap="previewPhoto" data-url="{{item.url}}">
+            <image src="{{item.url}}" mode="widthFix" />
+            <view class="wf-chip"><text class="iconfont {{item.status_icon}}"></text><text>{{item.status_desc}}</text></view>
           </view>
-        </view>
-        <view class="photo-info">
-          <view class="photo-cat" bindtap="toCatDetail" data-cat_id="{{item.cat_id}}">{{item.cat.name || '未知猫咪'}}</view>
-          <view class="photo-time">{{item.create_date_formatted}}</view>
-          <view class="photo-meta">
-            <view class="photo-status {{item.status_type}}">
-              <text class="iconfont {{item.status_icon}}"></text>
-              <text>{{item.status_desc}}</text>
+          <view class="wf-info">
+            <view class="wf-names" bindtap="toCatDetail" data-cat_id="{{item.cat_id}}">
+              <view class="wf-title">{{item.cat.name || '未知猫咪'}}</view>
+              <view class="wf-sub"><view class="wf-date">{{item.create_date_short}}</view></view>
+            </view>
+            <view class="wf-like" catchtap="likePhoto" data-item-id="{{item._id}}" aria-role="button" aria-label="{{item.liked ? '已点赞' : '点赞照片'}}">
+              <heart size="80" liked="{{item.liked}}"></heart>
+              <text class="wf-like-num">{{item.like_count || 0}}</text>
             </view>
           </view>
         </view>
       </view>
+    </view>
+    <!-- 先隐藏加载一遍量出图片比例，再放进较矮的一列 -->
+    <view class="wf-measure">
+      <image wx:for="{{measurePhotos}}" wx:key="_id" src="{{item.url}}" bindload="onMeasureLoad" binderror="onMeasureError" data-index="{{index}}" />
     </view>
     <view class="load-more-tip" wx:if="{{!photosLoading && photosNoMore && photos.length > 0}}">— 没有更多了 —</view>
   </view>

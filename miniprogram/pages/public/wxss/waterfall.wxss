@@ -1,0 +1,119 @@
+/* 照片瀑布流（榜单照片点赞榜、我的足迹照片页共用）：
+ * 两列，每张照片按原比例显示，JS 先量好图片高度再放进较矮的一列（见 leaderboard.js / myFootprint.js 的 loadPic）。
+ * 卡片：照片 + 右上角深色小标签；下方左侧标题和副信息，右侧点赞心形和数量。 */
+.waterfall {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding: 0 var(--space-lg);
+}
+
+.wf-col {
+  flex: 1;
+  min-width: 0;
+}
+
+.wf-card {
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+}
+
+.wf-pic {
+  position: relative;
+  overflow: hidden;
+}
+
+.wf-pic image {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+/* 照片右上角的小标签（校区、审核状态等） */
+.wf-chip {
+  position: absolute;
+  top: 18rpx;
+  right: 15rpx;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xxs);
+  padding: var(--space-xxs) var(--space-xs);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-black-transparent);
+  color: var(--color-gray);
+  font-size: var(--font-size-caption2);
+}
+
+.wf-chip .iconfont {
+  font-size: 18rpx;
+}
+
+.wf-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: var(--space-sm) 0 var(--space-sm) var(--space-md);
+  box-sizing: border-box;
+}
+
+.wf-names {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.wf-title,
+.wf-sub-text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.wf-title {
+  font-size: var(--font-size-callout);
+  font-weight: bold;
+  letter-spacing: 2rpx;
+  color: var(--color-black-min);
+}
+
+.wf-sub {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+}
+
+.wf-sub-text {
+  margin-right: var(--space-sm);
+  font-size: var(--font-size-caption1);
+  color: var(--color-gray-max);
+}
+
+.wf-date {
+  flex-shrink: 0;
+  font-size: var(--font-size-caption1);
+  color: var(--color-gray-max);
+}
+
+.wf-like {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.wf-like heart {
+  margin: -20rpx 0 -25rpx 0;
+}
+
+.wf-like-num {
+  width: 100rpx;
+  text-align: center;
+  font-size: var(--font-size-caption2);
+  color: var(--color-gray-max);
+}
+
+.wf-measure {
+  display: none;
+}
