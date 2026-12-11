@@ -80,7 +80,7 @@ page {
 }
 
 #photoPreview .catBox.chosen {
-  border-color: var(--color-primary);
+  border-color: var(--color-paw);
 }
 
 #cameraControll {

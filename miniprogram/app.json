@@ -212,11 +212,11 @@
     ]
   },
   "window": {
-    "backgroundColor": "#f7f7f7",
+    "backgroundColor": "#f7f2ea",
     "backgroundTextStyle": "light",
-    "navigationBarBackgroundColor": "#e74e49",
+    "navigationBarBackgroundColor": "#f7f2ea",
     "navigationBarTitleText": "喵汪图鉴",
-    "navigationBarTextStyle": "white"
+    "navigationBarTextStyle": "black"
   },
   "sitemapLocation": "sitemap.json",
   "lazyCodeLoading": "requiredComponents",

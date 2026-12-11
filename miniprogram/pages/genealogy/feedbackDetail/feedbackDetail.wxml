@@ -20,7 +20,7 @@
         <input class="field-input" placeholder="{{text_cfg.feedback_detail.contract_tip}}" name="contactInfo" maxlength="30" bindinput="bindInput" data-name="contactInfo" />
       </view>
       <checkbox-group class="feedback-agreement" bindchange="changeAgreement">
-        <checkbox value="agree" color="#e74e49" checked="{{agreementChecked}}">对于其他信息，您已阅读并同意<navigator url="/pages/info/agreement/agreement">《服务协议和隐私政策》</navigator></checkbox>
+        <checkbox value="agree" color="#2b211c" checked="{{agreementChecked}}">对于其他信息，您已阅读并同意<navigator url="/pages/info/agreement/agreement">《服务协议和隐私政策》</navigator></checkbox>
       </checkbox-group>
       <view class="save-bar">
         <button class="form-button primary save-button" form-type="submit" disabled="{{contactLength > 0 && !agreementChecked}}">{{text_cfg.feedback_detail.submit_button}}</button>

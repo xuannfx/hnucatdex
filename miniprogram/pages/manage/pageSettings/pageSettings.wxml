@@ -15,7 +15,7 @@ module.exports.indexOf = indexOf;
         <view class="field-label">{{j}}</view>
         <checkbox-group wx:if="{{desc[group.key][j].type === 'multi-select'}}" bindchange="checkBoxChange" data-i="{{group.key}}" data-j="{{j}}">
           <label class="setting-choice" wx:for="{{desc[group.key][j].choices}}" wx:key="val">
-            <checkbox value="{{item.val}}" disabled="{{desc[group.key][j].disabled}}" checked="{{wxfn.indexOf(settings[group.key][j], item.val) !== -1}}" color="#e74e49" />
+            <checkbox value="{{item.val}}" disabled="{{desc[group.key][j].disabled}}" checked="{{wxfn.indexOf(settings[group.key][j], item.val) !== -1}}" color="#2b211c" />
             <text><text wx:if="{{desc[group.key][j].order}}">[{{wxfn.indexOf(settings[group.key][j], item.val) + 1}}] </text>{{item.name}} ({{item.val}})</text>
           </label>
           <view class="field-hint">储存值: "{{settings[group.key][j]}}"</view>

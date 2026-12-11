@@ -2,16 +2,32 @@
 page {
   /* 按钮：主题底配 text-onPrimary，浅主题底配 primary-text。
    * 次按钮：灰底深字；禁用：灰底灰字；删除：灰底红字或红底白字。
+   * 湖大配色：primary 一族是「交互色」，取暖墨；红色只表示危险/错误（--color-red），
+   * 品牌红退到图标、海报、成就等品牌时刻（--color-brand）。
    */
   /* 浅底按钮的深色文字。 */
-  --color-primary-text: #7F1D1D;
+  --color-primary-text: #2b211c;
   /* 主题按钮按下时的底色，不用作浅底文字。 */
-  --color-primary-dark: #c2413e;
+  --color-primary-dark: #4a3b33;
   /* 主按钮底色。 */
-  --color-primary: #e74e49;
-  /* 浅主题底色，配 primary-text。 */
-  --color-primary-light: #fdd5d5;
-  --color-primary-bg: #FEF2F2;
+  --color-primary: #2b211c;
+  /* 浅主题底色，配 primary-text（选中胶囊、默认标签）。 */
+  --color-primary-light: #eadccb;
+  --color-primary-bg: #f6efe5;
+
+  /* 品牌色：只用于品牌时刻（海报、成就、启动等），不用于按钮、选中态。 */
+  --color-brand: #e74e49;
+  --color-brand-light: #fdd5d5;
+  /* 肉垫粉：情感层点缀（领养、管理员回复、点赞等）。paw 用于图标、小圆点，也能压在照片和深色底上；
+   * brand-soft 是浅底，配 brand-soft-text。 */
+  --color-paw: #ee8a93;
+  --color-brand-soft: #fde8ea;
+  --color-brand-soft-text: #5a2a2f;
+  /* 管理员回复气泡（审核记录、反馈对话），属情感层。 */
+  --color-bubble-admin-bg: var(--color-brand-soft);
+  --color-bubble-admin-text: var(--color-brand-soft-text);
+  /* 详情页照片后面的弧形底，比页面底略深的暖沙色。 */
+  --color-hero-bg: #efe3d3;
 
   --color-white-dark: #fafafa;
   /* 普通卡片底色。 */
@@ -19,8 +35,9 @@ page {
   /* 深色底上的文字。 */
   --color-text-inverse: #fff;
 
-  --color-gray-light: #f7f7f7;
-  --color-gray-normal:#eeeeee;
+  /* 浅灰带暖调，和暖白页面底一致。 */
+  --color-gray-light: #f7f2ea;
+  --color-gray-normal: #efe8de;
   --color-gray: #dddddd;
   --color-gray-mid: #cccccc;
   --color-gray-dark: #bbbbbb;
@@ -28,19 +45,19 @@ page {
   --color-gray-deep: #666666;
 
   /* 正文文字层级：主/次/辅助/占位，按灰阶递浅。 */
-  --color-text-main: #333;
-  --color-text-secondary: #666666;
-  --color-text-muted: #999999;
+  --color-text-main: #2b211c;
+  --color-text-secondary: #6f6259;
+  --color-text-muted: #a3978d;
   --color-text-placeholder: #cccccc;
   /* 浅色底上的文字。 */
   --color-text-onLight: #333;
 
   --color-black: #000;
   /* 页面/区块底色：page 用于整页，subtle 用于卡片内部浅底。 */
-  --color-bg-page: #f5f5f5;
-  --color-bg-subtle: #f8f8f8;
+  --color-bg-page: #f7f2ea;
+  --color-bg-subtle: #faf6f0;
   /* 浅边框（列表分隔、卡片描边）。 */
-  --color-border: #e5e5e5;
+  --color-border: #ebe3d8;
   /* 自定义 tabBar 的实际高度，与 custom-tab-bar/index.wxss 保持一致：96rpx + 底部安全区（至少 16rpx） */
   --tab-bar-height: calc(96rpx + max(16rpx, env(safe-area-inset-bottom)));
 
@@ -196,8 +213,8 @@ page {
   /* 医疗黄浅底上的文字、图标：#FFC043 直接当字色对比度不够 */
   --color-medical-text: #8A5A00;
 
-  /* 主题色底上的文字和图标。 */
-  --color-text-onPrimary: #fff;
+  /* 主题色（暖墨）底上的文字和图标。 */
+  --color-text-onPrimary: #fff8f0;
 
   --img-default: url(data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBzdGFuZGFsb25lPSJubyI/PjwhRE9DVFlQRSBzdmcgUFVCTElDICItLy9XM0MvL0RURCBTVkcgMS4xLy9FTiIgImh0dHA6Ly93d3cudzMub3JnL0dyYXBoaWNzL1NWRy8xLjEvRFREL3N2ZzExLmR0ZCI+PHN2ZyB0PSIxNTUzOTI5NDU5ODM3IiBjbGFzcz0iaWNvbiIgc3R5bGU9IiIgdmlld0JveD0iMCAwIDEyMTYgMTAyNCIgdmVyc2lvbj0iMS4xIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHAtaWQ9IjIxMzYiIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iMjM3LjUiIGhlaWdodD0iMjAwIj48ZGVmcz48c3R5bGUgdHlwZT0idGV4dC9jc3MiPjwvc3R5bGU+PC9kZWZzPjxwYXRoIGQ9Ik0xMTIwIDEwMjRIOTZjLTU0LjQgMC05Ni00MS42LTk2LTk2Vjk2YzAtNTQuNCA0MS42LTk2IDk2LTk2aDEwMjRjNTQuNCAwIDk2IDQxLjYgOTYgOTZ2ODMyYzAgNTQuNC00MS42IDk2LTk2IDk2ek05NiA2NGMtMTkuMiAwLTMyIDEyLjgtMzIgMzJ2ODMyYzAgMTkuMiAxMi44IDMyIDMyIDMyaDEwMjRjMTkuMiAwIDMyLTEyLjggMzItMzJWOTZjMC0xOS4yLTEyLjgtMzItMzItMzJIOTZ6IiBwLWlkPSIyMTM3IiBmaWxsPSIjY2RjZGNkIj48L3BhdGg+PHBhdGggZD0iTTY0IDc2OGMtOS42IDAtMTYtMy4yLTIyLjQtOS42LTEyLjgtMTIuOC0xMi44LTMyIDAtNDQuOGwzNTItMzUyYzEyLjgtMTIuOCAyOC44LTEyLjggNDEuNi0zLjJMODAwIDY2Mi40bDE3Mi44LTExNS4yYzEyLjgtNi40IDI1LjYtNi40IDM4LjQgMy4ybDE2MCAxMjhjMTIuOCA5LjYgMTYgMzIgNi40IDQ0LjgtOS42IDEyLjgtMzIgMTYtNDQuOCA2LjRMOTkyIDYxNy42bC0xNzIuOCAxMTUuMmMtMTIuOCA2LjQtMjguOCA2LjQtMzguNC0zLjJsLTM2MS42LTMwMC44TDg2LjQgNzU4LjRjLTYuNCA2LjQtMTIuOCA5LjYtMjIuNCA5LjZ6IiBwLWlkPSIyMTM4IiBmaWxsPSIjY2RjZGNkIj48L3BhdGg+PHBhdGggZD0iTTg5NiA1MTJjLTg5LjYgMC0xNjAtNzAuNC0xNjAtMTYwczcwLjQtMTYwIDE2MC0xNjAgMTYwIDcwLjQgMTYwIDE2MC03MC40IDE2MC0xNjAgMTYweiBtMC0yNTZjLTU0LjQgMC05NiA0MS42LTk2IDk2czQxLjYgOTYgOTYgOTYgOTYtNDEuNiA5Ni05Ni00MS42LTk2LTk2LTk2eiIgcC1pZD0iMjEzOSIgZmlsbD0iI2NkY2RjZCI+PC9wYXRoPjwvc3ZnPg==);
 }

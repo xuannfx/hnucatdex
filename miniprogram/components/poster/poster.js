@@ -77,7 +77,7 @@ Component({
             // 在组件实例进入页面节点树时执行
             canvas.debugger = true // open debugger
 
-            // 颜色中介，如果需要自定义，请在 poster.wxml 中修改id为 color-thief 的view的color样式，建议保持与app.wxss中的--color-primary保持一致
+            // 颜色中介，如果需要自定义，请在 poster.wxml 中修改id为 color-thief 的view的color样式，海报属品牌时刻，取app.wxss中的--color-brand
             // 如果需要进一步自定义，建议在app.wxss中新建颜色变量
             const query = wx.createSelectorQuery().in(this);
             query.select('#color-thief').fields({ computedStyle: ['color', 'backgroundColor'] }, res => {

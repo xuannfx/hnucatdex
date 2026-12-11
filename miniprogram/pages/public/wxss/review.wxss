@@ -98,8 +98,8 @@
   background: var(--color-gray-normal);
 }
 .admin-bubble {
-  background: var(--color-primary);
-  color: var(--color-text-onPrimary);
+  background: var(--color-bubble-admin-bg);
+  color: var(--color-bubble-admin-text);
 }
 .review-bubble::after {
   content: "";
@@ -111,6 +111,6 @@
   border-bottom: 8rpx solid transparent;
 }
 .user-bubble::after { right: -8rpx; border-left: 8rpx solid var(--color-gray-normal); }
-.admin-bubble::after { left: -8rpx; border-right: 8rpx solid var(--color-primary); }
+.admin-bubble::after { left: -8rpx; border-right: 8rpx solid var(--color-bubble-admin-bg); }
 
 .review-bubble .review-content { margin-top: 0; }

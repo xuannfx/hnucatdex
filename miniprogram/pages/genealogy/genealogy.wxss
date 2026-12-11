@@ -151,7 +151,7 @@ scroll-view {
   height: 12rpx;
   margin-right: 10rpx;
   border-radius: 50%;
-  background-color: var(--color-primary);
+  background-color: var(--color-paw);
 }
 
 .new-photo-time {
@@ -225,10 +225,10 @@ scroll-view {
   align-items: center;
 }
 
-/* 热度、留言图标都用主题黄 */
+/* 热度、留言图标压在照片上，和数字一样用白色 */
 .overlay-counts .iconfont {
   margin-right: 6rpx;
-  color: var(--color-primary);
+  color: var(--color-text-inverse);
   font-size: 26rpx;
   line-height: 1;
 }
@@ -390,7 +390,7 @@ scroll-view {
   right: 0;
   z-index: 61;
   height: var(--nav-bottom, 176rpx);
-  background-color: var(--color-primary);
+  background-color: var(--color-bg-page);
   transition: box-shadow 0.2s ease;
 }
 
@@ -406,7 +406,7 @@ scroll-view {
   left: var(--space-lg);
   display: flex;
   align-items: center;
-  color: var(--color-text-onPrimary);
+  color: var(--color-text-main);
   font-size: 38rpx;
   font-weight: 800;
   letter-spacing: 2rpx;
@@ -497,7 +497,7 @@ scroll-view {
   transform: translateX(4rpx) rotate(90deg);
 }
 
-/* 卡片展开中：白底黄描边 */
+/* 卡片展开中：白底主题色描边 */
 .filter-btn.open {
   border: 3rpx solid var(--color-primary);
   background-color: var(--color-surface);
@@ -520,7 +520,7 @@ scroll-view {
   border-radius: var(--radius-pill);
   border: 3rpx solid var(--color-surface);
   background-color: var(--color-primary);
-  color: var(--color-black-light);
+  color: var(--color-text-onPrimary);
   font-size: 18rpx;
   font-weight: 700;
   line-height: 26rpx;
@@ -649,7 +649,7 @@ scroll-view {
   padding: 0 8rpx;
   border-radius: var(--radius-pill);
   background-color: var(--color-primary);
-  color: var(--color-primary-text);
+  color: var(--color-text-onPrimary);
   font-size: 19rpx;
   font-weight: 700;
   line-height: 30rpx;
@@ -753,7 +753,7 @@ scroll-view {
   font-weight: 400;
 }
 
-/* 选项胶囊：与外显校区行一致，未选灰描边，选中黄描边浅黄底 */
+/* 选项胶囊：与外显校区行一致，未选灰描边，选中主题色实底 */
 .filter-chip {
   display: flex;
   align-items: center;
@@ -769,8 +769,8 @@ scroll-view {
 
 .filter-chip.active {
   border-color: var(--color-primary);
-  background-color: var(--color-primary-light);
-  color: var(--color-primary-text);
+  background-color: var(--color-primary);
+  color: var(--color-text-onPrimary);
   font-weight: 600;
 }
 

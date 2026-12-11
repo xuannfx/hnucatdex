@@ -18,14 +18,14 @@
 .chip::after { border: none; }
 .chip.active,
 .h-filter-item.active {
-  background: var(--color-primary-light);
-  color: var(--color-primary-text);
+  background: var(--color-primary);
+  color: var(--color-text-onPrimary);
   font-weight: 500;
 }
 .chip:active:not([disabled]),
 .h-filter-item:active:not([disabled]) { background: var(--color-gray-normal); }
 .chip.active:active:not([disabled]),
-.h-filter-item.active:active:not([disabled]) { background: var(--color-primary); color: var(--color-text-onPrimary); }
+.h-filter-item.active:active:not([disabled]) { background: var(--color-primary-dark); color: var(--color-text-onPrimary); }
 button.chip[disabled],
 .chip[disabled],
 .h-filter-item[disabled] { background: var(--color-gray-normal); color: var(--color-gray-max); }
