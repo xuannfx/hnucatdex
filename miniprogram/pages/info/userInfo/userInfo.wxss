@@ -39,10 +39,10 @@ page {
 .avatar {
   width: 120rpx;
   height: 120rpx;
-  border-radius: calc(50% + 8rpx);
+  border-radius: 50%;
   background-color: var(--color-gray-light);
   border: 4rpx solid var(--color-surface);
-  box-shadow: 0 4rpx 16rpx var(--color-ltblack-transparent);
+  box-shadow: var(--shadow-card);
   flex-shrink: 0;
 }
 

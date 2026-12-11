@@ -18,42 +18,28 @@ page {
 }
 
 /* 卡片布局 */
+/* 卡片布局：两列，行列间距相同 */
 .card-container {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  row-gap: 30rpx;
-  margin: 10rpx 0;
+  gap: var(--space-md);
+  margin: var(--space-xs) 0;
 }
 
+/* 入口卡片：和下方友情链接卡片同一套（白底、大圆角、平铺不加阴影），按下微缩（wxml 里加了 pressable） */
 .card {
   position: relative;
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  width: calc(50% - 15rpx);
-  height: 110rpx;
-  border-top-right-radius: 15rpx;
-  border-top-left-radius: 15rpx;
-  border-bottom-right-radius: 10rpx;
-  border-bottom-left-radius: 10rpx;
-  box-shadow: 0rpx 1rpx 10rpx var(--color-ltblack-transparent);
-  background-color: white;
+  box-sizing: border-box;
+  width: calc(50% - var(--space-md) / 2);
+  height: 112rpx;
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface);
 }
-/* 卡片底部主题色横条，暂停使用
-.card:after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 10rpx;
-  border-bottom-right-radius: 10rpx;
-  border-bottom-left-radius: 10rpx;
-  background-color: var(--color-primary);
-}
-*/
 
 /* 图标右上角红点：有新点亮的成就 */
 .icon-wrap {
@@ -100,32 +86,37 @@ page {
   color: var(--color-primary-dark);
 }
 .card-text {
-  font-size: 30rpx;
+  font-size: var(--font-size-headline);
+  font-weight: 600;
+  line-height: 1.35;
   text-align: center;
   white-space: nowrap;
-  font-weight: bolder;
-  letter-spacing: 5rpx;
-  color: var(--color-black-light);
-  filter: drop-shadow(0px 5rpx 5rpx rgba(0, 0, 0, 0.15));
+  color: var(--color-text-main);
 }
 
-/* 卡片为左右布局时文字左对齐、缩小字距（不影响工具卡片） */
+/* 入口卡片：图标在左，文字左对齐 */
 .card .card-text {
   text-align: left;
-  letter-spacing: 2rpx;
 }
 
+/* 工具卡片（管理审核等）：和入口卡片同一套，图标在左 */
 .tool {
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  width: calc(50% - 15rpx);
+  gap: var(--space-md);
+  box-sizing: border-box;
+  width: calc(50% - var(--space-md) / 2);
   height: 100rpx;
-  border-radius: var(--radius-lg);
-  box-shadow: 0rpx 1rpx 10rpx var(--color-ltblack-transparent);
-  background-color: white;
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface);
   overflow: hidden;
+}
+
+.tool .iconfont {
+  font-size: var(--font-size-title2);
+  color: var(--color-text-secondary);
 }
 
 /* 下面是旧的 */
@@ -327,7 +318,6 @@ page {
 .iconfont {
   font-family: 'iconfont';
   font-size: 55rpx;
-  filter: drop-shadow(0px 12rpx 12rpx rgba(0, 0, 0, 0.05));
 }
 
 .badge {

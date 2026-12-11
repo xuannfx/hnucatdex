@@ -39,7 +39,7 @@
 
 <!-- 卡片布局 -->
 <view class="card-container">
-  <view class="card {{item.css}}" wx:for="{{cards}}" wx:key="label" bindtap='clickbtn' data-to='{{item.path}}'>
+  <view class="card pressable {{item.css}}" wx:for="{{cards}}" wx:key="label" bindtap='clickbtn' data-to='{{item.path}}'>
     <view wx:if="{{item.icon}}" class="icon-wrap">
       <image class="icon" src="{{item.icon}}"></image>
       <view wx:if="{{item.dot && nums[item.dot]}}" class="icon-dot"></view>
@@ -74,9 +74,9 @@
 <block wx:for="{{menuList}}" wx:key="title" wx:for-item="menu" wx:if="{{showCond[menu.show]}}">
   <view wx:if="{{menu.type != '管理后台'}}" class='block-name'>{{menu.title}}</view>
   <view wx:if="{{menu.type != '管理后台'}}" class='card-container'>
-    <view class="tool" wx:for="{{menu.items}}" wx:key="name" bindtap='clickbtn' data-to='{{item.path}}'>
+    <view class="tool pressable" wx:for="{{menu.items}}" wx:key="name" bindtap='clickbtn' data-to='{{item.path}}'>
       <view class="iconfont {{item.icon}}"></view>
-      <view class="card-text" style="margin-left: 30rpx;">{{item.name}}</view>
+      <view class="card-text">{{item.name}}</view>
     </view>
   </view>
 </block>

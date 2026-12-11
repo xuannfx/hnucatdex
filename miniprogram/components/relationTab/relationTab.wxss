@@ -35,7 +35,7 @@
   background-color: var(--color-gray-dark);
   opacity: 0.6;
   padding: 2rpx var(--space-sm);
-  border-bottom-right-radius: 12rpx;
+  border-bottom-right-radius: var(--radius-sm);
   z-index: 5;
 }
 

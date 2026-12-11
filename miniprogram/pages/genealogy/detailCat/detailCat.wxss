@@ -538,8 +538,9 @@ swiper-item image {
 }
 
 .card .big-header {
-  border-top-left-radius: 20rpx;
-  border-top-right-radius: 20rpx;
+  /* 和所在卡片的圆角一致 */
+  border-top-left-radius: var(--radius-xl);
+  border-top-right-radius: var(--radius-xl);
 }
 
 .big-header .avatar {
