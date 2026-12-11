@@ -61,9 +61,23 @@ page {
   --tab-bar-inset: max(28rpx, calc(env(safe-area-inset-bottom) - 26rpx));
   --tab-bar-height: calc(132rpx + var(--tab-bar-inset));
 
-  /* 按压反馈：按下微缩，松手带一点回弹。 */
-  --press-scale: 0.97;
+  /* 动效：所有过渡只用这几条曲线和时长，界面才有统一的手感。
+   * ease-out   进场、出场、按压回弹：起步快，立刻有反应（不用 ease-in，起步慢显得迟钝）
+   * ease-in-out 屏幕内的移动、变形
+   * ease-drawer 底部弹层、抽屉、tabBar 伸缩（iOS 抽屉曲线）
+   * ease-spring 带过冲回弹，只用于有惯性的手势（甩、拖拽松手），普通按钮不用
+   * 时长：按压 160ms；小元素 200ms；常规 250ms；弹层进场 400ms。出场比进场快。 */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-press: 160ms;
+  --duration-fast: 200ms;
+  --duration-base: 250ms;
+  --duration-sheet: 400ms;
+  --duration-sheet-exit: 280ms;
+  /* 按压反馈：按下即时微缩，松手 ease-out 回原。 */
+  --press-scale: 0.97;
 
   /* 磨砂玻璃：浮在滚动内容上方的控件（搜索框等），半透明白 + 背景模糊 + 细描边。 */
   --glass-bg: rgba(255, 255, 255, 0.6);
@@ -143,6 +157,22 @@ page {
   --radius-xl: 48rpx;
   --radius-modal: 56rpx;
   --radius-pill: 999rpx;
+  /* 字号体系（对应 iOS 文字样式，按 402pt 宽换算）。层级靠「字号 + 字重 + 行高 + 字距」成套定义，
+   * 用下方 .t-* 类直接套；旧的 --font-size-* 变量保留，取值落在同一套刻度上。
+   * 大字收紧字距（越大越松散），正文字距保持 0。 */
+  --font-size-large-title: 60rpx;
+  --font-size-title1: 48rpx;
+  --font-size-title2: 40rpx;
+  --font-size-title3: 36rpx;
+  --font-size-headline: 30rpx;
+  --font-size-callout: 28rpx;
+  --font-size-subhead: 26rpx;
+  --font-size-footnote: 24rpx;
+  --font-size-caption2: 20rpx;
+  --tracking-large: -0.02em;
+  --tracking-title: -0.01em;
+  --leading-tight: 1.2;
+  --leading-body: 1.5;
   /* 标签文字、可点击选项文字。 */
   --font-size-tag: 24rpx;
   --font-size-chip: 26rpx;
@@ -168,11 +198,21 @@ page {
   --color-brand-wechat: #07c160;
   /* 链接/次级操作蓝。 */
   --color-link: var(--color-blue);
-  --shadow-hairline: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
-  --shadow-card: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
-  --shadow-card-strong: 0 8rpx 24rpx rgba(0, 0, 0, 0.12);
-  --shadow-float: 0 12rpx 24rpx rgba(0, 0, 0, 0.15);
-  --shadow-modal: 0 20rpx 60rpx rgba(0, 0, 0, 0.25);
+  /* 阴影层级：越高的层影子越大越软。用暖棕色而不是纯黑，落在暖白底上不发灰。
+   * hairline 贴底（列表块）；card 卡片；card-strong 被选中/拖起的卡片；float 悬浮控件（tabBar、浮钮）；modal 居中弹窗；sheet 底部弹层（影子朝上）。 */
+  --shadow-hairline: 0 2rpx 8rpx rgba(40, 25, 10, 0.05);
+  --shadow-card: 0 4rpx 20rpx -4rpx rgba(40, 25, 10, 0.10);
+  --shadow-card-strong: 0 12rpx 32rpx -8rpx rgba(40, 25, 10, 0.18);
+  --shadow-float: 0 20rpx 56rpx -24rpx rgba(40, 25, 10, 0.35), 0 2rpx 12rpx rgba(40, 25, 10, 0.06);
+  --shadow-modal: 0 24rpx 80rpx -20rpx rgba(40, 25, 10, 0.30);
+  --shadow-sheet: 0 -8rpx 60rpx -12rpx rgba(40, 25, 10, 0.22);
+  /* 材质：浮在内容上方的功能层用半透明 + 模糊，越大的面越厚（更不透明、模糊更重）。
+   * chrome 导航栏、tabBar 这类常驻栏；thick 弹层、菜单这类大面；不要在玻璃上再叠玻璃。 */
+  --material-chrome: rgba(255, 251, 246, 0.82);
+  --material-thick: rgba(255, 251, 246, 0.94);
+  --material-blur: blur(32rpx) saturate(1.8);
+  /* 弹层遮罩：压暗背景、聚焦前景。 */
+  --color-scrim: rgba(28, 20, 14, 0.42);
 
   /* 细分割线（弹窗分隔、缩放条）。 */
   --color-divider: #d5d5d6;
@@ -247,6 +287,37 @@ page {
 
 @import '/packages/weui/weui-wxss/dist/style/weui.wxss';
 @import "./pages/public/wxss/iconfont.wxss";
+
+/* 文字样式：字号、字重、行高、字距成套使用。 */
+.t-large-title { font-size: var(--font-size-large-title); font-weight: 700; line-height: var(--leading-tight); letter-spacing: var(--tracking-large); }
+.t-title1 { font-size: var(--font-size-title1); font-weight: 700; line-height: var(--leading-tight); letter-spacing: var(--tracking-large); }
+.t-title2 { font-size: var(--font-size-title2); font-weight: 600; line-height: var(--leading-tight); letter-spacing: var(--tracking-title); }
+.t-title3 { font-size: var(--font-size-title3); font-weight: 600; line-height: 1.3; letter-spacing: var(--tracking-title); }
+.t-headline { font-size: var(--font-size-headline); font-weight: 600; line-height: 1.35; }
+.t-body { font-size: var(--font-size-callout); font-weight: 400; line-height: var(--leading-body); }
+.t-subhead { font-size: var(--font-size-subhead); font-weight: 400; line-height: 1.4; }
+.t-footnote { font-size: var(--font-size-footnote); font-weight: 400; line-height: 1.4; color: var(--color-text-secondary); }
+.t-caption { font-size: var(--font-size-caption2); font-weight: 400; line-height: 1.3; color: var(--color-text-muted); }
+
+/* 按压反馈：给可点的元素加 class="pressable"（或 hover-class="pressed"），按下即时微缩，松手回原。
+ * 只动 transform，不影响布局。 */
+.pressable {
+  transition: transform var(--duration-press) var(--ease-out);
+}
+.pressable:active,
+.pressed {
+  transform: scale(var(--press-scale));
+  transition-duration: 60ms;
+}
+
+/* 系统「减少动态效果」：去掉位移和缩放，只保留淡入淡出。 */
+@media (prefers-reduced-motion: reduce) {
+  page {
+    --press-scale: 1;
+    --duration-sheet: 200ms;
+    --duration-sheet-exit: 160ms;
+  }
+}
 
 /* tab 页底部占位：给自定义 tabBar 让出位置 */
 .tab-bar-spacer {
