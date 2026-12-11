@@ -1,3 +1,4 @@
+<page-nav title="反馈处理" />
 <block wx:if="{{auth}}">
   <view class="admin-segments">
     <view class="admin-segment {{!checkHistory ? 'active' : ''}}" data-history="{{false}}" bindtap="switchHistory">待处理<text class="segment-count" wx:if="{{pendingCount}}">{{pendingCount}}</text></view>

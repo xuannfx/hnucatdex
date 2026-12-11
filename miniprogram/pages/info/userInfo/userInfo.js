@@ -3,6 +3,7 @@ import { getUser } from "../../../utils/user";
 import { deepcopy, formatDate } from "../../../utils/utils";
 import { getUnlockedList, getShowcase, highestUnlockedByCategory, resolveShowcase, setShowcase } from "../../../utils/achievement";
 import config from "../../../config";
+import { navTitleOnScroll } from "../../../utils/page";
 
 const app = getApp();
 const defaultAvatarUrl = "/pages/public/images/info/default_avatar.png"
@@ -10,6 +11,11 @@ const defaultAvatarUrl = "/pages/public/images/info/default_avatar.png"
 const share_text = config.text.app_name + ' - ' + config.text.genealogy.share_tip;
 
 Page({
+  // 页面滚动后导航栏淡入材质
+  onPageScroll(e) {
+    navTitleOnScroll(this, e.scrollTop);
+  },
+
   data: {
     defaultAvatarUrl: defaultAvatarUrl,
     user: null,

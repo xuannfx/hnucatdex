@@ -76,7 +76,7 @@ Page({
       cat,
       avatarUrl: avatar ? (avatar.photo_compressed || avatar.photo_id) : '',
     });
-    wx.setNavigationBarTitle({ title: `领养${cat.name}` });
+    this.setData({ navTitle: `领养${cat.name}` });
 
     // 查询本人对该猫的历史申请：进行中则只展示状态，被拒才允许重新提交
     await this.loadMyApplication();

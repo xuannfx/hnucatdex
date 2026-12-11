@@ -1,4 +1,8 @@
+<!-- 导航栏浮在扭蛋机上方：顶部和扭蛋机外框同色连成一片，滚动后淡入材质 -->
+<page-nav title="徽章口袋" scrolled="{{navScrolled}}" overlay="{{true}}" bind:metrics="onNavMetrics" />
+
 <view class="container">
+  <view class="nav-cap" style="height: {{navH}}px;"></view>
   <view class="up-part">
     <view class="glass">
       <image class="balls" src="/pages/packageA/pages/images/badge/balls.png" mode="aspectFit" animation="{{shakeAnimation}}" />

@@ -9,12 +9,15 @@ module.exports = {
 };
 </wxs>
 
+<!-- 地图铺满全屏，标题浮在地图上；顶部渐变材质常显，保证标题在地图上可读 -->
+<nav-title title="喵地图" scrolled="{{true}}" overlay="{{true}}" bind:metrics="onNavMetrics" />
+
 <view class="map-page">
   <!-- 隐藏的 Canvas，用于生成圆形头像 -->
   <canvas type="2d" id="avatarCanvas" style="position:fixed;left:-9999px;top:-9999px;width:80px;height:80px;"></canvas>
 
   <!-- Demo 模式标记 -->
-  <view class="demo-badge" wx:if="{{demoMode}}">Demo</view>
+  <view class="demo-badge" wx:if="{{demoMode}}" style="top: {{headerH + 8}}px;">Demo</view>
 
   <!-- 地图容器 -->
   <view class="map-container">
@@ -33,7 +36,7 @@ module.exports = {
     />
 
     <!-- 退出轨迹模式 -->
-    <view class="restore-btn" wx:if="{{showTrajectory}}" bindtap="restoreMap">
+    <view class="restore-btn" wx:if="{{showTrajectory}}" bindtap="restoreMap" style="top: {{headerH + 12}}px;">
       返回
     </view>
 

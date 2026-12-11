@@ -13,7 +13,12 @@ const DEFAULT_MARKER_ICON = '/pages/public/images/info/default_avatar.png';
 const CAMPUS_CENTER = config.map_center;
 
 Page({
+  onNavMetrics(e) {
+    this.setData({ headerH: e.detail.headerH });
+  },
+
   data: {
+    headerH: 64,
     latitude: CAMPUS_CENTER.latitude,
     longitude: CAMPUS_CENTER.longitude,
     scale: 12,

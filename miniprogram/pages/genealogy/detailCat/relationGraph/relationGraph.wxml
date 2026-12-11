@@ -1,3 +1,6 @@
+<!-- 画布铺满全屏，只浮一个返回按钮和标题，不画导航栏底 -->
+<page-nav title="关系图谱" overlay="{{true}}" />
+
 <view class="viewport" bindtouchstart="onDragStart" catchtouchmove="onDragMove" bindtouchend="onDragEnd">
   <!-- 固定背景，不随画布拖动 -->
   <image class="bg-fixed" src="/pages/public/images/system/background.svg" mode="aspectFill"></image>

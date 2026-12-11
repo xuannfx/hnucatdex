@@ -1,3 +1,4 @@
+<page-nav title="照片处理" />
 <canvas style="width: 1200px; height: 1200px; left: 1000px; position: fixed;" id="bigPhoto" type="2d"></canvas>
 <view class="content-page processing-page" wx:if="{{auth}}">
   <!-- 原图预览区域 -->

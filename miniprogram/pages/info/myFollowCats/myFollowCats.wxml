@@ -1,3 +1,4 @@
+<page-nav title="我关注的猫猫" />
 <view class="follow-page">
   <view class="follow-count">已关注 <text class="follow-count-number">{{followCount || 0}}</text> 只猫咪</view>
   <view class="follow-list">

@@ -1,4 +1,5 @@
 <!-- 我的领养申请列表 -->
+<page-nav title="我的领养" />
 <view class="page">
   <view class="empty" wx:if="{{!loading && list.length === 0}}">
     <view class="empty-text">还没有领养申请</view>

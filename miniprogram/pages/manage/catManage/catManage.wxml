@@ -1,4 +1,5 @@
 <!--pages/manage/catManage/catManage.wxml-->
+<page-nav title="猫猫管理" />
 <view class="container" wx:if="{{auth}}">
   <!-- 搜索猫咪 -->
   <view class="search-box">

@@ -1,3 +1,4 @@
+<page-nav title="{{navTitle || '徽章口袋'}}" />
 <view class="content-page">
 <!--pages/genealogy/detailCat/badgeDetail/badgeDetail.wxml-->
 <view class="content-card bd-block">

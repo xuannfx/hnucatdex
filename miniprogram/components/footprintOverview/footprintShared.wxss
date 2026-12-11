@@ -3,7 +3,7 @@
 @import "/pages/public/wxss/card.wxss";
 
 .page {
-  min-height: 100vh;
+  /* 不再撑满 100vh：页面顶部已有导航栏占位，再撑 100vh 会多出一个导航栏高度可滚、底部露出空白；底色由全局 page 背景提供 */
   box-sizing: border-box;
   padding: var(--space-lg) var(--space-lg) var(--space-section);
   background-color: var(--color-gray-light);

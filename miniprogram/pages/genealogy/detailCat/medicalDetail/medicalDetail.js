@@ -48,7 +48,7 @@ Page({
         }
       }));
       this.setData({ loading: false, record, photos });
-      wx.setNavigationBarTitle({ title: record.type === 'vaccine' ? '疫苗详情' : '医疗记录' });
+      this.setData({ navTitle: record.type === 'vaccine' ? '疫苗详情' : '医疗记录' });
     } catch (error) {
       console.error('[medicalDetail] 加载失败', error);
       this.setData({ loading: false, record: null, errorText: error.message || '加载失败' });

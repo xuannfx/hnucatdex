@@ -25,7 +25,7 @@ Page({
     this.setData({ loading: true, loadError: '' });
     if (!await checkAuth(this, 2)) return;
     const id = options.id;
-    wx.setNavigationBarTitle({ title: id ? '编辑猫猫徽章' : '添加猫猫徽章' });
+    this.setData({ navTitle: id ? '编辑猫猫徽章' : '添加猫猫徽章' });
     try {
       if (id) await this.loadBadgeDef(id);
     } catch (error) {

@@ -16,13 +16,10 @@ page {
   z-index: 40;
   height: var(--nav-bottom, 176rpx);
   pointer-events: none;
-  transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
-.detail-nav.solid {
-  background-color: rgba(247, 242, 234, 0.92);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  box-shadow: 0 1rpx 0 var(--color-border);
+/* 滚过头图后：淡入滚动边缘材质（app.wxss .bar-material），不再是单独的米色实底 + 硬底线 */
+.detail-nav.solid .bar-material {
+  opacity: 1;
 }
 .nav-back {
   position: absolute;
@@ -46,20 +43,23 @@ page {
   transform: scale(0.9);
   transition-duration: 60ms;
 }
+/* 返回箭头：iconfont 的 chevron-left，居中做法同 components/pageNav；照片上白色、实底时纯黑（同原生胶囊） */
 .nav-back-chevron {
-  width: 18rpx;
-  height: 18rpx;
-  margin-left: 6rpx;
-  border-left: 4rpx solid var(--color-text-inverse);
-  border-bottom: 4rpx solid var(--color-text-inverse);
-  transform: rotate(45deg);
+  display: block;
+  width: 40rpx;
+  height: 40rpx;
+  font-size: var(--font-size-title2);
+  line-height: 40rpx;
+  text-align: center;
+  color: var(--color-text-inverse);
 }
+/* 实底时返回按钮换成小控件玻璃，和其他二级页的返回按钮一致 */
 .detail-nav.solid .nav-back {
-  background: transparent;
-  border-color: transparent;
+  background: var(--glass-bg);
+  border-color: var(--glass-border);
 }
 .detail-nav.solid .nav-back-chevron {
-  border-color: var(--color-text-main);
+  color: #000000;
 }
 .nav-title {
   position: absolute;

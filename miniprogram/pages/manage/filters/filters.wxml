@@ -1,4 +1,5 @@
 <!-- 禁用页面滚动（地图选点打开时） -->
+<page-nav title="校区/区域/花色" />
 <page-meta page-style="{{picker.show ? 'overflow: hidden;' : ''}}"></page-meta>
 
 <block wx:if="{{auth}}">

@@ -3,7 +3,11 @@
 @import "/pages/public/wxss/review.wxss";
 @import "/pages/public/wxss/hFilter.wxss";
 
+/* 导航栏 + 管理区：管理区占满导航栏以下的高度 */
 page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   background: var(--color-gray-light);
 }
 
@@ -11,7 +15,8 @@ page {
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  height: 100vh;
+  flex: 1;
+  min-height: 0;
   padding: var(--space-md) var(--space-lg) 0;
 }
 

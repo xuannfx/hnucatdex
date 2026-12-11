@@ -4,12 +4,40 @@ import { checkCanFullTabBar, checkCanUseMap } from "../utils/user";
 import tab from "./tab";
 
 function getTabBarList() {
-  console.log(tab);
   var list = [];
   for (var key in tab) {
     list.push(tab[key]);
   }
   return list;
+}
+
+// 按 key 顺序排出 tab 列表
+function listFromOrder(order) {
+  var list = [];
+  for (const key of order) {
+    const item = tab[String(key).trim()];
+    if (item) {
+      list.push(item);
+    }
+  }
+  return list;
+}
+
+// 上次算好的 tab 顺序（存在本地）。每个 tab 页都有自己的 tabBar 实例，
+// 首次进入某个 tab 时新实例直接用它同步渲染，不必等云端设置回来再淡入，切 tab 就不会闪
+function cachedList() {
+  const order = wx.getStorageSync('tabBarOrder');
+  if (Array.isArray(order) && order.length) {
+    const list = listFromOrder(order);
+    if (list.length) {
+      return list;
+    }
+  }
+  return null;
+}
+
+function sameList(a, b) {
+  return a.length === b.length && a.every((x, i) => x.pagePath === b[i].pagePath);
 }
 
 function isTabPath(path) {
@@ -21,11 +49,41 @@ function isTabPath(path) {
   return false;
 }
 
+const initialList = cachedList();
+
 Component({
   data: {
-    list: getTabBarList(),
+    list: initialList || getTabBarList(),
+    // 有缓存的顺序就直接显示；只有第一次打开小程序（还没算过顺序）才等设置回来再淡入
+    showTabBar: !!initialList,
     activePath: null,
     collapsed: false, // 滚动时收成小胶囊，由页面通过 utils/page.js 的 tabBarOnScroll 控制
+  },
+  lifetimes: {
+    // 实例挂上时就标出当前页，不等页面 onShow 再改，避免图标从未选中闪到选中
+    attached() {
+      const list = cachedList();
+      const path = getCurrentPath();
+      const patch = {};
+      if (list && !sameList(list, this.data.list)) {
+        patch.list = list;
+        patch.showTabBar = true;
+      }
+      if (path && isTabPath(path)) {
+        patch.activePath = path;
+      }
+      if (Object.keys(patch).length) {
+        this.setData(patch);
+      }
+    },
+  },
+  pageLifetimes: {
+    show() {
+      const path = getCurrentPath();
+      if (path && path !== this.data.activePath && isTabPath(path)) {
+        this.setData({ activePath: path });
+      }
+    },
   },
   async created() {
     const currentPath = getCurrentPath();
@@ -37,7 +95,7 @@ Component({
       console.log("no settings (demo/offline mode), using default tabs");
       const defaultList = getTabBarList();
       this.setData({
-        list: defaultList,
+        ...(sameList(defaultList, this.data.list) ? {} : { list: defaultList }),
         showTabBar: true,
       });
       wx.setStorageSync('tabBarOrder', Object.keys(tab));
@@ -66,17 +124,10 @@ Component({
     // 存起来其他地方可以查看
     wx.setStorageSync('tabBarOrder', order)
     
-    // 重新排序list
-    var newList = [];
-    for (const key of order) {
-      const item = tab[key.trim()];
-      if (!item) {
-        continue;
-      }
-      newList.push(item);
-    }
+    // 重新排序 list；和当前显示的一样就不重绘
+    const newList = listFromOrder(order);
     this.setData({
-      list: newList,
+      ...(sameList(newList, this.data.list) ? {} : { list: newList }),
       showTabBar: true,
     });
   },

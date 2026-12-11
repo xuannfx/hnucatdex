@@ -17,6 +17,7 @@ import {
   requestNotice,
 } from "../../../utils/msg";
 import api from "../../../utils/cloudApi";
+import { navTitleOnScroll } from "../../../utils/page";
 const app = getApp();
 Page({
 
@@ -27,7 +28,8 @@ Page({
     showEdit: false,
     isAuth: false,
     user: {},
-    show_fix_header: false,
+    navScrolled: false,
+    navH: 64,
     cat: {},
     comments: [],
     comment_count: 0,
@@ -131,16 +133,13 @@ Page({
     return this.onShareAppMessage();
   },
 
+  // 墙头大标题滚到导航栏下方后，导航栏淡入材质并显示标题
   bindCommentScroll(e) {
-    const to_top = e.detail.scrollTop;
-    const show_fix_header = this.data.show_fix_header;
+    navTitleOnScroll(this, e.detail.scrollTop, 110);
+  },
 
-    const should_show = to_top > 5 ? true : false;
-    if (should_show != show_fix_header) {
-      this.setData({
-        show_fix_header: should_show
-      });
-    }
+  onNavMetrics(e) {
+    this.setData({ navH: e.detail.navH });
   },
 
   async loadCat() {

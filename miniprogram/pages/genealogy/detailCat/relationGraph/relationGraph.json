@@ -1,7 +1,9 @@
 {
   "usingComponents": {
     "popup": "/components/popup/popup",
-    "popup-header": "/components/popupHeader/popupHeader"
+    "popup-header": "/components/popupHeader/popupHeader",
+    "page-nav": "/components/pageNav/pageNav"
   },
-  "navigationBarTitleText": "关系图谱"
+  "navigationBarTitleText": "关系图谱",
+  "navigationStyle": "custom"
 }

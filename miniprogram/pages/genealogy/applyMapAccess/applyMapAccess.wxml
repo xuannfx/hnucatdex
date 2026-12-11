@@ -1,3 +1,4 @@
+<page-nav title="申请喵地图权限" />
 <view class="form-page">
   <!-- 加载中 -->
   <view class="form-state" wx:if="{{loading}}">

@@ -12,9 +12,8 @@ page {
   /* 主按钮底色。 */
   --color-primary: #2b211c;
   /* 浅主题底色，配 primary-text（选中胶囊、默认标签）。 */
-  --color-primary-light: #eadccb;
-  --color-primary-bg: #f6efe5;
-
+  --color-primary-light: #e6e1db;
+  --color-primary-bg: #f3f1ee;
   /* 品牌色：只用于品牌时刻（海报、成就、启动等），不用于按钮、选中态。 */
   --color-brand: #e74e49;
   --color-brand-light: #fdd5d5;
@@ -26,22 +25,19 @@ page {
   /* 管理员回复气泡（审核记录、反馈对话），属情感层。 */
   --color-bubble-admin-bg: var(--color-brand-soft);
   --color-bubble-admin-text: var(--color-brand-soft-text);
-
   --color-white-dark: #fafafa;
   /* 普通卡片底色。 */
   --color-surface: #fff;
   /* 深色底上的文字。 */
   --color-text-inverse: #fff;
-
   /* 浅灰带暖调，和暖白页面底一致。 */
-  --color-gray-light: #f7f2ea;
-  --color-gray-normal: #efe8de;
+  --color-gray-light: #f6f5f3;
+  --color-gray-normal: #edebe8;
   --color-gray: #dddddd;
   --color-gray-mid: #cccccc;
   --color-gray-dark: #bbbbbb;
   --color-gray-max: #888;
   --color-gray-deep: #666666;
-
   /* 正文文字层级：主/次/辅助/占位，按灰阶递浅。 */
   --color-text-main: #2b211c;
   --color-text-secondary: #6f6259;
@@ -49,40 +45,20 @@ page {
   --color-text-placeholder: #cccccc;
   /* 浅色底上的文字。 */
   --color-text-onLight: #333;
-
   --color-black: #000;
   /* 页面/区块底色：page 用于整页，subtle 用于卡片内部浅底。 */
-  --color-bg-page: #f7f2ea;
-  --color-bg-subtle: #faf6f0;
+  --color-bg-page: #f6f5f3;
+  --color-bg-subtle: #f9f8f6;
   /* 浅边框（列表分隔、卡片描边）。 */
-  --color-border: #ebe3d8;
-  /* 自定义 tabBar 悬浮在内容上方：胶囊高 116rpx，底边离屏幕约 21px（压进安全区，仍在 Home 条上方）。
-   * --tab-bar-height 是 tab 页需要让出的总高度（再留 16rpx 呼吸），与 custom-tab-bar/index.wxss 保持一致。 */
-  --tab-bar-inset: max(28rpx, calc(env(safe-area-inset-bottom) - 26rpx));
-  --tab-bar-height: calc(132rpx + var(--tab-bar-inset));
-
-  /* 动效：所有过渡只用这几条曲线和时长，界面才有统一的手感。
-   * ease-out   进场、出场、按压回弹：起步快，立刻有反应（不用 ease-in，起步慢显得迟钝）
-   * ease-in-out 屏幕内的移动、变形
-   * ease-drawer 底部弹层、抽屉、tabBar 伸缩（iOS 抽屉曲线）
-   * ease-spring 带过冲回弹，只用于有惯性的手势（甩、拖拽松手），普通按钮不用
-   * 时长：按压 160ms；小元素 200ms；常规 250ms；弹层进场 400ms。出场比进场快。 */
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --duration-press: 160ms;
-  --duration-fast: 200ms;
-  --duration-base: 250ms;
-  --duration-sheet: 400ms;
-  --duration-sheet-exit: 280ms;
-  /* 按压反馈：按下即时微缩，松手 ease-out 回原。 */
-  --press-scale: 0.97;
-
-  /* 磨砂玻璃：浮在滚动内容上方的控件（搜索框等），半透明白 + 背景模糊 + 细描边。 */
-  --glass-bg: rgba(255, 255, 255, 0.6);
-  --glass-border: rgba(0, 0, 0, 0.08);
-  --glass-blur: blur(20rpx) saturate(1.6);
+  --color-border: #e8e5e1;
+  /* 玻璃材质只有三档，按层级选，不在组件里另调参数：
+   * ① 顶部滚动边缘：.bar-material（下方），所有导航栏共用；
+   * ② 浮动栏材质 --material-*：tabBar、分段控件、地图上的浮动按钮这类常驻浮层；
+   * ③ 小控件玻璃 --glass-*：搜索框、筛选按钮、返回按钮这类浮在内容上的小控件；
+   *    压在照片上时换深色底（--glass-dark-*），模糊相同，保证白字可读。 */
+  /* ③ 小控件玻璃：暖白半透明 + 背景模糊 + 墨色细描边 */
+  --glass-bg: rgba(250, 249, 247, 0.72);
+  --glass-border: rgba(43, 33, 28, 0.08);
   /* 深色磨砂：压在照片上的小控件（新照片、管理等），配白字；active 为按压态 */
   --glass-dark-bg: rgba(20, 18, 12, 0.36);
   --glass-dark-bg-active: rgba(20, 18, 12, 0.56);
@@ -92,13 +68,10 @@ page {
   --color-text-inverse-secondary: rgba(255, 255, 255, 0.65);
   /* 照片底部渐隐遮罩：由深到透明，保证压在照片上的白字可读 */
   --grad-photo-overlay: linear-gradient(to top, rgba(0, 0, 0, 0.66) 0%, rgba(0, 0, 0, 0.35) 55%, rgba(0, 0, 0, 0) 100%);
-
   --color-black-min:#414141;
   --color-black-light: #222222;
-
   --color-black-transparent: rgba(0,0,0,0.6);
   --color-ltblack-transparent: rgba(0,0,0,0.05);
-
   /* 语义色：基础色用于填充、图标、描边；
    * -dark 是高对比变体，用于浅底上的文字和按下态，不是深色模式。
    */
@@ -117,72 +90,22 @@ page {
   --color-blue: #0088ff;
   --color-blue-dark: #1e6ef4;
   --color-system-gray: #8e8e93;
-
   --color-warm-text: #5D4037;
   --color-warm-sub: #8D6E63;
   --color-warm-line: #E6D0B3;
-
   --color-badge-A: #e79249;
   --color-badge-B: #bb3b81;
   --color-badge-C: #638c16;
-
   --color-achievement-bronze: #c88a4b;
   --color-achievement-silver: #9aa5b1;
   --color-achievement-gold: #e6a823;
   --color-achievement-locked: #d9dde3;
-
   /* 成就浅底色（榜单票签等），配对应的成就色文字。 */
   --color-achievement-gold-bg: #fff8e5;
   --color-achievement-silver-bg: #eef1f5;
   --color-achievement-bronze-bg: #f8eee3;
-
   /* 浅橙横幅渐变（领养入口等暖色 CTA）。 */
   --grad-warm-banner: linear-gradient(90deg, #fff7e6, #ffe7ba);
-
-  /* 通用间距 / 圆角 / 阴影规范 */
-  --space-xxs: 4rpx;
-  --space-xs: 8rpx;
-  --space-sm: 16rpx;
-  --space-md: 24rpx;
-  --space-lg: 32rpx;
-  --space-xl: 40rpx;
-  --space-2xl: 48rpx;
-  --space-section: 64rpx;
-  /* 圆角：大容器圆角大，越往里越小，内层 ≈ 外层 − 内边距（同心）。
-   * xl 卡片约 26px；lg 卡片里的照片、气泡、中等块；md 卡片里的输入框、行；sm 小标签；xs 极小元素。 */
-  --radius-xs: 8rpx;
-  --radius-sm: 16rpx;
-  --radius-md: 24rpx;
-  --radius-lg: 32rpx;
-  --radius-xl: 48rpx;
-  --radius-modal: 56rpx;
-  --radius-pill: 999rpx;
-  /* 字号体系（对应 iOS 文字样式，按 402pt 宽换算）。层级靠「字号 + 字重 + 行高 + 字距」成套定义，
-   * 用下方 .t-* 类直接套；旧的 --font-size-* 变量保留，取值落在同一套刻度上。
-   * 大字收紧字距（越大越松散），正文字距保持 0。 */
-  --font-size-large-title: 60rpx;
-  --font-size-title1: 48rpx;
-  --font-size-title2: 40rpx;
-  --font-size-title3: 36rpx;
-  --font-size-headline: 30rpx;
-  --font-size-callout: 28rpx;
-  --font-size-subhead: 26rpx;
-  --font-size-footnote: 24rpx;
-  --font-size-caption2: 20rpx;
-  --tracking-large: -0.02em;
-  --tracking-title: -0.01em;
-  --leading-tight: 1.2;
-  --leading-body: 1.5;
-  /* 标签文字、可点击选项文字。 */
-  --font-size-tag: 24rpx;
-  --font-size-chip: 26rpx;
-  /* 内容页：分区标题、正文、辅助说明。 */
-  --font-size-section: 30rpx;
-  --font-size-body: 28rpx;
-  --font-size-caption: 24rpx;
-  /* 页面主标题、主要统计数字。 */
-  --font-size-page: 36rpx;
-  --font-size-stat: 40rpx;
   /* 状态色：浅底配 -dark 文字或基础色描边。 */
   --color-status-pending-bg: #fff1e5;
   --color-status-pending-text: var(--color-orange-dark);
@@ -206,17 +129,16 @@ page {
   --shadow-float: 0 20rpx 56rpx -24rpx rgba(40, 25, 10, 0.35), 0 2rpx 12rpx rgba(40, 25, 10, 0.06);
   --shadow-modal: 0 24rpx 80rpx -20rpx rgba(40, 25, 10, 0.30);
   --shadow-sheet: 0 -8rpx 60rpx -12rpx rgba(40, 25, 10, 0.22);
-  /* 材质：浮在内容上方的功能层用半透明 + 模糊，越大的面越厚（更不透明、模糊更重）。
-   * chrome 导航栏、tabBar 这类常驻栏；thick 弹层、菜单这类大面；不要在玻璃上再叠玻璃。 */
-  --material-chrome: rgba(255, 251, 246, 0.82);
-  --material-thick: rgba(255, 251, 246, 0.94);
-  --material-blur: blur(32rpx) saturate(1.8);
+  /* ② 浮动栏材质：越大的面越厚（更不透明、模糊更重）。
+   * chrome：tabBar、分段控件、地图浮动按钮这类常驻浮层（tabBar 读不到页面变量，在 custom-tab-bar 里写了同值）；
+   * thick：弹层、菜单这类大面；不要在玻璃上再叠玻璃。 */
+  --material-chrome: rgba(249, 248, 246, 0.82);
+  --material-border: rgba(43, 33, 28, 0.06);
+  --material-thick: rgba(249, 248, 246, 0.94);
   /* 弹层遮罩：压暗背景、聚焦前景。 */
   --color-scrim: rgba(28, 20, 14, 0.42);
-
   /* 细分割线（弹窗分隔、缩放条）。 */
   --color-divider: #d5d5d6;
-
   /* 关系类型标签色板：浅底配深字。 */
   --color-tag-blue: #3b82f6;
   --color-tag-blue-bg: #eff6ff;
@@ -226,41 +148,113 @@ page {
   --color-tag-gray-bg: #f3f4f6;
   --color-tag-purple: #a855f7;
   --color-tag-purple-bg: #f3e8ff;
-
   /* 族谱关系图：节点与连线。 */
   --color-graph-node-blue: #a2d2ff;
   --color-graph-node-pink: #ffc8dd;
   --color-graph-node-main: #ffb347;
   --color-graph-node-border: #fff0d6;
   --color-graph-line: #ccc;
-
   /* 编辑操作按钮底色（对应删除用的 red）。 */
   --color-edit: #787aff;
-
   /* 地图截图/缩放控件的选区高亮。 */
   --color-filter-accent: #e74c3c;
-
   /* 排行榜暖色底。 */
   --color-warm-bg: #fbf7f0;
-
   /* 成就解锁光晕（内/外圈）。 */
   --color-achievement-glow-inner: #fff0b9;
   --color-achievement-glow-outer: #fff8e5;
-
   --color-comment-paper-white: #ffffff;
   --color-comment-paper-yellow: #fff7ee;
   --color-comment-paper-green: #ebffe9;
   --color-comment-paper-pink: #ffeffe;
   --color-comment-tape: thistle;
-
   --color-medical: #FFC043; 
   --color-medical-light: rgba(255, 192, 67, 0.15);
   --color-medical-ring: rgba(255, 192, 67, 0.12);
   /* 医疗黄浅底上的文字、图标：#FFC043 直接当字色对比度不够 */
   --color-medical-text: #8A5A00;
-
   /* 主题色（暖墨）底上的文字和图标。 */
   --color-text-onPrimary: #fff8f0;
+
+  /* 默认页面底色：自定义导航栏是透明的，下面露出的是 page 底色，不能是默认白 */
+  background-color: var(--color-bg-page);
+
+  /* 自定义 tabBar 悬浮在内容上方：胶囊高 116rpx，底边离屏幕约 21px（压进安全区，仍在 Home 条上方）。
+   * --tab-bar-height 是 tab 页需要让出的总高度（再留 16rpx 呼吸），与 custom-tab-bar/index.wxss 保持一致。 */
+  --tab-bar-inset: max(28rpx, calc(env(safe-area-inset-bottom) - 26rpx));
+  --tab-bar-height: calc(132rpx + var(--tab-bar-inset));
+
+  /* 动效：所有过渡只用这几条曲线和时长，界面才有统一的手感。
+   * ease-out   进场、出场、按压回弹：起步快，立刻有反应（不用 ease-in，起步慢显得迟钝）
+   * ease-in-out 屏幕内的移动、变形
+   * ease-drawer 底部弹层、抽屉、tabBar 伸缩（iOS 抽屉曲线）
+   * ease-spring 带过冲回弹，只用于有惯性的手势（甩、拖拽松手），普通按钮不用
+   * 时长：按压 160ms；小元素 200ms；常规 250ms；弹层进场 400ms。出场比进场快。 */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-press: 160ms;
+  --duration-fast: 200ms;
+  --duration-base: 250ms;
+  --duration-sheet: 400ms;
+  --duration-sheet-exit: 280ms;
+  /* 按压反馈：按下即时微缩，松手 ease-out 回原。 */
+  --press-scale: 0.97;
+
+  /* 玻璃材质的模糊强度（颜色在 theme.wxss，三档用法也写在那里）：小控件玻璃 / 浮动栏材质 */
+  --glass-blur: blur(20rpx) saturate(1.6);
+
+  /* 通用间距 / 圆角规范（阴影是颜色，在 theme.wxss） */
+  --space-xxs: 4rpx;
+  --space-xs: 8rpx;
+  --space-sm: 16rpx;
+  --space-md: 24rpx;
+  --space-lg: 32rpx;
+  --space-xl: 40rpx;
+  --space-2xl: 48rpx;
+  --space-section: 64rpx;
+  /* 空状态 / 加载提示的上下留白 */
+  --space-empty: 120rpx;
+  /* 圆角：大容器圆角大，越往里越小，内层 ≈ 外层 − 内边距（同心）。
+   * xl 卡片约 26px；lg 卡片里的照片、气泡、中等块；md 卡片里的输入框、行；sm 小标签；xs 极小元素。 */
+  --radius-xs: 8rpx;
+  --radius-sm: 16rpx;
+  --radius-md: 24rpx;
+  --radius-lg: 32rpx;
+  --radius-xl: 48rpx;
+  --radius-modal: 56rpx;
+  --radius-pill: 999rpx;
+  /* 字号体系（对应 iOS 文字样式，按 402pt 宽换算）。层级靠「字号 + 字重 + 行高 + 字距」成套定义，
+   * 用下方 .t-* 类直接套；旧的 --font-size-* 变量保留，取值落在同一套刻度上。
+   * 大字收紧字距（越大越松散），正文字距保持 0。 */
+  --font-size-large-title: 60rpx;
+  --font-size-title1: 48rpx;
+  --font-size-title2: 40rpx;
+  --font-size-title3: 36rpx;
+  --font-size-headline: 30rpx;
+  --font-size-callout: 28rpx;
+  --font-size-subhead: 26rpx;
+  --font-size-footnote: 24rpx;
+  --font-size-caption1: 22rpx;
+  --font-size-caption2: 20rpx;
+  --tracking-large: -0.02em;
+  --tracking-title: -0.01em;
+  --leading-tight: 1.2;
+  --leading-body: 1.5;
+  /* 标签文字、可点击选项文字。 */
+  --font-size-tag: 24rpx;
+  --font-size-chip: 26rpx;
+  /* 内容页：分区标题、正文、辅助说明。 */
+  --font-size-section: 30rpx;
+  --font-size-body: 28rpx;
+  --font-size-caption: 24rpx;
+  /* 页面主标题、主要统计数字。 */
+  --font-size-page: 36rpx;
+  --font-size-stat: 40rpx;
+  --material-blur: blur(32rpx) saturate(1.8);
+  /* 导航栏滚动边缘延伸到栏下方的长度 */
+  --bar-fade: 48rpx;
 
   --img-default: url(data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBzdGFuZGFsb25lPSJubyI/PjwhRE9DVFlQRSBzdmcgUFVCTElDICItLy9XM0MvL0RURCBTVkcgMS4xLy9FTiIgImh0dHA6Ly93d3cudzMub3JnL0dyYXBoaWNzL1NWRy8xLjEvRFREL3N2ZzExLmR0ZCI+PHN2ZyB0PSIxNTUzOTI5NDU5ODM3IiBjbGFzcz0iaWNvbiIgc3R5bGU9IiIgdmlld0JveD0iMCAwIDEyMTYgMTAyNCIgdmVyc2lvbj0iMS4xIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHAtaWQ9IjIxMzYiIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iMjM3LjUiIGhlaWdodD0iMjAwIj48ZGVmcz48c3R5bGUgdHlwZT0idGV4dC9jc3MiPjwvc3R5bGU+PC9kZWZzPjxwYXRoIGQ9Ik0xMTIwIDEwMjRIOTZjLTU0LjQgMC05Ni00MS42LTk2LTk2Vjk2YzAtNTQuNCA0MS42LTk2IDk2LTk2aDEwMjRjNTQuNCAwIDk2IDQxLjYgOTYgOTZ2ODMyYzAgNTQuNC00MS42IDk2LTk2IDk2ek05NiA2NGMtMTkuMiAwLTMyIDEyLjgtMzIgMzJ2ODMyYzAgMTkuMiAxMi44IDMyIDMyIDMyaDEwMjRjMTkuMiAwIDMyLTEyLjggMzItMzJWOTZjMC0xOS4yLTEyLjgtMzItMzItMzJIOTZ6IiBwLWlkPSIyMTM3IiBmaWxsPSIjY2RjZGNkIj48L3BhdGg+PHBhdGggZD0iTTY0IDc2OGMtOS42IDAtMTYtMy4yLTIyLjQtOS42LTEyLjgtMTIuOC0xMi44LTMyIDAtNDQuOGwzNTItMzUyYzEyLjgtMTIuOCAyOC44LTEyLjggNDEuNi0zLjJMODAwIDY2Mi40bDE3Mi44LTExNS4yYzEyLjgtNi40IDI1LjYtNi40IDM4LjQgMy4ybDE2MCAxMjhjMTIuOCA5LjYgMTYgMzIgNi40IDQ0LjgtOS42IDEyLjgtMzIgMTYtNDQuOCA2LjRMOTkyIDYxNy42bC0xNzIuOCAxMTUuMmMtMTIuOCA2LjQtMjguOCA2LjQtMzguNC0zLjJsLTM2MS42LTMwMC44TDg2LjQgNzU4LjRjLTYuNCA2LjQtMTIuOCA5LjYtMjIuNCA5LjZ6IiBwLWlkPSIyMTM4IiBmaWxsPSIjY2RjZGNkIj48L3BhdGg+PHBhdGggZD0iTTg5NiA1MTJjLTg5LjYgMC0xNjAtNzAuNC0xNjAtMTYwczcwLjQtMTYwIDE2MC0xNjAgMTYwIDcwLjQgMTYwIDE2MC03MC40IDE2MC0xNjAgMTYweiBtMC0yNTZjLTU0LjQgMC05NiA0MS42LTk2IDk2czQxLjYgOTYgOTYgOTYgOTYtNDEuNiA5Ni05Ni00MS42LTk2LTk2LTk2eiIgcC1pZD0iMjEzOSIgZmlsbD0iI2NkY2RjZCI+PC9wYXRoPjwvc3ZnPg==);
 }
@@ -297,7 +291,62 @@ page {
 .t-body { font-size: var(--font-size-callout); font-weight: 400; line-height: var(--leading-body); }
 .t-subhead { font-size: var(--font-size-subhead); font-weight: 400; line-height: 1.4; }
 .t-footnote { font-size: var(--font-size-footnote); font-weight: 400; line-height: 1.4; color: var(--color-text-secondary); }
+.t-caption1 { font-size: var(--font-size-caption1); font-weight: 400; line-height: 1.4; color: var(--color-text-secondary); }
 .t-caption { font-size: var(--font-size-caption2); font-weight: 400; line-height: 1.3; color: var(--color-text-muted); }
+
+/* 导航栏滚动边缘（仿 iOS 26 soft scroll edge effect）：栏本身没有底，标题和按钮浮在内容上；
+ * 内容滚到下面时，上方是由强到弱的「可变模糊」+ 由实到虚的底色渐变，一直延伸到栏下方 --bar-fade，全程没有分界线。
+ * 网页没有可变模糊，用三层模糊叠出来：越往上叠的层越多、越糊。三层必须是兄弟节点（带滤镜/遮罩的元素会截断子元素的背景模糊）。
+ * 用法：固定导航栏里第一个子元素放 .bar-material（含 4 个子 view，见 components/navTitle），导航栏加 .scrolled 时淡入。 */
+.bar-material {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: calc(-1 * var(--bar-fade));
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--duration-base) ease;
+}
+
+.bar-material > view {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.bar-material > .bm-blur1 {
+  -webkit-backdrop-filter: blur(6rpx);
+  backdrop-filter: blur(6rpx);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+}
+
+.bar-material > .bm-blur2 {
+  -webkit-backdrop-filter: blur(16rpx);
+  backdrop-filter: blur(16rpx);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 40%, transparent 80%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 40%, transparent 80%);
+}
+
+.bar-material > .bm-blur3 {
+  -webkit-backdrop-filter: blur(36rpx) saturate(1.6);
+  backdrop-filter: blur(36rpx) saturate(1.6);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 25%, transparent 60%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 25%, transparent 60%);
+}
+
+/* 底色：顶部（状态栏）几乎不透明，往下逐渐退到透明，退的曲线前缓后快 */
+.bar-material > .bm-tint {
+  background-image: linear-gradient(to bottom,
+    rgba(246, 245, 243, 0.94) 0%,
+    rgba(246, 245, 243, 0.82) 35%,
+    rgba(246, 245, 243, 0.55) 62%,
+    rgba(246, 245, 243, 0.2) 85%,
+    rgba(246, 245, 243, 0) 100%);
+}
 
 /* 按压反馈：给可点的元素加 class="pressable"（或 hover-class="pressed"），按下即时微缩，松手回原。
  * 只动 transform，不影响布局。 */

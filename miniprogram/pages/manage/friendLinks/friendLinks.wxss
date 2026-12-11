@@ -200,7 +200,7 @@
   border-bottom-color: transparent;
   border-radius: 16rpx;
   background: var(--color-surface);
-  box-shadow: 0 10rpx 30rpx rgba(0, 0, 0, 0.12);
+  box-shadow: var(--shadow-float);
   transition: none;
 }
 

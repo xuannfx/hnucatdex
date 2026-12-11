@@ -1,4 +1,5 @@
 <!-- 首屏：鉴权 + 拉状态，弱网下几秒起步，遮住中间的空白与鉴权占位 -->
+<page-nav title="友链管理" />
 <view class="hub-boot" wx:if="{{booting}}">
   <view class="hub-boot-ring"></view>
   <view class="hub-boot-text">连接猫谱宇宙</view>

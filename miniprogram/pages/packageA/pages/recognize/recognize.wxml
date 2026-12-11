@@ -1,6 +1,7 @@
 <!--pages/recognize/recognize.wxml-->
 
 <!-- 猫猫状态标签：文案与色调统一由 catStatus.wxs 产出 -->
+<page-nav title="拍照识猫" />
 <wxs src="/utils/catStatus.wxs" module="cs" />
 
 <wxs module="m1">

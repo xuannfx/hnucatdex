@@ -1,4 +1,5 @@
 <!--pages/genealogy/detailCat/medicalDetail/medicalDetail.wxml-->
+<page-nav title="{{navTitle || '医疗记录'}}" />
 <view class="page {{isManager && record ? 'has-action-bar' : ''}}">
   <view class="state-tip" wx:if="{{loading && !record}}">加载中...</view>
 

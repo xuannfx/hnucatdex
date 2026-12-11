@@ -1,7 +1,9 @@
 {
   "usingComponents": {
-    "badgeModal": "/components/badgeModal/badgeModal"
+    "badgeModal": "/components/badgeModal/badgeModal",
+    "page-nav": "/components/pageNav/pageNav"
   },
+  "navigationStyle": "custom",
   "navigationBarTitleText": "徽章口袋",
-  "backgroundColor": "#F7F7FA"
+  "backgroundColor": "#f6f5f3"
 }

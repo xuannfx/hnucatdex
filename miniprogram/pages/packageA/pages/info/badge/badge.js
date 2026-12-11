@@ -14,13 +14,25 @@ import {
 } from "../../../../../utils/page";
 
 import api from "../../../../../utils/cloudApi";
+import { navTitleOnScroll } from "../../../../../utils/page";
 const app = getApp();
 Page({
+  // 页面滚动后导航栏淡入材质
+  onPageScroll(e) {
+    navTitleOnScroll(this, e.scrollTop);
+  },
+
+  onNavMetrics(e) {
+    this.setData({ navH: e.detail.navH });
+  },
+
 
   /**
    * 页面的初始数据
    */
   data: {
+    navH: 64,
+    navScrolled: false,
     rotateAnimation: null,
     shakeAnimation: null,
     nextFreeBadgesHours: 0,

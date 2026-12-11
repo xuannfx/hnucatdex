@@ -1,4 +1,7 @@
 <!--pages/info/myAchievement/myAchievement.wxml-->
+<!-- 概览卡里已有「我的成就」标题，导航栏只在它滚上去后显示标题 -->
+<page-nav title="我的成就" scrolled="{{navScrolled}}" title-mode="scrolled" />
+
 <view class="page">
   <!-- 顶部概览 -->
   <view class="hero">

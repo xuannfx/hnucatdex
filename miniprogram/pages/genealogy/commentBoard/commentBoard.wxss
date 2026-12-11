@@ -10,48 +10,43 @@ page {
   background-color: var(--color-gray-light);
 }
 
-/* 下面开始悬浮标题 */
-.big-header {
-  background-color: white;
-  display: flex;
-  align-items: center;
-  border: solid var(--color-gray-light);
-  border-width: 1rpx 0;
-  position: sticky;
-  top: 0;
-  position: -webkit-sticky;
-  z-index: 1;
+/* 墙头：头像 + 大标题 + 张数，居中落在墙面上；顶部留出浮动导航栏的高度（由页面按导航栏实际高度设置） */
+.wall-head {
+  flex-shrink: 0;
   width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: var(--space-sm);
 }
 
-.big-header .avatar {
-  width: 70rpx;
-  height: 70rpx;
-  border-radius: 70rpx;
-  margin: 30rpx;
+.wall-head .avatar {
+  width: 128rpx;
+  height: 128rpx;
+  margin-top: var(--space-sm);
+  border-radius: 50%;
+  border: 6rpx solid var(--color-surface);
+  box-shadow: var(--shadow-card);
 }
-.big-header .name-and-count {
-  display: inline-block;
-  flex-grow: 1;
-}
-.big-header .name-and-count .name {
-  height: 36rpx;
-  line-height: 36rpx;
-  font-size: 36rpx;
-  font-weight: 450;
-  margin: 30rpx 0 10rpx 0;
-  width: 380rpx;
-  white-space: nowrap;
+
+.wall-title {
+  max-width: 600rpx;
+  margin-top: var(--space-md);
   overflow: hidden;
+  white-space: nowrap;
   text-overflow: ellipsis;
+  color: var(--color-text-main);
+  font-size: var(--font-size-title2);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-title);
 }
-.big-header .name-and-count .count {
-  height: 28rpx;
-  line-height: 28rpx;
-  font-size: 28rpx;
-  color: var(--color-black-min);
-  font-weight: 400;
-  margin-bottom: 30rpx;
+
+.wall-count {
+  margin-top: var(--space-xs);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-footnote);
 }
 
 #comment-list {
@@ -70,12 +65,6 @@ page {
   box-sizing: border-box;
 }
 
-.big-header.fix {
-  position: absolute;
-  left: 0;
-  top: 0;
-}
-
 #input-block,
 .comment-input-closed {
   width: 750rpx;
@@ -86,6 +75,38 @@ page {
   background-color: white;
   box-sizing: border-box;
   border-top: 1rpx solid var(--color-gray-light);
+}
+
+/* 输入栏浮在列表上方，便利贴从玻璃下面经过；没有硬顶边，材质层往上渐隐 */
+#input-block {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  background-color: transparent;
+  border-top: none;
+}
+
+#input-block > view,
+#input-block > profile-prompt {
+  position: relative;
+}
+
+/* 底部材质：导航栏那套滚动边缘上下翻转，常显 */
+#input-block > .bar-material.edge-bottom {
+  position: absolute;
+  top: calc(-1 * var(--bar-fade));
+  bottom: 0;
+  transform: scaleY(-1);
+  opacity: 1;
+}
+
+/* 列表末尾留出输入栏高度 */
+.input-spacer {
+  flex-shrink: 0;
+  width: 100%;
+  height: calc(240rpx + env(safe-area-inset-bottom));
 }
 
 .comment-input-closed text {

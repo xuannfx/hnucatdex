@@ -1,4 +1,5 @@
 <!-- 领养申请表单 -->
+<page-nav title="{{navTitle || '申请领养'}}" />
 <view class="form-page">
   <view class="form-section cat-card" wx:if="{{cat.name}}">
     <image class="cat-avatar" src="{{avatarUrl}}" mode="aspectFill" />

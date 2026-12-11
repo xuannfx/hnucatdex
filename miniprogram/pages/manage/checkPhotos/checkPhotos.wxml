@@ -1,3 +1,4 @@
+<page-nav title="照片审核" />
 <wxs module="isHEIC">
   module.exports.isHEIC = function (str) {
     return str.indexOf(".HEIC") != -1

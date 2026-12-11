@@ -1,4 +1,5 @@
 <!--pages/tools/updateUserRole/updateUserRole.wxml-->
+<page-nav title="用户权限" />
 <button bindtap="updateUserRole">更新有照片的用户为role=1</button>
 <view class="tip-title">--- 处理进度 ---</view>
 <view class="tip-item center">{{doneCount || 0}}/{{totalCount || 0}}</view>

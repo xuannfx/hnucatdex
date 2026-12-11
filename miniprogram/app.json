@@ -212,11 +212,12 @@
     ]
   },
   "window": {
-    "backgroundColor": "#f7f2ea",
+    "backgroundColor": "#f6f5f3",
     "backgroundTextStyle": "light",
-    "navigationBarBackgroundColor": "#f7f2ea",
+    "navigationBarBackgroundColor": "#f6f5f3",
     "navigationBarTitleText": "喵汪图鉴",
-    "navigationBarTextStyle": "black"
+    "navigationBarTextStyle": "black",
+    "navigationStyle": "custom"
   },
   "sitemapLocation": "sitemap.json",
   "lazyCodeLoading": "requiredComponents",
@@ -237,5 +238,7 @@
     "wxebadf544ddae62cb",
     "wxd45c635d754dbf59"
   ],
-  "usingComponents": {}
+  "usingComponents": {
+    "page-nav": "/components/pageNav/pageNav"
+  }
 }

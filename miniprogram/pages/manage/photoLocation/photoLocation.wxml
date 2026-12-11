@@ -1,4 +1,5 @@
 <!-- 地图选点打开时禁用页面滚动 -->
+<page-nav title="定位体检" />
 <page-meta page-style="{{picker.show ? 'overflow: hidden;' : ''}}"></page-meta>
 
 <view class="loc-page" wx:if="{{auth}}">

@@ -5,7 +5,7 @@
 
 .page {
   box-sizing: border-box;
-  min-height: 100vh;
+  /* 不再撑满 100vh：页面顶部已有导航栏占位，再撑 100vh 会多出一个导航栏高度可滚、底部露出空白；底色由全局 page 背景提供 */
   padding: 24rpx 24rpx 60rpx;
   background: var(--color-gray-light);
 }
@@ -37,7 +37,7 @@
   padding: 28rpx 30rpx;
   border-radius: 20rpx;
   background: var(--color-surface);
-  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.05);
+  box-shadow: var(--shadow-hairline);
 }
 
 .photo-card {

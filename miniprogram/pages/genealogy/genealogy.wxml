@@ -10,6 +10,7 @@
 
 <!-- 自定义导航栏：小程序名字靠左，和胶囊同一行 -->
 <view class='nav-bar'>
+  <view class='bar-material'><view class="bm-blur1"></view><view class="bm-blur2"></view><view class="bm-blur3"></view><view class="bm-tint"></view></view>
   <view class='nav-title'>{{text_cfg.app_name}}</view>
 </view>
 

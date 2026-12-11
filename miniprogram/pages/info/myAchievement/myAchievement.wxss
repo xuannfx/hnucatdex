@@ -3,7 +3,8 @@ page {
   background-color: var(--color-gray-light);
 }
 .page {
-  min-height: 100vh;
+  /* 顶部已有导航栏占位，不再撑满整屏 */
+  min-height: 0;
   box-sizing: border-box;
 
   padding: var(--space-md) var(--space-lg) calc(var(--space-lg) + env(safe-area-inset-bottom));
@@ -12,10 +13,11 @@ page {
 /* 顶部概览 */
 .hero { margin-bottom: var(--space-lg); }
 .hero-title {
-  font-size: var(--font-size-section);
-  font-weight: 600;
-  color: var(--color-black-light);
-  line-height: 1.5;
+  font-size: var(--font-size-title2);
+  font-weight: 700;
+  color: var(--color-text-main);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-title);
 }
 
 .hero-sub {

@@ -1,4 +1,5 @@
 <!--pages/tools/inviteUser/inviteUser.wxml-->
+<page-nav title="特邀用户" />
 <block wx:if="{{!isManager && !invited}}">
   <view class="tip">{{text_cfg.inviteUser.default_tip}}</view>
   <button class="form-button invite-action" bindtap="toGenealogy">返回首页</button>

@@ -3,7 +3,11 @@
 <view class="tab-bar {{showTabBar ? '' : 'hidden'}} {{collapsed ? 'collapsed' : ''}}">
   <view class="tab-bar-border"></view>
   <view wx:for="{{list}}" wx:key="index" class="tab-bar-item {{activePath === item.pagePath ? 'active' : ''}}" data-path="{{item.pagePath}}" bindtap="switchTab">
-    <image class="tab-bar-img" src="{{activePath === item.pagePath ? item.selectedIconPath : item.iconPath}}"></image>
+    <!-- 两张图标叠放、切透明度：换 src 会重新加载图片，切 tab 时图标会空一帧 -->
+    <view class="tab-bar-icon">
+      <image class="tab-bar-img default" src="{{item.iconPath}}"></image>
+      <image class="tab-bar-img selected" src="{{item.selectedIconPath}}"></image>
+    </view>
     <view class="tab-bar-title">{{item.text}}</view>
   </view>
 </view>

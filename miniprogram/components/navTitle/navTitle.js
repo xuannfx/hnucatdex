@@ -1,15 +1,21 @@
 // tab 页自定义导航栏（页面 json 需设 "navigationStyle": "custom"），样式与首页导航栏一致。
 // scrolled 由页面在滚动时传入（见 utils/page.js 的 navTitleOnScroll）。
 Component({
+  // 用 app.wxss 里的 .bar-material 材质层
+  options: { addGlobalClass: true, multipleSlots: true },
   properties: {
     title: { type: String, value: '' },
     scrolled: { type: Boolean, value: false },
+    overlay: { type: Boolean, value: false },
+    // 附加栏高度（rpx），配合 accessory 插槽
+    accessoryHeight: { type: Number, value: 0 },
   },
   data: {
     navH: 64,
     capTop: 24,
     capH: 32,
     sideW: 96,
+    accPx: 0,
   },
   lifetimes: {
     attached() {

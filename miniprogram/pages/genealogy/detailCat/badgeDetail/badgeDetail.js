@@ -24,8 +24,7 @@ Page({
   async onShow() {
     let info = wx.getStorageSync('cat-badge-info');
     let detailBadges = wx.getStorageSync('cat-badge-detail');
-    wx.setNavigationBarTitle({
-      title: `${info.catName}的徽章口袋`
+    this.setData({ navTitle: `${info.catName}的徽章口袋`
     })
     const [badgeDefMap, _] = await Promise.all([
       loadBadgeDefMap(),
@@ -37,8 +36,7 @@ Page({
     }
     this.setData({
       detailBadges,
-      userOpenid: info.userOpenid
-    });
+      userOpenid: info.userOpenid });
 
     await this.calcOrder(detailBadges);
   },

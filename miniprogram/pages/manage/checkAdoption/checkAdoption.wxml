@@ -1,3 +1,4 @@
+<page-nav title="领养审核" />
 <block wx:if="{{auth}}">
   <view class="admin-segments">
     <view class="admin-segment {{activeTab === item.key ? 'active' : ''}}" wx:for="{{tabs}}" wx:key="key" data-key="{{item.key}}" bindtap="switchTab">{{item.name}}</view>

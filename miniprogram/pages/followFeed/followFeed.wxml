@@ -15,9 +15,11 @@
   </view>
 </template>
 
-<nav-title title="喵友圈" scrolled="{{navScrolled}}" />
+<!-- 导航栏浮在列表上方，列表铺到屏幕顶部、顶部留出导航栏高度，滚动时从材质下面经过 -->
+<nav-title title="喵友圈" scrolled="{{navScrolled}}" overlay="{{true}}" bind:metrics="onNavMetrics" />
 
 <scroll-view id="comment-list" scroll-y="true" bindscroll="onListScroll" bindscrolltolower='loadMoreFeed' enable-back-to-top="true" enable-flex="1" refresher-enabled="{{true}}" refresher-triggered="{{refreshing}}" bindrefresherrefresh="onPullDownRefresh">
+  <view class="nav-inset" style="height: {{headerH}}px;"></view>
 
   <scroll-view scroll-x="true" enable-flex="true" show-scrollbar="false" enhanced="true" class="story-bar" wx:if="{{followCats && followCats.length > 0}}">
     <view class="story-container">
@@ -156,6 +158,8 @@
   <view class='loading' wx:if='{{!loadnomore && followCats.length > 0}}'>
     <image src='/pages/public/images/system/loading.gif'></image>
   </view>
+  <!-- 列表末尾让出浮动 tabBar 的高度 -->
+  <view class="tab-bar-spacer"></view>
 
   
 </scroll-view>

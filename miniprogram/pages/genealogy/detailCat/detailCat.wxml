@@ -9,7 +9,9 @@
 
 <!-- 自定义导航：照片铺到状态栏下面，返回按钮浮在照片上；滚过照片后出现实底导航栏和猫名 -->
 <view class='detail-nav {{navSolid ? "solid" : ""}}'>
-  <view class='nav-back' bindtap='navBack' aria-role='button' aria-label='返回'><view class='nav-back-chevron'></view></view>
+  <!-- 滚过头图后淡入的滚动边缘材质，与其他页面导航栏同一套 -->
+  <view class="bar-material"><view class="bm-blur1"></view><view class="bm-blur2"></view><view class="bm-blur3"></view><view class="bm-tint"></view></view>
+  <view class='nav-back' bindtap='navBack' aria-role='button' aria-label='返回'><text class='iconfont icon-chevron-left nav-back-chevron'></text></view>
   <view class='nav-title'>{{cat.name}}</view>
 </view>
 <!-- 整个页面容器 -->

@@ -4,6 +4,6 @@
     "popup-header": "/components/popupHeader/popupHeader"
   },
   "navigationBarTitleText": "数据看板",
-  "backgroundColor": "#f7f7f7",
+  "backgroundColor": "#f6f5f3",
   "enablePullDownRefresh": true
 }

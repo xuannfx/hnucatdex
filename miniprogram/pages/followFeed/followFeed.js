@@ -64,6 +64,7 @@ Page({
     followingFromRecommend: false,
   },
   data: {
+    headerH: 64,
     feed: [],
     loadnomore: false,
     currentCatId: null,
@@ -160,6 +161,10 @@ Page({
    * 生命周期函数--监听页面显示
    */
   // 列表滚动：tabBar 跟随滚动方向收起 / 展开
+  onNavMetrics(e) {
+    this.setData({ headerH: e.detail.headerH });
+  },
+
   onListScroll(e) {
     tabBarOnScroll(this, e.detail.scrollTop);
     navTitleOnScroll(this, e.detail.scrollTop);

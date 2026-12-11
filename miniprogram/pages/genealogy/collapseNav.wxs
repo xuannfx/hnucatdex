@@ -38,7 +38,7 @@ function animateTo(ins, state, target) {
   state.target = target;
   // 告诉页面搜索栏最终收起与否：筛选卡片、点卡片后的定位据此直接算位置，不必等动画或量位置
   ins.callMethod('onNavState', { collapsed: target === 1 });
-  // 导航栏下沿投影（样式见 .nav-bar.collapsed）随目标切换，自带 transition
+  // 导航栏磨砂底（样式见 .nav-bar.collapsed）随目标切换，自带 transition
   var bar = ins.selectComponent('.nav-bar');
   if (target === 1) bar.addClass('collapsed');
   else bar.removeClass('collapsed');

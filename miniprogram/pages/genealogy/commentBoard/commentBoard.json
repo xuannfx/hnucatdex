@@ -1,8 +1,10 @@
 {
   "usingComponents": {
+    "page-nav": "/components/pageNav/pageNav",
     "achievement-unlock": "/components/achievementUnlock/achievementUnlock",
     "comment-paper": "/components/commentPaper/commentPaper",
     "modifyUserInfo": "/components/modifyUserInfo/modifyUserInfo",
     "profile-prompt": "/components/profilePrompt/profilePrompt"
-  }
+  },
+  "navigationStyle": "custom"
 }

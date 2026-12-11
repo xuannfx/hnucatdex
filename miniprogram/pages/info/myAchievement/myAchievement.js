@@ -1,5 +1,6 @@
 import { getMyAchievements, isNewBadge, markBadgeSeen, materialPillStyle } from "../../../utils/achievement";
 import { formatDate } from "../../../utils/utils";
+import { navTitleOnScroll } from "../../../utils/page";
 
 // 阶梯：系列标题 + 同一统计项按门槛排列，右上角显示当前达到的档位
 function decorateLadder(ladder, showSeries) {
@@ -43,6 +44,11 @@ function decorateGrid(ladder) {
 }
 
 Page({
+  // 概览卡标题滚到导航栏下方后，导航栏淡入材质并显示标题
+  onPageScroll(e) {
+    navTitleOnScroll(this, e.scrollTop, 30);
+  },
+
   data: {
     list: [],
     unlockedCount: 0,

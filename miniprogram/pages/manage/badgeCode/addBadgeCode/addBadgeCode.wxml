@@ -1,3 +1,4 @@
+<page-nav title="生成兑换码" />
 <view class="form-page" wx:if="{{auth}}">
   <view class="form-section">
     <view class="field-label field-required">可抽取徽章等级</view>

@@ -129,7 +129,7 @@ Page({
     if (!await checkAuth(this, 2)) return;
     const mode = options.mode === 'material' ? 'material' : 'badge';
     const key = options.key || '';
-    wx.setNavigationBarTitle({ title: mode === 'material' ? (key ? '编辑材质' : '添加材质') : (key ? '编辑成就' : '新增成就') });
+    this.setData({ navTitle: mode === 'material' ? (key ? '编辑材质' : '添加材质') : (key ? '编辑成就' : '新增成就') });
     try {
       const result = await callCatalog('list');
       // name 是成就页的类别名（如「猫口普查」），label 是统计口径（如「浏览猫猫」）

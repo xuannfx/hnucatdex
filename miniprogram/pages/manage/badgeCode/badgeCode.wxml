@@ -1,4 +1,5 @@
 <!--pages/manage/badgeCode/badgeCode.wxml-->
+<page-nav title="兑换码" />
 <block wx:if="{{auth}}">
   <view class="code-page">
   <view class="code-heading">

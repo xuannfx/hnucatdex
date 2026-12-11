@@ -248,8 +248,8 @@ scroll-view {
 /* 尺寸同猫猫状态，只换成玻璃底、沿用照片上的白字 */
 .overlay-chip {
   background-color: var(--glass-light-bg);
-  -webkit-backdrop-filter: blur(12rpx);
-  backdrop-filter: blur(12rpx);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   color: inherit;
   font-size: 22rpx;
   line-height: 1.4;
@@ -394,8 +394,13 @@ scroll-view {
   transition: box-shadow 0.2s ease;
 }
 
+/* 收起后卡片从导航栏下面经过：实底换成磨砂材质，底边渐隐（与 tab 页导航栏一致，.bar-material 见 app.wxss） */
 .nav-bar.collapsed {
-  box-shadow: var(--shadow-card);
+  background-color: transparent;
+}
+
+.nav-bar.collapsed .bar-material {
+  opacity: 1;
 }
 
 .nav-title {

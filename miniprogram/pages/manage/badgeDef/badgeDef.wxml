@@ -1,4 +1,5 @@
 <!--pages/manage/badgeDef/badgeDef.wxml-->
+<page-nav title="徽章管理" />
 <block wx:if="{{auth}}">
   <view class="badge-manage">
     <view class="admin-segments">

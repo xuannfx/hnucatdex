@@ -1,5 +1,6 @@
 <!--pages/manage/checkComment/checkComment.wxml-->
 
+<page-nav title="便利贴审核" />
 <block wx:if="{{auth}}">
   <view class="admin-segments">
     <view class="admin-segment {{mode === 'pending' ? 'active' : ''}}" data-mode="pending" bindtap="switchMode">待审核<text class="segment-count" wx:if="{{pendingCount}}">{{pendingCount}}</text></view>

@@ -44,7 +44,7 @@
   background-color: var(--color-surface);
   border-radius: 16rpx;
   overflow: hidden;
-  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-card);
 }
 
 .photo-container {

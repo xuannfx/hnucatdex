@@ -10,7 +10,7 @@
   border-radius: 16rpx;
   overflow: hidden;
   background: var(--color-surface);
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-hairline);
 }
 .record-content {
   position: relative;

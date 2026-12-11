@@ -94,6 +94,12 @@ page {
   width: 100%;
 }
 
+/* 状态栏和导航栏这一截：和扭蛋机外框同色，导航栏浮在上面 */
+.nav-cap {
+  width: 100%;
+  background-color: var(--badge-cyan-1);
+}
+
 .up-part {
   width: 100%;
   background-color: var(--badge-cyan-4);

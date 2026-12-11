@@ -1,3 +1,4 @@
+<page-nav title="创建新公告" />
 <view class="form-page" wx:if="{{auth}}">
   <form bindsubmit="bindSubmit">
     <view class="form-section">

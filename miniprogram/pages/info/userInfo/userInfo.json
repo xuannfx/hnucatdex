@@ -1,5 +1,6 @@
 {
   "usingComponents": {
+    "page-nav": "/components/pageNav/pageNav",
     "modifyUserInfo": "/components/modifyUserInfo/modifyUserInfo",
     "popup": "/components/popup/popup",
     "achievementDetail": "/components/achievementDetail/achievementDetail",
@@ -8,5 +9,6 @@
     "popup-header": "/components/popupHeader/popupHeader"
   },
   "navigationBarTitleText": "个人主页",
-  "disableScroll": false
+  "disableScroll": false,
+  "navigationStyle": "custom"
 }

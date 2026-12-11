@@ -1,3 +1,4 @@
+<page-nav title="{{navTitle || '徽章编辑'}}" />
 <block wx:if="{{auth}}">
   <view class="form-state" wx:if="{{loading}}">加载中…</view>
   <view class="form-state" wx:elif="{{loadError}}">
