@@ -150,6 +150,8 @@ function selfAppid() {
 Page({
   data: {
     logo_img,
+    // 友链用了兜底图时在跑马灯里加圆底，和其他圆形 logo 对齐
+    fallbackLogo,
     friendApps: [],
     // 跑马灯：每行一个 transform 位移的轨道，offset/dur 由页面按格推进
     flRows: [],

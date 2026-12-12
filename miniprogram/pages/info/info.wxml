@@ -59,7 +59,7 @@
         <view class="fl-group" wx:for="{{row.copies}}" wx:for-item="copy" wx:for-index="ci" wx:key="*this">
           <view class="friend-link" wx:for="{{row.apps}}" wx:for-item="app" wx:key="appid"
                 bindtap="showFriendDetail" data-appid="{{app.appid}}">
-            <image mode='aspectFit' src="{{app.logo}}" data-appid="{{app.appid}}" binderror="onFriendLogoError"></image>
+            <image class="{{app.logo === fallbackLogo ? 'is-fallback' : ''}}" mode='aspectFit' src="{{app.logo}}" data-appid="{{app.appid}}" binderror="onFriendLogoError"></image>
             <view class="friend-link-text">{{app.name}}</view>
             <view class="friend-link-stat" wx:if="{{app.statsText}}">{{app.statsText}}</view>
           </view>

@@ -4,7 +4,7 @@
 <template name="rec-card">
   <view class="rec-card {{item.to_star ? 'is-star' : ''}}" data-cat_id="{{item._id}}" bindtap="toCat" hover-class="rec-card-hover">
     <image wx:if="{{item.avatar}}" class="rec-avatar" mode="aspectFill" src="{{item.avatar.photo_compressed || item.avatar.photo_id}}" lazy-load="true"></image>
-    <image wx:else class="rec-avatar" mode="aspectFill" src="/pages/public/images/info/btn/cat_head.png" lazy-load="true"></image>
+    <image wx:else class="rec-avatar" mode="aspectFill" src="/pages/public/images/info/default_avatar.png" lazy-load="true"></image>
     <view class="rec-name">{{item.name}}</view>
     <view class="rec-reason"><text wx:if="{{item.reasonIcon}}" class="iconfont {{item.reasonIcon}}"></text><text class="rec-reason-text">{{item.reasonText}}</text></view>
     <view class="form-button compact rec-btn {{item.followed ? 'done' : 'primary'}}"

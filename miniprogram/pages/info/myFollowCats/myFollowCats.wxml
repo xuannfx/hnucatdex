@@ -3,7 +3,7 @@
   <view class="follow-list">
     <view class="cat-card" wx:for="{{followCats}}" wx:key="_id">
       <image class="cat-avatar" src="{{item.avatar.photo_compressed || item.avatar.photo_id}}" mode="aspectFill" wx:if="{{item.avatar}}" />
-      <image class="cat-avatar placeholder" src="/pages/public/images/info/btn/cat_head.png" mode="aspectFit" wx:else />
+      <image class="cat-avatar placeholder" src="/pages/public/images/info/default_avatar.png" mode="aspectFit" wx:else />
       <view class="cat-info">
         <view class="cat-name">{{item.name || '未知猫咪'}}</view>
         <view class="cat-desc">{{item.campus || '-'}} {{item.area || ''}}</view>

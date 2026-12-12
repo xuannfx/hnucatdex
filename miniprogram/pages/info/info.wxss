@@ -222,6 +222,11 @@ page {
   flex-shrink: 0;
 }
 
+/* 兜底图是线条小猫、没有底色，补一个圆底才不像悬空 */
+.friend-link image.is-fallback {
+  background-color: var(--color-gray-normal);
+}
+
 .friend-link-text {
   width: 100%;
   font-size: var(--font-size-caption);

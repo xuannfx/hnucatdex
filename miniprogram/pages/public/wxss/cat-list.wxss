@@ -19,9 +19,9 @@
   background-color: var(--color-gray-normal);
 }
 
+/* 线条小猫图自带留白，不再加内边距；底色浅一档，免得线条被灰底吃掉 */
 .cat-avatar.placeholder {
-  box-sizing: border-box;
-  padding: var(--space-md);
+  background-color: var(--color-gray-light);
 }
 
 .cat-info {

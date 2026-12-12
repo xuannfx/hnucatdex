@@ -3,7 +3,7 @@
   <view class="paper">
     <view class="note-header">
       <view class="note-cat" wx:if="{{headerMode === 'cat'}}">
-        <image class="note-avatar" src="{{note.cat.avatar.photo_compressed || note.cat.avatar.photo_id || '/pages/public/images/info/btn/cat_head.png'}}" mode="aspectFill" lazy-load="true" />
+        <image class="note-avatar" src="{{note.cat.avatar.photo_compressed || note.cat.avatar.photo_id || '/pages/public/images/info/default_avatar.png'}}" mode="aspectFill" lazy-load="true" />
         <text class="note-cat-name">{{note.cat.name || '未知猫咪'}}的便利贴墙</text>
       </view>
       <view class="note-author" wx:else>
