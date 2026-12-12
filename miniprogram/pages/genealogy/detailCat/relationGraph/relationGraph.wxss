@@ -303,7 +303,8 @@ page {
   /* padding: 0 20rpx; */
 }
 .sheet-card {
-  flex: 0 0 calc(50% - 10rpx);
+  /* 两列：宽度按容器的列间距算，间距 token 再调也不会挤成一列 */
+  flex: 0 0 calc((100% - var(--space-md)) / 2);
   margin: 0;
   background: var(--color-surface);
   border-radius: var(--radius-lg);

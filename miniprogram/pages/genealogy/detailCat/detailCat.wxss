@@ -914,7 +914,10 @@ one-rating-title {
 }
 
 .medical-timeline {
-  /* 时间轴节点以左侧 26rpx 为中心：最近一条的节点（半径 20rpx + 6rpx 光圈）左沿正好落在外层内边距上，不再探出 */
+  /* 时间轴节点以左侧 --space-md 为中心：最近一条的节点（半径 20rpx + 6rpx 光圈）左沿正好落在外层内边距上，不再探出。
+   * --tl-row 是节点要对准的位置：卡片上内边距 + 第一行（类型、标题、日期）的半个行高。
+   * 节点、连线都从它算，卡片内边距以后再调也不会错位。 */
+  --tl-row: calc(var(--space-md) + 27rpx);
   padding: 0 0 0 var(--space-md);
   position: relative;
 }
@@ -931,7 +934,7 @@ one-rating-title {
 .timeline-node {
   position: absolute;
   left: 0;
-  top: 34rpx;
+  top: calc(var(--tl-row) - 10rpx);
   width: 20rpx;
   height: 20rpx;
   border-radius: 50%;
@@ -943,7 +946,7 @@ one-rating-title {
 }
 
 .timeline-node.recent {
-  top: 24rpx;
+  top: calc(var(--tl-row) - 20rpx);
   width: 40rpx;
   height: 40rpx;
   border: none;
@@ -958,8 +961,9 @@ one-rating-title {
 
 .timeline-connector {
   position: absolute;
-  top: 54rpx;
-  bottom: -54rpx;
+  /* 从本条节点下沿连到下一条节点上沿：下一条节点在「条目间距 + 节点顶部」之后 */
+  top: calc(var(--tl-row) + 10rpx);
+  bottom: calc(-1 * (var(--space-md) + var(--tl-row) - 10rpx));
   left: 0;
   width: 3rpx;
   background-color: var(--color-gray-normal);
@@ -968,7 +972,7 @@ one-rating-title {
 }
 
 .timeline-item:first-child .timeline-connector {
-  top: 64rpx;
+  top: calc(var(--tl-row) + 20rpx);
 }
 
 .timeline-content {
