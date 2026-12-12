@@ -204,14 +204,18 @@
         <scroll-view class="badge-list" scroll-x="1">
           <view class="cat-strip-content">
             <view class="badge-item badge-level-{{item.level}}" wx:for="{{catBadges}}" wx:key="_id" hover-class="tap" bindtap="showBadgeModal" data-index="{{index}}">
-              <image class="badge-item-avatar" src="{{item.img}}" mode="aspectFill"/>
-              <view class="badge-item-count">x{{item.count}}</view>
+              <!-- 数量用右下角角标，和徽章口袋一致：只有 1 枚时不显示 -->
+              <view class="badge-item-medal">
+                <image class="badge-item-avatar" src="{{item.img}}" mode="aspectFill"/>
+                <view class="badge-item-count" wx:if="{{item.count > 1}}">×{{item.count}}</view>
+              </view>
               <view class="badge-item-name">{{item.name}}</view>
             </view>
 
             <view class="relation-block add" hover-class="tap" bindtap="showGiveBadge">
-              <image class="badge-item-avatar" src="/pages/public/images/button/addBadge.png" mode="aspectFit"></image>
-              <view class="badge-item-count hidden">+</view>
+              <view class="badge-item-medal">
+                <image class="badge-item-avatar" src="/pages/public/images/button/addBadge.png" mode="aspectFit"></image>
+              </view>
               <view class="badge-item-name">赠予徽章</view>
             </view>
           </view>
@@ -232,13 +236,14 @@
           <view class="cat-strip-content">
             <view class="relation-block" wx:for="{{cat.relations}}" wx:key="_id" bindtap="toRelationCat" data-cat_id="{{item.cat._id}}" hover-class="tap">
               <image class="relation-cat-avatar" src='{{item.cat.avatar.photo_compressed || item.cat.avatar.photo_id}}' mode="aspectFill"></image>
-              <view class="relation-name">{{item.alias || item.type}}</view>
+              <!-- 猫名在上，关系用次要文字写在下面，不再压在头像上 -->
               <view class="relation-cat-name">{{item.cat.name}}</view>
+              <view class="relation-name">{{item.alias || item.type}}</view>
             </view>
             <view class="relation-block add" hover-class="tap" wx:if="{{is_manager}}" bindtap="toAddRelation">
               <image class="relation-cat-avatar" src="../../public/images/info/default_avatar.png" mode="aspectFill"></image>
-              <view class="relation-name hidden">占位</view>
               <view class="relation-cat-name">添加关系</view>
+              <view class="relation-name hidden">占位</view>
             </view>
           </view>
         </scroll-view>

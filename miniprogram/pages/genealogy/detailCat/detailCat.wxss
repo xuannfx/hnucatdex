@@ -645,8 +645,6 @@ swiper-item image {
   border-radius: 100%;
   background-color: var(--color-white-dark);
 }
-.relation-name,
-.badge-item-count,
 .user-badge-item-count {
   max-width: 100rpx;
   margin-top: -20rpx;
@@ -658,9 +656,43 @@ swiper-item image {
   text-overflow: ellipsis;
   overflow: hidden;
 }
+
+/* 徽章：头像外包一层定位，数量角标压在右下（和徽章口袋同一种写法） */
+.badge-item-medal {
+  position: relative;
+}
+
+.badge-item-count {
+  position: absolute;
+  right: -6rpx;
+  bottom: 2rpx;
+  min-width: 40rpx;
+  padding: 0 var(--space-xs);
+  box-sizing: border-box;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary);
+  box-shadow: 0 0 0 4rpx var(--color-surface);
+  color: var(--color-text-onPrimary);
+  font-size: var(--font-size-caption2);
+  font-weight: 700;
+  line-height: 32rpx;
+  text-align: center;
+}
+
+/* 关系：写在猫名下面的次要文字 */
+.relation-name {
+  max-width: 150rpx;
+  margin-top: 2rpx;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption1);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 .relation-cat-name,
 .badge-item-name {
   max-width: 150rpx;
+  margin-top: var(--space-xs);
   font-size: var(--font-size-footnote);
   color: var(--color-primary-text);
   white-space: nowrap;
@@ -781,8 +813,7 @@ swiper-item image {
 }
 
 /* 「添加」格不显示小标，只留透明占位，让下面的文字和其他格对齐 */
-.relation-name.hidden,
-.badge-item-count.hidden {
+.relation-name.hidden {
   opacity: 0;
 }
 
@@ -1038,3 +1069,7 @@ one-rating-title {
   color: var(--color-primary-text);
 }
 
+
+.badge-item-medal .badge-item-avatar {
+  display: block;
+}
