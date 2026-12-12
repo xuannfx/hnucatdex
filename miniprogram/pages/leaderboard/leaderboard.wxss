@@ -163,7 +163,7 @@ page {
   bottom: 12rpx;
   height: 26rpx;
   border-radius: 50%;
-  background: rgba(88, 61, 34, 0.1);
+  background: rgba(var(--rgb-shadow), 0.1);
   filter: blur(12rpx);
   pointer-events: none;
 }

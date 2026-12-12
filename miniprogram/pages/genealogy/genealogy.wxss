@@ -820,7 +820,7 @@ scroll-view {
   align-items: center;
   flex-direction: column;
 
-  filter: drop-shadow(0px 12rpx 12rpx rgba(0, 0, 0, 0.15));
+  filter: drop-shadow(0px 12rpx 12rpx rgba(var(--rgb-shadow), 0.15));
   transform: translateZ(0);
 }
 
@@ -831,7 +831,7 @@ scroll-view {
   right: 30rpx;
   z-index: 50;
 
-  filter: drop-shadow(0px 12rpx 12rpx rgba(0, 0, 0, 0.15));
+  filter: drop-shadow(0px 12rpx 12rpx rgba(var(--rgb-shadow), 0.15));
   transform: translateZ(0);
 }
 
@@ -845,9 +845,9 @@ scroll-view {
   margin-top: var(--space-xxs);
   font-size: var(--font-size-caption2);
   padding: 1rpx var(--space-xs);
-  background-color:white;
+  background-color: var(--color-surface);
   border-radius: var(--radius-pill);
-  color:black;
+  color: var(--color-text-main);
   letter-spacing: 1rpx;
   border: 3rpx solid var(--color-primary);
 }

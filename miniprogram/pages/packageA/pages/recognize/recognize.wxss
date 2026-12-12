@@ -51,7 +51,7 @@ page {
 
 #authTips text {
   font-size: var(--font-size-headline);
-  color: white;
+  color: var(--color-text-inverse);
 }
 
 #authTips button {
@@ -107,7 +107,7 @@ page {
   height: 100rpx;
   background-color: var(--color-primary);
   border-radius: 50%;
-  border: 8rpx solid white;
+  border: 8rpx solid var(--color-surface);
   box-shadow: 0 0 0 8rpx var(--color-primary);
 }
 

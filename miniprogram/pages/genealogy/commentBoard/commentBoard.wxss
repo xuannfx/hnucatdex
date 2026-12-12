@@ -72,7 +72,7 @@ page {
   display: flex;
   flex-wrap: wrap;
   padding: var(--space-md);
-  background-color: white;
+  background-color: var(--color-surface);
   box-sizing: border-box;
   border-top: 1rpx solid var(--color-gray-light);
 }

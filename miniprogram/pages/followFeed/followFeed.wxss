@@ -306,7 +306,7 @@ image {
   gap: var(--space-xs);
   padding: var(--space-xs) var(--space-sm) var(--space-xs) var(--space-sm);
   border-radius: var(--radius-pill);
-  background-color: rgba(0, 0, 0, 0.42);
+  background-color: var(--glass-dark-bg);
   color: var(--color-white-dark);
   line-height: 1.5;
 }

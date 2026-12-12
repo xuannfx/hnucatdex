@@ -20,7 +20,7 @@ page {
   top: 20rpx;
   right: 20rpx;
   z-index: 100;
-  background: rgba(0, 0, 0, 0.55);
+  background: var(--glass-dark-bg-active);
   color: var(--color-text-inverse);
   font-size: var(--font-size-caption1);
   padding: var(--space-xs) var(--space-sm);
@@ -282,7 +282,7 @@ page {
   left: 24rpx;
   right: 24rpx;
   height: 1rpx;
-  background: rgba(0, 0, 0, 0.04);
+  background: rgba(var(--rgb-ink), 0.04);
 }
 
 .profile-label {
