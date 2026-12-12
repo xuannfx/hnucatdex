@@ -44,7 +44,7 @@
     <!-- 透明窗：满满一窗扭蛋 -->
     <view class="window">
       <view class="window-caps {{drawPhase === 'turning' ? 'rattle' : ''}}">
-        <view class="cap cap-{{item.level}}" wx:for="{{windowCaps}}" wx:key="index" style="left: {{item.x}}rpx; top: {{item.y}}rpx; transform: rotate({{item.r}}deg);">
+        <view class="cap cap-{{item.level}}" wx:for="{{windowCaps}}" wx:key="index" style="left: {{item.x}}rpx; top: {{item.y}}rpx; --r: {{item.r}}deg; --amp: {{item.amp}}rpx; --hop: {{item.hop}}rpx; --dir: {{item.dir}}; animation-delay: {{item.delay}}ms;">
           <view class="cap-top"></view>
           <view class="cap-shine"></view>
         </view>
@@ -52,6 +52,8 @@
       <view class="window-glare"></view>
     </view>
 
+    <!-- 下半截：品牌色的操作面板 + 出货口；上半截（招牌、透明窗）是暖白柜体 -->
+    <view class="gacha-lower">
     <!-- 操作面板：左边价格牌和投币口，右边带翼把手 -->
     <view class="panel">
       <view class="price">
@@ -84,6 +86,7 @@
         </view>
         <view class="exit-door {{drawPhase === 'dropping' ? 'flap' : ''}}"></view>
       </view>
+    </view>
     </view>
   </view>
   </view>

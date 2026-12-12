@@ -50,9 +50,15 @@ function buildWindowCaps(levels = ['S', 'A', 'B', 'C']) {
   ];
   const tilt = [-18, 12, -6, 22, 30, -24, 8, -10, 36, 16, -30, -20, 14];
   const caps = [];
+  // 晃动参数：底下几排被压着几乎不动，越往上幅度越大、还会轻轻弹起；每颗错开起跳、方向交替
+  const shake = { 288: [2, 0], 222: [4, 2], 156: [7, 4], 90: [10, 8], 28: [12, 12] };
   rows.forEach(row => row.xs.forEach(x => {
     const i = caps.length;
-    caps.push({ level: levels_[i % levels_.length], x: x + (i % 3) * 4, y: row.y + (i % 2) * 6, r: tilt[i % tilt.length] });
+    const [amp, hop] = shake[row.y];
+    caps.push({
+      level: levels_[i % levels_.length], x: x + (i % 3) * 4, y: row.y + (i % 2) * 6, r: tilt[i % tilt.length],
+      amp, hop, delay: (i * 37) % 120, dir: i % 2 ? 1 : -1,
+    });
   }));
   return caps;
 }

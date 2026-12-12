@@ -40,15 +40,17 @@ page {
   --color-brand: #e74e49;
   --color-brand-light: #fdd5d5;
 
-  /* ── 强调色与选中态 ──
-   * 交互色（primary）负责按钮和正文，必须是深色才读得清；学校色往往是浅色或高饱和色，直接当交互色会看不清、太吵。
-   * 所以选中态、指示条、小圆点单独用下面这组「角色色」，每个主题自己决定它们取交互色还是强调色：
-   *   湖大：全部取暖墨（和改造前一样），强调色只用在「新照片」小圆点；
-   *   换成黄色这类校色时：选中胶囊、指示条、小圆点取强调色，按钮仍是深色交互色。 */
-  /* 强调色：学校识别色。soft 是它的浅底，soft-text 是浅底上的字 */
-  --color-accent: #e74e49;
-  --color-accent-soft: #fde8ea;
-  --color-accent-soft-text: #5a2a2f;
+  /* ── 扭蛋机配色（徽章口袋页）──
+   * 机器是这一页的玩具感担当，配色独立于品牌色，可以多色搭配。柜体（上半截）、操作面板（下半截）、
+   * 招牌、点缀（把手握把）各一色；高光和阴影用半透明白、黑叠加。 */
+  --gacha-body: var(--color-warm-bg);
+  --gacha-panel: var(--color-brand);
+  --gacha-sign: var(--color-surface);
+  --gacha-accent: var(--color-primary-dark);
+  /* 机器背后那团淡淡的光晕：取和操作面板同色系的浅色 */
+  --gacha-glow: var(--color-brand-light);
+
+  /* ── 选中态、指示条和新内容提示 ── */
   /* 选中胶囊（校区、筛选项、分段等实心选中）：底色、字色、按下 */
   --color-selected-bg: var(--color-primary);
   --color-selected-text: var(--color-text-onPrimary);
@@ -59,10 +61,8 @@ page {
   /* 指示条：页签下划线、已生效描边、页签小圆点 */
   --color-indicator: var(--color-primary-dark);
   /* 新内容小圆点（新照片等） */
-  --color-dot: var(--color-paw);
-  /* 肉垫粉：情感层点缀（领养、管理员回复、点赞等）。paw 用于图标、小圆点，也能压在照片和深色底上；
-   * brand-soft 是浅底，配 brand-soft-text。 */
-  --color-paw: #ee8a93;
+  --color-dot: var(--color-brand);
+  /* 品牌浅底，配 brand-soft-text。 */
   --color-brand-soft: #fde8ea;
   --color-brand-soft-text: #5a2a2f;
   /* 管理员回复气泡（审核记录、反馈对话），属情感层。 */

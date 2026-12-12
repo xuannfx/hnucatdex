@@ -17,7 +17,7 @@ page {
 /* 舞台：机器直接站在页面上，背后一团很淡的品牌色光晕 */
 .stage {
   /* 光晕从页面最顶上开始（导航栏占位也在舞台里），顶部完全透明，不会出现一道分界线 */
-  background: radial-gradient(ellipse 75% 45% at 50% 48%, var(--color-brand-light) 0%, rgba(255, 255, 255, 0) 100%);
+  background: radial-gradient(ellipse 75% 45% at 50% 48%, var(--gacha-glow) 0%, rgba(255, 255, 255, 0) 100%);
 }
 
 .stage .nav-cap {
@@ -235,11 +235,24 @@ page {
   box-sizing: border-box;
   width: 520rpx;
   margin: 0 auto;
-  padding: 20rpx 20rpx 24rpx;
+  padding: 20rpx 20rpx 0;
+  /* 柜体（上半截）用 --gacha-body，顶部一道受光、外沿一圈暗边读出厚度 */
   border-radius: 48rpx 48rpx 40rpx 40rpx;
-  background-color: var(--color-brand);
+  background-color: var(--gacha-body);
   box-shadow:
-    inset 0 10rpx 0 rgba(255, 255, 255, 0.2),
+    inset 0 8rpx 0 rgba(255, 255, 255, 0.35),
+    inset 0 0 0 4rpx rgba(0, 0, 0, 0.06),
+    var(--shadow-card);
+}
+
+/* 下半截：操作面板用 --gacha-panel，左右和底部贴齐柜体外沿，顶部一道受光、底部一道暗边 */
+.gacha-lower {
+  margin: var(--space-sm) -20rpx 0;
+  padding: 0 20rpx 24rpx;
+  border-radius: 10rpx 10rpx 40rpx 40rpx;
+  background-color: var(--gacha-panel);
+  box-shadow:
+    inset 0 8rpx 0 rgba(255, 255, 255, 0.25),
     inset 0 -14rpx 0 rgba(0, 0, 0, 0.14);
 }
 
@@ -260,8 +273,8 @@ page {
   align-items: center;
   padding: var(--space-sm) var(--space-md);
   border-radius: 28rpx;
-  background-color: var(--color-surface);
-  box-shadow: inset 0 -4rpx 0 rgba(var(--rgb-shadow), 0.08);
+  background-color: var(--gacha-sign);
+  box-shadow: inset 0 -4rpx 0 rgba(var(--rgb-shadow), 0.06);
 }
 
 
@@ -306,10 +319,10 @@ page {
   margin-top: var(--space-sm);
   overflow: hidden;
   border-radius: 24rpx;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.78) 100%);
+  background: linear-gradient(180deg, var(--color-bg-subtle) 0%, var(--color-bg-page) 100%);
   box-shadow:
-    inset 0 0 0 4rpx rgba(255, 255, 255, 0.9),
-    inset 0 -24rpx 32rpx rgba(var(--rgb-shadow), 0.12);
+    inset 0 0 0 4rpx rgba(var(--rgb-ink), 0.06),
+    inset 0 -24rpx 32rpx rgba(var(--rgb-shadow), 0.10);
 }
 
 .window-caps {
@@ -395,7 +408,9 @@ page {
   height: 112rpx;
   border-radius: 20rpx;
   background-color: var(--color-surface);
-  box-shadow: inset 0 -4rpx 0 rgba(var(--rgb-shadow), 0.08);
+  box-shadow:
+    inset 0 0 0 2rpx rgba(var(--rgb-ink), 0.06),
+    inset 0 -4rpx 0 rgba(var(--rgb-shadow), 0.08);
 }
 
 .price-label {
@@ -420,8 +435,8 @@ page {
   height: 14rpx;
   margin-top: var(--space-sm);
   border-radius: var(--radius-pill);
-  background-color: rgba(0, 0, 0, 0.28);
-  box-shadow: 0 2rpx 0 rgba(255, 255, 255, 0.2);
+  background-color: rgba(0, 0, 0, 0.26);
+  box-shadow: 0 2rpx 0 rgba(255, 255, 255, 0.3);
 }
 
 /* 把手：白色转盘上一根品牌色的翼形握把。按下整个往里压 */
@@ -459,7 +474,7 @@ page {
   height: 40rpx;
   margin: -20rpx 0 0 -64rpx;
   border-radius: var(--radius-pill);
-  background-color: var(--color-brand);
+  background-color: var(--gacha-accent);
   box-shadow:
     inset 0 4rpx 0 rgba(255, 255, 255, 0.25),
     inset 0 -6rpx 0 rgba(0, 0, 0, 0.16);
@@ -508,8 +523,8 @@ page {
   height: 124rpx;
   overflow: hidden;
   border-radius: 28rpx 28rpx 36rpx 36rpx;
-  background-color: rgba(0, 0, 0, 0.24);
-  box-shadow: inset 0 12rpx 18rpx rgba(0, 0, 0, 0.3);
+  background-color: rgba(0, 0, 0, 0.22);
+  box-shadow: inset 0 12rpx 18rpx rgba(0, 0, 0, 0.28);
 }
 
 .exit-door {
@@ -707,19 +722,26 @@ page {
   to { transform: rotate(360deg); }
 }
 
-.window-caps.rattle {
-  animation: caps-rattle 700ms ease-out both;
+.window-caps .cap {
+  transform: rotate(var(--r));
 }
 
-@keyframes caps-rattle {
-  0% { transform: none; }
-  10% { transform: translate(-8rpx, 4rpx) rotate(-2deg); }
-  25% { transform: translate(8rpx, -6rpx) rotate(2deg); }
-  40% { transform: translate(-6rpx, 2rpx) rotate(-1.5deg); }
-  55% { transform: translate(5rpx, -3rpx) rotate(1deg); }
-  70% { transform: translate(-3rpx, 1rpx) rotate(-0.5deg); }
-  85% { transform: translate(1rpx, 0); }
-  100% { transform: none; }
+/* 扭的时候每颗扭蛋单独晃：起跳时间错开、方向交替，底下几排几乎不动，越往上幅度越大、还会轻轻弹起，
+ * 幅度逐渐变小，和把手同步在 700ms 内停下 */
+.window-caps.rattle .cap {
+  animation-name: cap-jiggle;
+  animation-duration: 640ms;
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
+}
+
+@keyframes cap-jiggle {
+  0% { transform: translate(0, 0) rotate(var(--r)); }
+  15% { transform: translate(calc(var(--amp) * var(--dir)), calc(var(--hop) * -1)) rotate(calc(var(--r) + 8deg * var(--dir))); }
+  35% { transform: translate(calc(var(--amp) * var(--dir) * -0.7), 0) rotate(calc(var(--r) - 6deg * var(--dir))); }
+  55% { transform: translate(calc(var(--amp) * var(--dir) * 0.4), calc(var(--hop) * -0.4)) rotate(calc(var(--r) + 3deg * var(--dir))); }
+  75% { transform: translate(calc(var(--amp) * var(--dir) * -0.2), 0) rotate(calc(var(--r) - 1deg * var(--dir))); }
+  100% { transform: translate(0, 0) rotate(var(--r)); }
 }
 
 /* 下落：加速落地，再弹两下，幅度递减 */
@@ -777,7 +799,7 @@ page {
     transform: none;
   }
   .crank.turn,
-  .window-caps.rattle,
+  .window-caps.rattle .cap,
   .exit-door.flap,
   .drop-cap.landed {
     animation: none;
