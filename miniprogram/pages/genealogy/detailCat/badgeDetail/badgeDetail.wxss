@@ -1,117 +1,55 @@
 @import "/pages/public/wxss/card.wxss";
+@import "/pages/public/wxss/badgeShared.wxss";
 
-/* pages/genealogy/detailCat/badgeDetail/badgeDetail.wxss */
+/* 猫的徽章口袋：和徽章口袋、赠予记录同一套（白卡片、三列徽章网格、按人聚合的行） */
 page {
-  background-color: var(--color-gray-light);
+  background-color: var(--color-bg-page);
 }
 
-.bd-item {
-  display: flex;
-  flex-direction: row;
-  margin: var(--space-xs) 0;
-  align-items: center;
-  gap: var(--space-sm);
+.detail-page {
+  padding: var(--space-sm) var(--space-lg) calc(var(--space-section) + env(safe-area-inset-bottom));
 }
 
-.badge-order {
-  width: 30rpx;
-  flex-shrink: 0;
-  font-size: var(--font-size-caption);
+/* 标题下第一组不再额外留白 */
+.received-title {
+  margin-bottom: 0;
+}
+
+/* 喵友列表：卡片左右不留内边距，行自己带内边距，按下底色才能缩进一圈 */
+.giver-card {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.giver-title {
+  padding: 0 var(--space-lg);
+  margin-bottom: var(--space-xs);
+}
+
+.me-tag {
+  margin-left: var(--space-xs);
+  padding: 0 var(--space-xs);
+  border-radius: var(--radius-xs);
+  background-color: var(--color-primary-light);
+  color: var(--color-primary-text);
+  font-size: var(--font-size-caption2);
+  font-weight: 600;
+  vertical-align: 2rpx;
+}
+
+.empty {
+  padding: var(--space-empty) 0;
   text-align: center;
 }
 
-.badge-img {
-  width: 100rpx;
-  height: 100rpx;
-  flex-shrink: 0;
+.empty-title {
+  color: var(--color-text-main);
+  font-size: var(--font-size-callout);
+  font-weight: 600;
 }
 
-.badge-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.badge-name {
-  overflow-wrap: anywhere;
+.empty-sub {
+  margin-top: var(--space-xs);
+  color: var(--color-text-muted);
   font-size: var(--font-size-footnote);
-}
-
-.badge-level {
-  font-size: var(--font-size-caption1);
-}
-
-.badge-desc {
-  font-size: var(--font-size-caption);
-  color: var(--color-gray-max);
-}
-
-.badge-level-A .badge-name {
-  color: var(--color-badge-A);
-}
-
-.badge-level-B .badge-name {
-  color: var(--color-badge-B);
-}
-
-.badge-level-C .badge-name {
-  color: var(--color-badge-C);
-}
-
-.user-info {
-  width: 240rpx;
-  flex-shrink: 0;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-}
-
-.user-info.current-user {
-  border-right: 10rpx solid var(--color-primary);
-  padding-right: var(--space-sm);
-}
-
-.user-info-name{
-  width: 100%;
-  min-width: 0;
-  font-size: var(--font-size-caption);
-  color: var(--color-black-min);
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: flex-end;
-}
-
-.user-info-name-text {
-  display: block;
-  min-width: 0;
-  flex: 0 1 auto;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  text-align: right;
-}
-
-.user-avatar {
-  width: 30rpx;
-  height: 30rpx;
-  flex-shrink: 0;
-  border-radius: 100%;
-  margin-right: var(--space-xs);
-  display: inline-block;
-}
-
-.badge-count {
-  flex-shrink: 0;
-  font-size: var(--font-size-caption);
-  text-align: center;
-}
-
-.user-info-time {
-  font-size: var(--font-size-caption);
-  color: var(--color-gray-dark);
-  white-space: nowrap;
-  text-align: right;
 }

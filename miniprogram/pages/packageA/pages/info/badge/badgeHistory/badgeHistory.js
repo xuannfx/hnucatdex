@@ -1,132 +1,98 @@
-import {
-  getUser
-} from "../../../../../../utils/user";
-import {
-  deepcopy,
-  formatDate,
-} from "../../../../../../utils/utils";
-import {
-  loadBadgeDefMap
-} from "../../../../../../utils/badge";
-import {
-  getCatItemMulti,
-  getAvatar
-} from "../../../../../../utils/cat";
+import { getUser } from "../../../../../../utils/user";
+import { formatDate } from "../../../../../../utils/utils";
+import { loadBadgeDefMap, levelOrderMap } from "../../../../../../utils/badge";
+import { getCatItemMulti, getAvatar } from "../../../../../../utils/cat";
 const app = getApp();
-Page({
 
-  /**
-   * 页面的初始数据
-   */
+// 每只猫的那一行最多直接摆几枚徽章，其余收成「+n」
+const SHOWN_BADGES = 3;
+const PAGE_SIZE = 100;
+
+function levelRank(level) {
+  return level in levelOrderMap ? levelOrderMap[level] : 9;
+}
+
+Page({
   data: {
-    badges: [],
+    loaded: false,
+    groups: [],        // 按猫聚合后的赠予记录
+    totalCount: 0,
+    badgeDefMap: {},
     catInfoMap: {},
     avatarMap: {},
+    defaultAvatar: '/pages/public/images/info/default_avatar.png',
   },
 
-  jsData: {},
-
-  /**
-   * 生命周期函数--监听页面加载
-   */
   async onLoad() {
-    await this.loadUser();
-
-    const [_, badgeDefMap] = await Promise.all([
-      this.loadMoreBadges(),
+    const user = await getUser({ nocache: true });
+    const [given, badgeDefMap] = await Promise.all([
+      this.loadAllGiven(user.openid),
       loadBadgeDefMap(),
     ]);
-    this.setData({badgeDefMap})
+    const groups = this.groupByCat(given, badgeDefMap);
+    this.setData({ badgeDefMap, groups, totalCount: given.length, loaded: true });
+    await this.loadCats(groups.map(g => g.catId));
   },
 
-  async loadUser() {
-    var user = await getUser({
-      nocache: true,
-    });
-    user = deepcopy(user);
-    if (!user.userInfo) {
-      user.userInfo = {};
+  // 按猫聚合需要全部记录，分批读完
+  async loadAllGiven(openid) {
+    const where = { _openid: openid, catId: { $ne: null } };
+    const { result: total } = await app.cloud.db.collection('badge').count(where);
+    let all = [];
+    while (all.length < total) {
+      const { result } = await app.cloud.db.collection('badge').find(where, { skip: all.length, limit: PAGE_SIZE });
+      if (!result.length) break;
+      all = all.concat(result);
     }
-    this.setData({
-      user: user
-    });
+    return all;
   },
 
-  async loadMoreBadges() {
-    if (this.jsData.loading) {
-      return;
+  // 每只猫一组：送了几枚、最近一次什么时候、各送了哪些徽章。最近送过的猫排在最前
+  groupByCat(given, badgeDefMap) {
+    const map = {};
+    for (const b of given) {
+      const g = map[b.catId] || (map[b.catId] = { catId: b.catId, count: 0, lastTime: 0, badgeCount: {} });
+      g.count++;
+      g.lastTime = Math.max(g.lastTime, new Date(b.givenTime).getTime() || 0);
+      g.badgeCount[b.badgeDef] = (g.badgeCount[b.badgeDef] || 0) + 1;
     }
-    this.jsData.loading = true;
-    let {badges} = this.data;
-    let { result: tmp } = await app.cloud.db.collection('badge').find({
-      _openid: this.data.user.openid,
-      catId: { $ne: null }
-    }, { skip: badges.length, limit: 20 })
-
-    for (let b of tmp) {
-      b.dispTime = formatDate(new Date(b.givenTime), "yyyy-MM-dd hh:mm")
-    }
-
-    this.setData({
-      badges: badges.concat(tmp),
-    });
-
-    await this.loadCatInfo(tmp);
-
-    this.jsData.loading = false;
-  },
-
-  async loadCatInfo(badges) {
-    let {catInfoMap} = this.data;
-    let unkCat = [];
-    for (const b of badges) {
-      if (catInfoMap[b.catId]) {
-        continue;
-      }
-      unkCat.push(b.catId);
-      catInfoMap[b.catId] = {};  // 占位防止重复获取
-    }
-
-    const catInfo = await getCatItemMulti(unkCat);
-    console.log(catInfo);
-    for (const ci of catInfo) {
-      catInfoMap[ci._id] = ci;
-    }
-
-    this.setData({catInfoMap});
-
-    await this.loadAvatarMap(catInfo);
-  },
-
-    async loadAvatarMap(catInfo) {
-      const ids = catInfo.map(ci => ci._id);
-      if (ids.length === 0) return;
-
-      // 批量获取头像，组装一次性 setData 的数据，减少多次 setData 调用
-      const avatars = await getAvatar(ids);
-      const dataPatch = {};
-      ids.forEach((id, idx) => {
-        const avatar = avatars[idx];
-        if (avatar && (avatar.photo_compressed || avatar.photo_id)) {
-          dataPatch[`avatarMap.${id}`] = avatar.photo_compressed || avatar.photo_id;
-        }
+    return Object.values(map)
+      .sort((a, b) => b.lastTime - a.lastTime)
+      .map(g => {
+        const badges = Object.keys(g.badgeCount)
+          .map(id => ({ badgeDef: id, count: g.badgeCount[id], level: (badgeDefMap[id] || {}).level }))
+          .sort((a, b) => levelRank(a.level) - levelRank(b.level) || b.count - a.count);
+        return {
+          catId: g.catId,
+          count: g.count,
+          lastDate: g.lastTime ? formatDate(new Date(g.lastTime), "yyyy-MM-dd") : '',
+          shown: badges.slice(0, SHOWN_BADGES),
+          more: Math.max(0, badges.length - SHOWN_BADGES),
+        };
       });
-
-      if (Object.keys(dataPatch).length > 0) {
-        this.setData(dataPatch);
-      }
-    },
-  /**
-   * 页面上拉触底事件的处理函数
-   */
-  async onReachBottom() {
-    await this.loadMoreBadges();
   },
 
-  /**
-   * 用户点击右上角分享
-   */
-  onShareAppMessage() {
+  async loadCats(catIds) {
+    if (!catIds.length) return;
+    const catInfo = await getCatItemMulti(catIds);
+    const catInfoMap = {};
+    for (const ci of catInfo) catInfoMap[ci._id] = ci;
+    this.setData({ catInfoMap });
 
-  }
+    const ids = catInfo.map(ci => ci._id);
+    const avatars = await getAvatar(ids);
+    const patch = {};
+    ids.forEach((id, i) => {
+      const a = avatars[i];
+      if (a && (a.photo_compressed || a.photo_id)) patch[`avatarMap.${id}`] = a.photo_compressed || a.photo_id;
+    });
+    if (Object.keys(patch).length) this.setData(patch);
+  },
+
+  toCat(e) {
+    const { id } = e.currentTarget.dataset;
+    wx.navigateTo({ url: `/pages/genealogy/detailCat/detailCat?cat_id=${id}` });
+  },
+
+  onShareAppMessage() {},
 })

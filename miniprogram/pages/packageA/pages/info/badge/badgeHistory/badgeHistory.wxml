@@ -1,21 +1,30 @@
-<page-nav title="我的徽章记录" />
-<view class="bd-block">
-  <view class="bd-title">赠予记录</view>
-  <view class="bd-item" wx:for="{{badges}}" wx:key="_id">
-    <image class="badge-img" src="{{badgeDefMap[item.badgeDef].img}}" mode="aspectFill" />
-    <view class="badge-info badge-level-{{badgeDefMap[item.badgeDef].level}}">
-      <view class="badge-name">
-        <text class="badge-level">[{{badgeDefMap[item.badgeDef].level}}]</text>
-        {{badgeDefMap[item.badgeDef].name}}
+<page-nav title="赠予记录" />
+
+<!-- 按猫聚合：送给了谁、各送了多少。最近送过的猫排在最前，点一行进猫的详情 -->
+<view class="history-page">
+  <view class="summary" wx:if="{{loaded && totalCount}}">共送出 <text class="summary-num">{{totalCount}}</text> 枚 · 送给了 <text class="summary-num">{{groups.length}}</text> 只猫</view>
+
+  <view class="history-card" wx:if="{{groups.length}}">
+    <view class="agg-row" wx:for="{{groups}}" wx:key="catId" hover-class="agg-row-hover" bindtap="toCat" data-id="{{item.catId}}">
+      <image class="agg-avatar" src="{{avatarMap[item.catId] || defaultAvatar}}" mode="aspectFill" />
+      <view class="agg-main">
+        <view class="agg-name">{{catInfoMap[item.catId].name || '…'}}</view>
+        <view class="agg-sub">{{item.count}} 枚 · {{item.lastDate}}</view>
       </view>
-      <!-- <view class="badge-desc">{{badgeDefMap[item.badgeDef].desc}}</view> -->
-    </view>
-    <view class="user-info">
-      <view class="user-info-name">
-        <image class="user-avatar" src="{{avatarMap[item.catId]}}" mode="aspectFill" />
-        <text class="user-info-name-text">{{catInfoMap[item.catId].name || '-'}}</text>
+      <view class="agg-badges">
+        <view class="mini-badge" wx:for="{{item.shown}}" wx:for-item="b" wx:key="badgeDef">
+          <image class="mini-badge-img" src="{{badgeDefMap[b.badgeDef].img}}" mode="aspectFill" />
+          <view class="mini-badge-count" wx:if="{{b.count > 1}}">×{{b.count}}</view>
+        </view>
+        <view class="mini-more" wx:if="{{item.more}}">+{{item.more}}</view>
       </view>
-      <view class="user-info-time">{{item.dispTime}}</view>
+      <text class="iconfont icon-chevron-right row-chevron"></text>
     </view>
   </view>
+
+  <view class="empty" wx:if="{{loaded && !totalCount}}">
+    <view class="empty-title">还没有送出过徽章</view>
+    <view class="empty-sub">在徽章口袋里点开一枚，送给心动的猫猫吧</view>
+  </view>
+  <view class="loading" wx:if="{{!loaded}}">加载中…</view>
 </view>

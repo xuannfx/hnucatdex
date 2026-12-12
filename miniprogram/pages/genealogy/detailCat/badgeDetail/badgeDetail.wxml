@@ -1,40 +1,46 @@
 <page-nav title="{{navTitle || '徽章口袋'}}" />
-<view class="content-page">
-<!--pages/genealogy/detailCat/badgeDetail/badgeDetail.wxml-->
-<view class="content-card bd-block">
-  <view class="content-title bd-title">徽章排名</view>
-  <view class="bd-item" wx:for="{{orderBadges}}" wx:key="badgeDef">
-    <view class="badge-order">{{item.order}}</view>
-    <image class="badge-img" src="{{item.badgeInfo.img}}" mode="aspectFill" />
-    <view class="badge-info order badge-level-{{item.badgeInfo.level}}">
-      <view class="badge-name">
-        <text class="badge-level">[{{item.badgeInfo.level}}]</text>
-        {{item.badgeInfo.name}}
+<!-- 猫的徽章口袋：收到了哪些徽章（三列网格），是谁送的（按人聚合） -->
+<view class="detail-page">
+  <view class="summary" wx:if="{{loaded && totalCount}}">共收到 <text class="summary-num">{{totalCount}}</text> 枚 · 来自 <text class="summary-num">{{givers.length}}</text> 位喵友</view>
+
+  <view class="content-card" wx:if="{{receivedGroups.length}}">
+    <view class="content-title title-with-icon received-title"><text class="iconfont icon-pocket title-icon"></text>收到的徽章</view>
+    <view class="level-group" wx:for="{{receivedGroups}}" wx:for-item="group" wx:for-index="gi" wx:key="level">
+      <view class="level-title"><text class="level-tag level-{{group.level}}">{{group.level}}</text>{{group.level}} 级 · {{group.count}} 枚</view>
+      <view class="badge-grid">
+        <view class="badge-cell pressable" wx:for="{{group.items}}" wx:key="_id" bindtap="showBadge" data-group="{{gi}}" data-index="{{index}}">
+          <view class="badge-medal">
+            <image class="badge-img" src="{{item.img}}" mode="aspectFill" />
+            <view class="badge-count" wx:if="{{item.count > 1}}">×{{item.count}}</view>
+          </view>
+          <view class="badge-name">{{item.name}}</view>
+        </view>
       </view>
-      <view class="badge-desc">{{item.badgeInfo.desc}}</view>
     </view>
-    <view class="badge-count">{{item.count}}枚</view>
+  </view>
+
+  <view class="content-card giver-card" wx:if="{{givers.length}}">
+    <view class="content-title title-with-icon giver-title"><text class="iconfont icon-users-plus title-icon"></text>送徽章的喵友</view>
+    <view class="agg-row" wx:for="{{givers}}" wx:key="openid">
+      <image class="agg-avatar" src="{{item.avatar || defaultAvatar}}" mode="aspectFill" />
+      <view class="agg-main">
+        <view class="agg-name">{{item.name}}<text class="me-tag" wx:if="{{item.isMe}}">我</text></view>
+        <view class="agg-sub">{{item.count}} 枚 · {{item.lastDate}}</view>
+      </view>
+      <view class="agg-badges">
+        <view class="mini-badge" wx:for="{{item.shown}}" wx:for-item="b" wx:key="badgeDef">
+          <image class="mini-badge-img" src="{{b.img}}" mode="aspectFill" />
+          <view class="mini-badge-count" wx:if="{{b.count > 1}}">×{{b.count}}</view>
+        </view>
+        <view class="mini-more" wx:if="{{item.more}}">+{{item.more}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty" wx:if="{{loaded && !totalCount}}">
+    <view class="empty-title">还没有收到徽章</view>
+    <view class="empty-sub">在猫猫详情页点「赠予徽章」，送它第一枚吧</view>
   </view>
 </view>
 
-<view class="content-card bd-block">
-  <view class="content-title bd-title">赠予记录</view>
-  <view class="bd-item" wx:for="{{detailBadges}}" wx:key="_id">
-    <image class="badge-img" src="{{item.badgeInfo.img}}" mode="aspectFill" />
-    <view class="badge-info badge-level-{{item.badgeInfo.level}}">
-      <view class="badge-name">
-        <text class="badge-level">[{{item.badgeInfo.level}}]</text>
-        {{item.badgeInfo.name}}
-      </view>
-      <!-- <view class="badge-desc">{{item.badgeInfo.desc}}</view> -->
-    </view>
-    <view class="user-info {{item._openid === userOpenid ? 'current-user' : ''}}">
-      <view class="user-info-name">
-        <image class="user-avatar" src="{{item.userInfo.avatarUrl}}" mode="aspectFill" />
-        <text class="user-info-name-text">{{item.userInfo.nickName || '匿名'}}</text>
-      </view>
-      <view class="user-info-time">{{item.dispTime}}</view>
-    </view>
-  </view>
-</view>
-</view>
+<badgeModal zindex="2" show="{{modal.show}}" title="{{modal.title}}" name="{{modal.name}}" img="{{modal.img}}" desc="{{modal.desc}}" tip="{{modal.tip}}" level="{{modal.level}}" bind:close="hideBadge"></badgeModal>

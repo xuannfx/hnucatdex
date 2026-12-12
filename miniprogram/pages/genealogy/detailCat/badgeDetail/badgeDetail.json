@@ -1,3 +1,5 @@
 {
-  "usingComponents": {}
+  "usingComponents": {
+    "badgeModal": "/components/badgeModal/badgeModal"
+  }
 }
