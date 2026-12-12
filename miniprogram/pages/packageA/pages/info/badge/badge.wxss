@@ -1,283 +1,793 @@
-/* 以下为 pages/manage/badgeDef/badgeDef.wxss 的内容拷贝（分包隔离，不能直接 @import 跨包文件）——原 pages/packageA/pages/info/badge/badge.wxss 中 @import */
-/* pages/manage/badgeDef/badgeDef.wxss */
+@import "/pages/public/wxss/badgeShared.wxss";
+
+/* 徽章口袋：日式扭蛋机是这一页的「品牌时刻」。整台机器用样式画——柜体取品牌色、扭蛋取徽章等级色，
+ * 换主题时跟着变，不依赖图片。高光和阴影都用半透明白/黑叠在品牌色上，换任何品牌色都成立。
+ * 其余部分和全站一致：暖白页面底、白卡片、暖墨按钮。 */
 page {
-  background-color: var(--color-gray-light);
+  padding-bottom: calc(var(--space-section) + env(safe-area-inset-bottom));
+  background-color: var(--color-bg-page);
 }
 
-.badge {
+.nav-cap {
+  width: 100%;
+}
+
+/* ── 扭蛋机 ── */
+
+/* 舞台：机器直接站在页面上，背后一团很淡的品牌色光晕 */
+.stage {
+  /* 光晕从页面最顶上开始（导航栏占位也在舞台里），顶部完全透明，不会出现一道分界线 */
+  background: radial-gradient(ellipse 75% 45% at 50% 48%, var(--color-brand-light) 0%, rgba(255, 255, 255, 0) 100%);
+}
+
+.stage .nav-cap {
+  /* 给柜顶探头的猫留出高度（猫露出柜顶约 70rpx），不和导航栏挤在一起 */
+  margin-bottom: calc(var(--space-md) + 70rpx);
+}
+
+/* 柜体：品牌色，顶部一道受光、底部一道暗边 */
+/* 机器和探头的猫放在同一层定位里：猫在柜体后面（z-index 0），柜体盖住猫的一半 */
+.gacha-wrap {
+  position: relative;
+  width: 520rpx;
+  margin: 0 auto;
+}
+
+/* 探头的猫：圆头 + 三角耳（耳内一点粉）+ 眼睛鼻子，两只各有花色。
+ * 毛色是猫本身的颜色，不跟主题走；轻投影让白色的三花在浅色页面上也分得出轮廓。
+ * 平时只偶尔眨眼，不做持续动画 */
+.peek-cat {
+  position: absolute;
+  z-index: 0;
+  width: 112rpx;
+  height: 110rpx;
+  --cat-ink: #2b211c;
+  --cat-pink: #f4a7a0;
+  filter: drop-shadow(0 2rpx 4rpx rgba(var(--rgb-shadow), 0.22));
+}
+
+/* 三花：暖白底，左耳一块橘、右耳一块黑 */
+.calico {
+  --fur: #fffaf3;
+  --ear-left: #ee9a52;
+  --ear-right: #3a2f2a;
+}
+
+/* 橘猫：橘色底，额头三道深橘条纹 */
+.tabby {
+  --fur: #f2a65a;
+  --ear-left: #f2a65a;
+  --ear-right: #f2a65a;
+  --stripe: #d4782f;
+}
+
+.peek-head {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 112rpx;
+  height: 92rpx;
+  overflow: hidden;
+  border-radius: 56rpx 56rpx 48rpx 48rpx;
+  background-color: var(--fur);
+}
+
+.peek-ear {
+  position: absolute;
+  top: 0;
+  width: 40rpx;
+  height: 46rpx;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+/* 耳内的粉色小三角：耳朵下半截被头盖住，所以放在露出来的上半截 */
+.peek-ear::after {
+  content: "";
+  position: absolute;
+  left: 12rpx;
+  bottom: 18rpx;
+  width: 16rpx;
+  height: 20rpx;
+  background-color: var(--cat-pink);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.peek-ear.left {
+  left: 8rpx;
+  background-color: var(--ear-left);
+  transform: rotate(-14deg);
+}
+
+.peek-ear.right {
+  right: 8rpx;
+  background-color: var(--ear-right);
+  transform: rotate(14deg);
+}
+
+/* 三花的色块 */
+.patch {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.patch-orange {
+  top: -14rpx;
+  left: -12rpx;
+  width: 64rpx;
+  height: 52rpx;
+  background-color: var(--ear-left);
+}
+
+.patch-black {
+  top: -6rpx;
+  right: -10rpx;
+  width: 50rpx;
+  height: 44rpx;
+  background-color: var(--ear-right);
+}
+
+/* 橘猫的条纹：额头三道，脸颊一道 */
+.stripe {
+  position: absolute;
+  top: 2rpx;
+  width: 8rpx;
+  height: 22rpx;
+  border-radius: var(--radius-pill);
+  background-color: var(--stripe);
+}
+
+.stripe.s1 { left: 40rpx; height: 16rpx; }
+.stripe.s2 { left: 52rpx; }
+.stripe.s3 { left: 64rpx; height: 16rpx; }
+
+.whisker-stripe {
+  position: absolute;
+  top: 50rpx;
+  left: 0;
+  width: 18rpx;
+  height: 6rpx;
+  border-radius: var(--radius-pill);
+  background-color: var(--stripe);
+}
+
+.peek-eye {
+  position: absolute;
+  top: 34rpx;
+  width: 13rpx;
+  height: 17rpx;
+  border-radius: 50%;
+  background-color: var(--cat-ink);
+  transform-origin: center;
+  animation: peek-blink 5s infinite;
+}
+
+.peek-eye.left {
+  left: 30rpx;
+}
+
+.peek-eye.right {
+  right: 30rpx;
+}
+
+.peek-nose {
+  position: absolute;
+  top: 54rpx;
+  left: 50rpx;
+  width: 12rpx;
+  height: 8rpx;
+  border-radius: 50%;
+  background-color: var(--cat-pink);
+}
+
+/* 左侧那只：从柜体左后方歪着头探出半张脸，只露出一只眼睛 */
+.peek-side {
+  top: 300rpx;
+  left: -62rpx;
+  transform: rotate(-16deg);
+}
+
+/* 柜顶那只：扒在柜体右上角，露出耳朵和眼睛 */
+.peek-top {
+  top: -70rpx;
+  right: 64rpx;
+}
+
+.peek-top .peek-eye {
+  animation-delay: 2.2s;
+}
+
+/* 抽奖时：两只猫探出来一点、眼睛看向出货口（在机器下方），弹窗关掉后缩回去 */
+.peek-cat {
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.peek-side.drawing {
+  transform: translateX(-20rpx) rotate(-24deg);
+}
+
+.peek-top.drawing {
+  transform: translateY(-18rpx);
+}
+
+.peek-eye {
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+/* 看出货口时不眨眼，眼珠往下（左侧那只往右下）挪一点 */
+.peek-side.drawing .peek-eye {
+  animation: none;
+  transform: translate(4rpx, 5rpx);
+}
+
+.peek-top.drawing .peek-eye {
+  animation: none;
+  transform: translateY(6rpx);
+}
+
+@keyframes peek-blink {
+  0%, 90%, 100% { transform: scaleY(1); }
+  94% { transform: scaleY(0.1); }
+}
+
+.gacha {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 520rpx;
+  margin: 0 auto;
+  padding: 20rpx 20rpx 24rpx;
+  border-radius: 48rpx 48rpx 40rpx 40rpx;
+  background-color: var(--color-brand);
+  box-shadow:
+    inset 0 10rpx 0 rgba(255, 255, 255, 0.2),
+    inset 0 -14rpx 0 rgba(0, 0, 0, 0.14);
+}
+
+/* 落在地上的影子 */
+.gacha-shadow {
+  width: 440rpx;
+  height: 32rpx;
+  margin: -12rpx auto 0;
+  border-radius: 50%;
+  background-color: rgba(var(--rgb-shadow), 0.16);
+  filter: blur(8rpx);
+}
+
+/* 招牌：白色铭牌，写这一弹的阵容和概率 */
+.sign {
   display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-  margin: var(--space-xs) 0;
+  flex-direction: column;
   align-items: center;
-  padding: var(--space-xs) var(--space-lg);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: 28rpx;
   background-color: var(--color-surface);
+  box-shadow: inset 0 -4rpx 0 rgba(var(--rgb-shadow), 0.08);
+}
+
+
+.lineup {
+  display: flex;
+  justify-content: space-around;
+  width: 100%;
+  /* 阵容在徽章配置读回来之前是空的，先占住一行高度，招牌不会跳 */
+  min-height: 36rpx;
+}
+
+.lineup-item {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+}
+
+.mini-cap {
+  position: relative;
+  width: 28rpx;
+  height: 28rpx;
+  overflow: hidden;
+  border-radius: 50%;
+  background-color: var(--color-gray-normal);
+}
+
+.lineup-level {
+  color: var(--color-text-main);
+  font-size: var(--font-size-footnote);
+  font-weight: 700;
+}
+
+.lineup-rate {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption2);
+}
+
+/* 透明窗：满满一窗扭蛋，斜着两道反光 */
+.window {
+  position: relative;
+  height: 380rpx;
+  margin-top: var(--space-sm);
+  overflow: hidden;
+  border-radius: 24rpx;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.78) 100%);
+  box-shadow:
+    inset 0 0 0 4rpx rgba(255, 255, 255, 0.9),
+    inset 0 -24rpx 32rpx rgba(var(--rgb-shadow), 0.12);
+}
+
+.window-caps {
+  position: absolute;
+  top: 0;
+  left: 8rpx;
+  right: 0;
+  bottom: 0;
+}
+
+.window-glare {
+  position: absolute;
+  top: -60rpx;
+  left: 70rpx;
+  width: 64rpx;
+  height: 520rpx;
+  background-color: rgba(255, 255, 255, 0.3);
+  transform: rotate(24deg);
+  box-shadow: 70rpx 0 0 -22rpx rgba(255, 255, 255, 0.2);
+}
+
+/* 扭蛋：上半截等级色、下半截白，中间一道接缝，左上一点高光 */
+.cap {
+  position: absolute;
+  width: 84rpx;
+  height: 84rpx;
+  overflow: hidden;
+  border-radius: 50%;
+  background-color: var(--color-surface);
+  box-shadow:
+    inset 0 -6rpx 10rpx rgba(var(--rgb-shadow), 0.12),
+    0 2rpx 6rpx rgba(var(--rgb-shadow), 0.18);
+}
+
+.cap-top {
+  height: 50%;
+  background-color: var(--cap-color, var(--color-badge-C));
+  box-shadow: 0 3rpx 0 rgba(var(--rgb-shadow), 0.14);
+}
+
+.mini-cap .cap-top {
+  box-shadow: none;
+}
+
+.cap-shine {
+  position: absolute;
+  top: 10rpx;
+  left: 16rpx;
+  width: 24rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.7);
+  transform: rotate(-30deg);
+}
+
+.cap-S { --cap-color: var(--color-badge-S); }
+.cap-A { --cap-color: var(--color-badge-A); }
+.cap-B { --cap-color: var(--color-badge-B); }
+.cap-C { --cap-color: var(--color-badge-C); }
+
+/* 操作面板：左价格牌 + 投币口，右带翼把手 */
+.panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 200rpx;
+  padding: 0 var(--space-sm);
+}
+
+.price {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.price-tag {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 176rpx;
+  height: 112rpx;
+  border-radius: 20rpx;
+  background-color: var(--color-surface);
+  box-shadow: inset 0 -4rpx 0 rgba(var(--rgb-shadow), 0.08);
+}
+
+.price-label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption2);
+}
+
+.price-value {
+  margin-top: 2rpx;
+  color: var(--color-text-main);
+  font-size: var(--font-size-title3);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.price-value.small {
+  font-size: var(--font-size-headline);
+}
+
+.coin-slot {
+  width: 64rpx;
+  height: 14rpx;
+  margin-top: var(--space-sm);
+  border-radius: var(--radius-pill);
+  background-color: rgba(0, 0, 0, 0.28);
+  box-shadow: 0 2rpx 0 rgba(255, 255, 255, 0.2);
+}
+
+/* 把手：白色转盘上一根品牌色的翼形握把。按下整个往里压 */
+.crank-hit {
+  box-sizing: border-box;
+  width: 180rpx;
+  height: 180rpx;
+  padding: 12rpx;
+  border-radius: 50%;
+  background-color: rgba(0, 0, 0, 0.14);
+  transition: transform var(--duration-press) var(--ease-out);
+}
+
+.crank-hit.pressed {
+  transform: translateY(4rpx) scale(var(--press-scale));
+  transition-duration: 60ms;
+}
+
+.crank {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background-color: var(--color-surface);
+  box-shadow:
+    0 8rpx 0 rgba(var(--rgb-shadow), 0.22),
+    inset 0 -8rpx 12rpx rgba(var(--rgb-shadow), 0.10);
+}
+
+.crank-wing {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 128rpx;
+  height: 40rpx;
+  margin: -20rpx 0 0 -64rpx;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-brand);
+  box-shadow:
+    inset 0 4rpx 0 rgba(255, 255, 255, 0.25),
+    inset 0 -6rpx 0 rgba(0, 0, 0, 0.16);
+  transform: rotate(-35deg);
+}
+
+.crank-hub {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 36rpx;
+  height: 36rpx;
+  margin: -18rpx 0 0 -18rpx;
+  border-radius: 50%;
+  background-color: var(--color-surface);
+  box-shadow: 0 2rpx 4rpx rgba(var(--rgb-shadow), 0.25);
+}
+
+/* 今天已抽过：价格牌和把手都褪一点，把手压下去 */
+.price-tag.used .price-value {
+  color: var(--color-text-secondary);
+}
+
+.crank-hit.used {
+  transform: translateY(4rpx);
+}
+
+.crank-hit.used .crank {
+  box-shadow: 0 2rpx 0 rgba(var(--rgb-shadow), 0.22);
+  opacity: 0.8;
+}
+
+.crank-hit.used .crank-wing {
+  opacity: 0.5;
+}
+
+/* 出货口：凹进柜体的槽，上半截挂着一扇半透明的小翻门 */
+.exit {
+  display: flex;
+  justify-content: center;
+}
+
+.exit-mouth {
+  position: relative;
+  width: 220rpx;
+  height: 124rpx;
+  overflow: hidden;
+  border-radius: 28rpx 28rpx 36rpx 36rpx;
+  background-color: rgba(0, 0, 0, 0.24);
+  box-shadow: inset 0 12rpx 18rpx rgba(0, 0, 0, 0.3);
+}
+
+.exit-door {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 72rpx;
+  border-bottom: 4rpx solid rgba(255, 255, 255, 0.45);
+  background-color: rgba(255, 255, 255, 0.26);
+  transform-origin: top center;
+}
+
+.drop-cap {
+  top: auto;
+  bottom: 10rpx;
+  left: 68rpx;
+}
+
+.stage-hint {
+  margin-top: var(--space-md);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-footnote);
+  text-align: center;
+}
+
+/* 看广告再抽：次要操作，有广告时才出现 */
+.ad-row {
+  display: flex;
+  gap: var(--space-sm);
+  margin: var(--space-lg) var(--space-lg) 0;
+}
+
+.ad-btn {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-width: 0;
+  height: 80rpx;
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-hairline);
+  color: var(--color-text-main);
+  font-size: var(--font-size-footnote);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+
+.ad-icon {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-headline);
+  font-weight: 400;
+}
+
+.ad-count {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+/* ── 徽章口袋：白色内容卡片，按等级分组的三列网格 ── */
+.pocket {
+  margin: var(--space-lg) var(--space-lg) 0;
+  padding: var(--space-lg);
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface);
+}
+
+.pocket-head {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
 }
 
-.badge image {
-  width: 150rpx;
-  height: 150rpx;
+.pocket-title {
+  color: var(--color-text-main);
+  font-size: var(--font-size-headline);
+  font-weight: 600;
 }
 
-.badge-info {
-  width: 430rpx;
-}
-
-.badge-desc, .badge-count {
-  font-size: var(--font-size-caption1);
-  color: var(--color-gray-dark);
-}
-
-
-.modify-btn {
-  height: 30rpx;
-  width: 50rpx;
-  border: 1rpx solid var(--color-primary-dark);
-  background-color: var(--color-primary);
-  color: var(--color-text-onPrimary);
-  border-radius: var(--radius-pill);
-  padding: var(--space-xs) var(--space-lg);
-  margin-left: auto;
-  line-break: strict;
-  text-align: center;
+.pocket-link {
+  display: flex;
+  align-items: center;
+  color: var(--color-text-secondary);
   font-size: var(--font-size-footnote);
-  line-height: 30rpx;
 }
 
-.buttons {
-  width: 100%;
-  display: flex;
-  justify-content: space-evenly;
+.pocket-link .iconfont {
+  font-size: var(--font-size-footnote);
 }
 
-button.primary {
-  margin: var(--space-md) auto var(--space-lg) auto;
-  background-color: var(--color-primary);
-  color: var(--color-text-onPrimary);
-  width: 300rpx;
-}
-
-.badge-level-A .badge-name {
-  color: var(--color-badge-A);
-}
-
-.badge-level-B .badge-name {
-  color: var(--color-badge-B);
-}
-
-.badge-level-C .badge-name {
-  color: var(--color-badge-C);
-}
-/* pages/manage/badgeDef/badgeDef.wxss 内容拷贝结束 */
-
-/* 徽章页配色：仅本页使用的青色/金色主题 */
-page {
-  --badge-gold: #EAC843;
-  --badge-gold-dark: #c9a824;
-  --badge-gold-deep: #A78F2A;
-  --badge-yellow: #ffde54;
-  --badge-cyan-1: #BCDEE5;
-  --badge-cyan-2: #addce6;
-  --badge-cyan-3: #ADC4C9;
-  --badge-cyan-4: #D6ECE6;
-  --badge-cyan-5: #E3F9F9;
-  --badge-cyan-6: #e9fbff;
-  --badge-cyan-7: #F2FFFF;
-  --badge-text: #507E7E;
-  --badge-text-sub: #5F6D70;
-  --badge-text-muted: #9BA8A5;
-  background-color: var(--badge-gold) !important;
-}
-
-.container {
-  width: 100%;
-}
-
-/* 状态栏和导航栏这一截：和扭蛋机外框同色，导航栏浮在上面 */
-.nav-cap {
-  width: 100%;
-  background-color: var(--badge-cyan-1);
-}
-
-.up-part {
-  width: 100%;
-  background-color: var(--badge-cyan-4);
-  border: 30rpx solid var(--badge-cyan-1);
-  box-sizing: border-box;
-  display: flex;
-}
-
-.glass {
-  background-color: var(--badge-cyan-7);
-  width: 300rpx;
-  height: 300rpx;
-  padding: var(--space-xxs);
-  margin: var(--space-md);
-}
-
-.up-part .balls {
-  width: 100%;
-  height: 100%;
-}
-
-.buttons {
-  width: 350rpx;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-evenly;
-  align-items: center;
-}
-
-.btn {
-  width: 220rpx;
-  height: 70rpx;
-  background-color: var(--badge-cyan-1);
-  box-shadow: 0px 7px 0px 0px var(--badge-cyan-3);
-  border-radius: var(--radius-pill);
-  font-size: var(--font-size-caption1);
-  color: var(--badge-text);
-  display: flex;
-  align-items: center;
-  padding: 0 var(--space-md);
-}
-
-.btn .logo {
-  width: 40rpx;
-  height: 40rpx;
-  margin-right: var(--space-md);
-}
-
-.btn.active {
-  background-color: var(--badge-cyan-2);
-  box-shadow: 0px 2px 0px 0px var(--badge-cyan-3);
-}
-
-.btn.disabled {
-  background-color: var(--badge-cyan-6);
-  box-shadow: 0px 2px 0px 0px var(--badge-cyan-3);
-}
-
-.btn-tip {
-  font-size: var(--font-size-caption2);
-  color: var(--color-gray-max);
-}
-
-.down-part {
-  width: 750rpx;
-  height: 428rpx;
-  position: relative;
-}
-.down-part .background {
-  width: 750rpx;
-  height: 428rpx;
-}
-.down-part .round-btn, .round-btn-shadow {
-  width: 240rpx;
-  height: 240rpx;
-  position: absolute;
-  top: 40rpx;
-  left: 50rpx;
-  border-radius: 100%;
-}
-
-.round-btn-shadow {
-  box-shadow: 0px 8px 0px 2px var(--badge-gold-deep);
-}
-
-.tip {
+.pocket-empty {
+  padding: var(--space-xl) 0 var(--space-md);
   text-align: center;
-  font-size: var(--font-size-caption2);
-  color: var(--badge-gold-deep);
 }
 
-.badge-list {
-  width: 730rpx;
-  margin: var(--space-md) var(--space-xs);
+.pocket-empty-title {
+  color: var(--color-text-main);
+  font-size: var(--font-size-callout);
+  font-weight: 600;
+}
+
+.pocket-empty-sub {
+  margin-top: var(--space-xs);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-footnote);
+}
+
+
+/* ── 兑换码和概率：低频，收在最下面 ── */
+.more {
+  margin: var(--space-lg) var(--space-lg) 0;
+}
+
+.more-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 96rpx;
+  padding: 0 var(--space-lg);
   border-radius: var(--radius-xl);
-  padding: var(--space-md);
-  background-color: var(--badge-cyan-5);
-  box-sizing: border-box;
-}
-
-.badge-list-inner {
-  width: 690rpx;
-  height: 480rpx;
   background-color: var(--color-surface);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  box-sizing: border-box;
-}
-
-.badge image {
-  width: 100rpx;
-  height: 100rpx;
-}
-
-.badge-count {
-  font-size: var(--font-size-title3);
-  font-weight: bold;
-  color: var(--color-primary);
-}
-
-.badge-level {
+  color: var(--color-text-main);
   font-size: var(--font-size-callout);
 }
 
-.badge-list-title {
-  width: 100%;
-  color: var(--badge-text-sub);
-  font-size: var(--font-size-headline);
-  font-weight: bold;
-  padding: 0 0 var(--space-md) var(--space-md);
-  display: flex;
-  align-items: center;
+.more-chevron {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-callout);
+  transition: transform var(--duration-base) var(--ease-out);
 }
 
-.sub-title, .sub-title-btn {
-  margin-left: var(--space-md);
-  font-size: var(--font-size-footnote);
-  font-weight: normal;
-  color: var(--badge-text-muted);
-}
-
-.sub-title-btn {
-  margin-left: auto;
-  margin-right: var(--space-lg);
-  text-decoration: underline;
+.more-chevron.open {
+  transform: rotate(90deg);
 }
 
 .code-block {
-  width: 750rpx;
   display: flex;
-  justify-content: space-evenly;
   align-items: center;
-  margin: var(--space-xs) 0;
-}
-
-.input-code, .code-btn {
-  background-color: var(--badge-yellow);
-  padding: var(--space-xs) var(--space-xxs);
-  border-radius: var(--radius-sm);
-  font-size: var(--font-size-footnote);
-  height: 40rpx;
-  line-height: 40rpx;
-  text-align: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
 }
 
 .input-code {
-  width: 500rpx;
-  color: var(--color-black-light);
-  background-color: var(--color-white-dark)
+  flex: 1;
+  box-sizing: border-box;
+  height: 84rpx;
+  padding: 0 var(--space-lg);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  box-shadow: inset 0 0 0 1rpx var(--color-border);
+  color: var(--color-text-main);
+  font-size: var(--font-size-callout);
 }
 
 .code-btn {
-  font-size: var(--font-size-subhead);
-  padding: var(--space-xs) var(--space-lg);
-  color: var(--color-text-onPrimary);
+  flex-shrink: 0;
+  height: 84rpx;
+  padding: 0 var(--space-xl);
+  border-radius: var(--radius-pill);
   background-color: var(--color-primary);
+  color: var(--color-text-onPrimary);
+  font-size: var(--font-size-callout);
+  font-weight: 600;
+  line-height: 84rpx;
+  transition: transform var(--duration-press) var(--ease-out);
 }
 
 .code-btn.hover {
-  background-color: var(--badge-gold-dark);
+  background-color: var(--color-primary-dark);
+  transform: scale(var(--press-scale));
+  transition-duration: 60ms;
+}
+
+.tip {
+  margin-top: var(--space-md);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption2);
+  text-align: center;
+}
+
+/* ── 抽奖动画 ──
+ * 抽奖是低频的庆祝时刻，按「拧把手 → 窗里的扭蛋晃动 → 出货口翻门被顶开、掉出一颗 → 落地」演一遍：
+ * 把手转一圈 700ms，扭蛋的晃动幅度逐渐变小；扭蛋落下、弹两下 600ms，同时翻门掀起再落回；落地时闪一下光。 */
+
+.crank.turn {
+  animation: crank-turn 700ms var(--ease-in-out) both;
+}
+
+@keyframes crank-turn {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.window-caps.rattle {
+  animation: caps-rattle 700ms ease-out both;
+}
+
+@keyframes caps-rattle {
+  0% { transform: none; }
+  10% { transform: translate(-8rpx, 4rpx) rotate(-2deg); }
+  25% { transform: translate(8rpx, -6rpx) rotate(2deg); }
+  40% { transform: translate(-6rpx, 2rpx) rotate(-1.5deg); }
+  55% { transform: translate(5rpx, -3rpx) rotate(1deg); }
+  70% { transform: translate(-3rpx, 1rpx) rotate(-0.5deg); }
+  85% { transform: translate(1rpx, 0); }
+  100% { transform: none; }
+}
+
+/* 下落：加速落地，再弹两下，幅度递减 */
+.drop-cap.dropping {
+  animation: cap-drop 600ms both;
+}
+
+@keyframes cap-drop {
+  0% { opacity: 0; transform: translateY(-120rpx); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+  12% { opacity: 1; }
+  55% { transform: translateY(0); animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1); }
+  72% { transform: translateY(-24rpx); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+  86% { transform: translateY(0); animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1); }
+  93% { transform: translateY(-6rpx); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* 翻门：被扭蛋顶开（往上收），再弹回 */
+.exit-door.flap {
+  animation: door-flap 600ms both;
+}
+
+@keyframes door-flap {
+  0% { transform: scaleY(1); }
+  30% { transform: scaleY(0.12); animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1); }
+  70% { transform: scaleY(1.06); }
+  85% { transform: scaleY(0.96); }
+  100% { transform: scaleY(1); }
+}
+
+/* 落地：轻轻一鼓，外圈闪一下光 */
+.drop-cap.landed {
+  animation: cap-land 320ms var(--ease-out) both;
+}
+
+@keyframes cap-land {
+  0% { transform: scale(1); box-shadow: 0 2rpx 6rpx rgba(var(--rgb-shadow), 0.18), 0 0 0 0 rgba(255, 255, 255, 0.9); }
+  40% { transform: scale(1.08); }
+  100% { transform: scale(1); box-shadow: 0 2rpx 6rpx rgba(var(--rgb-shadow), 0.18), 0 0 0 22rpx rgba(255, 255, 255, 0); }
+}
+
+/* 减少动态效果：不转、不晃、不弹，扭蛋直接淡入 */
+@media (prefers-reduced-motion: reduce) {
+  .peek-eye {
+    animation: none;
+  }
+  .peek-side.drawing,
+  .peek-top.drawing {
+    transition: none;
+  }
+  .peek-side.drawing {
+    transform: rotate(-16deg);
+  }
+  .peek-top.drawing {
+    transform: none;
+  }
+  .crank.turn,
+  .window-caps.rattle,
+  .exit-door.flap,
+  .drop-cap.landed {
+    animation: none;
+  }
+  .drop-cap.dropping {
+    animation: cap-fade var(--duration-fast) ease both;
+  }
+}
+
+@keyframes cap-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }

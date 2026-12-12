@@ -1,69 +1,147 @@
-<!-- 导航栏浮在扭蛋机上方：顶部和扭蛋机外框同色连成一片，滚动后淡入材质 -->
+<!-- 导航栏浮在页面上方，滚动后淡入材质 -->
 <page-nav title="徽章口袋" scrolled="{{navScrolled}}" overlay="{{true}}" bind:metrics="onNavMetrics" />
-
-<view class="container">
+<!-- 日式扭蛋机：整台用样式画，柜体是品牌色、扭蛋是等级色，换主题自动跟着变。转动右下的把手抽每日免费的一次 -->
+<view class="stage">
   <view class="nav-cap" style="height: {{navH}}px;"></view>
-  <view class="up-part">
-    <view class="glass">
-      <image class="balls" src="/pages/packageA/pages/images/badge/balls.png" mode="aspectFit" animation="{{shakeAnimation}}" />
+  <view class="gacha-wrap">
+  <!-- 两只探头的猫：躲在柜体后面。左侧一只橘猫歪头露出半张脸，柜顶一只三花扒着露出耳朵和眼睛 -->
+  <view class="peek-cat peek-side tabby {{drawPhase ? 'drawing' : ''}}">
+    <view class="peek-ear left"></view>
+    <view class="peek-ear right"></view>
+    <view class="peek-head">
+      <view class="stripe s1"></view>
+      <view class="stripe s2"></view>
+      <view class="stripe s3"></view>
+      <view class="whisker-stripe left"></view>
+      <view class="peek-eye left"></view>
+      <view class="peek-eye right"></view>
+      <view class="peek-nose"></view>
     </view>
-    <view class="buttons">
-      <view class="btn {{freeBadgeLoaded ? '' : 'disabled'}}" hover-class="active" bindtap='tapForGetBadge' data-reason='checkIn' data-count="1">
-        <image class="logo" src="/pages/packageA/pages/images/badge/article_btn.png" mode="aspectFit" />
-        <view>每日免费<view class="btn-tip">{{freeBadgeLoaded? '立即可取': nextFreeBadgesHours + 'h' + nextFreeBadgesMins + 'm 后'}}</view>
+  </view>
+  <view class="peek-cat peek-top calico {{drawPhase ? 'drawing' : ''}}">
+    <view class="peek-ear left"></view>
+    <view class="peek-ear right"></view>
+    <view class="peek-head">
+      <view class="patch patch-orange"></view>
+      <view class="patch patch-black"></view>
+      <view class="peek-eye left"></view>
+      <view class="peek-eye right"></view>
+      <view class="peek-nose"></view>
+    </view>
+  </view>
+  <view class="gacha">
+    <!-- 顶部招牌：这一弹的阵容和抽取概率（随机抽取要公示概率） -->
+    <view class="sign">
+      <view class="lineup">
+        <view class="lineup-item" wx:for="{{lineup}}" wx:key="level">
+          <view class="mini-cap cap-{{item.level}}"><view class="cap-top"></view></view>
+          <text class="lineup-level">{{item.level}}</text>
+          <text class="lineup-rate">{{item.rate}}</text>
         </view>
       </view>
-      <view class="btn {{(pictureAdLoaded && todayPicCount < todayPicLimit) ? '' : 'disabled'}}" hover-class="active" bindtap='watchADForGetBadge' data-type='picture'>
-        <image class="logo" src="/pages/packageA/pages/images/badge/article_btn.png" mode="aspectFit" />
-        <view>
-          抽取1次
-          <view wx:if="{{todayPicCount < todayPicLimit && pictureAdLoaded}}" class="btn-tip">贴片广告 ({{todayPicCount}}/{{todayPicLimit}})</view>
-          <view wx:elif="{{todayPicCount >= todayPicLimit}}" class="btn-tip">今日上限 ({{todayPicCount}}/{{todayPicLimit}})</view>
-          <view wx:else class="btn-tip">暂无广告~</view>
-        </view>
-      </view>
-      <view class="btn {{(videoAdLoaded && todayVideoCount < todayVideoLimit) ? '' : 'disabled'}}" hover-class="active" bindtap='watchADForGetBadge' data-type='video'>
-        <image class="logo" src="/pages/packageA/pages/images/badge/play_btn.png" mode="aspectFit" />
+    </view>
 
-        <view>
-          抽取2次
-          <view wx:if="{{todayVideoCount < todayVideoLimit && videoAdLoaded}}" class="btn-tip">视频广告 ({{todayVideoCount}}/{{todayVideoLimit}})</view>
-          <view wx:elif="{{todayVideoCount >= todayVideoLimit}}" class="btn-tip">今日上限 ({{todayVideoCount}}/{{todayVideoLimit}})</view>
-          <view wx:else class="btn-tip">暂无广告~</view>
+    <!-- 透明窗：满满一窗扭蛋 -->
+    <view class="window">
+      <view class="window-caps {{drawPhase === 'turning' ? 'rattle' : ''}}">
+        <view class="cap cap-{{item.level}}" wx:for="{{windowCaps}}" wx:key="index" style="left: {{item.x}}rpx; top: {{item.y}}rpx; transform: rotate({{item.r}}deg);">
+          <view class="cap-top"></view>
+          <view class="cap-shine"></view>
         </view>
+      </view>
+      <view class="window-glare"></view>
+    </view>
+
+    <!-- 操作面板：左边价格牌和投币口，右边带翼把手 -->
+    <view class="panel">
+      <view class="price">
+        <view class="price-tag {{freeBadgeLoaded ? '' : 'used'}}">
+          <block wx:if="{{freeBadgeLoaded}}">
+            <view class="price-label">今日免费</view>
+            <view class="price-value">1 次</view>
+          </block>
+          <block wx:else>
+            <view class="price-label">下次免费</view>
+            <view class="price-value small">{{nextFreeBadgesHours}}:{{nextFreeBadgesMins < 10 ? '0' + nextFreeBadgesMins : nextFreeBadgesMins}} 后</view>
+          </block>
+        </view>
+        <view class="coin-slot"></view>
+      </view>
+      <view class="crank-hit {{freeBadgeLoaded ? '' : 'used'}}" hover-class="pressed" hover-stay-time="80" bindtap="tapForGetBadge" data-reason="checkIn" aria-role="button" aria-label="{{freeBadgeLoaded ? '转动把手，抽取今日免费徽章' : '今日免费次数已用完'}}">
+        <view class="crank {{drawPhase === 'turning' ? 'turn' : ''}}">
+          <view class="crank-wing"></view>
+          <view class="crank-hub"></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 出货口：带一扇小翻门，扭蛋掉出来时把门顶开 -->
+    <view class="exit">
+      <view class="exit-mouth">
+        <view class="cap drop-cap cap-{{drawLevel}} {{drawPhase}}" wx:if="{{drawPhase === 'dropping' || drawPhase === 'landed'}}">
+          <view class="cap-top"></view>
+          <view class="cap-shine"></view>
+        </view>
+        <view class="exit-door {{drawPhase === 'dropping' ? 'flap' : ''}}"></view>
       </view>
     </view>
   </view>
-  <view class="down-part">
-    <image class="background" src="/pages/packageA/pages/images/badge/background.png" mode="aspectFit" />
-    <image class="round-btn" src="/pages/packageA/pages/images/badge/round_btn.png" mode="aspectFit" animation="{{rotateAnimation}}" />
-    <view class="round-btn-shadow"></view>
+  </view>
+  <view class="gacha-shadow"></view>
+
+  <view class="stage-hint">{{freeBadgeLoaded ? '转动把手，抽一枚徽章' : '今天的免费次数用完了，明天再来'}}</view>
+</view>
+
+<!-- 看广告再抽：有可用广告时才出现 -->
+<view class="ad-row" wx:if="{{picAdAvailable || videoAdAvailable}}">
+  <view class="ad-btn pressable" wx:if="{{picAdAvailable}}" bindtap="watchADForGetBadge" data-type="picture">
+    <text class="iconfont icon-photo ad-icon"></text>
+    <text>看广告再抽 1 次</text>
+    <text class="ad-count">{{todayPicCount}}/{{todayPicLimit}}</text>
+  </view>
+  <view class="ad-btn pressable" wx:if="{{videoAdAvailable}}" bindtap="watchADForGetBadge" data-type="video">
+    <text class="iconfont icon-play-filled ad-icon"></text>
+    <text>看视频再抽 2 次</text>
+    <text class="ad-count">{{todayVideoCount}}/{{todayVideoLimit}}</text>
   </view>
 </view>
 
-<view class="code-block">
-  <input class='input-code' placeholder='输入兑换码' value='{{inputBadgeCode}}' maxlength='100' bindinput="bindInputCode"></input>
-  <view class="code-btn" hover-class="hover" bindtap="useBadgeCode">兑换</view>
-</view>
-
-<view class="tip">抽取概率：S级 1%，A级 9%，B级 30%，C级 60%</view>
-
-<view class="badge-list">
-  <view class="badge-list-title">徽章口袋
-    <text class="sub-title">{{userBadges.length ? '快去送给心动猫猫吧' : '暂无徽章，点击上方按钮获取吧~'}}</text>
-    <text class="sub-title-btn" bindtap="toHistory">赠予详情</text>
+<!-- 徽章口袋：按等级分组的三列网格，跟着页面滚动 -->
+<view class="pocket">
+  <view class="pocket-head">
+    <view class="pocket-title title-with-icon"><text class="iconfont icon-pocket title-icon"></text>徽章口袋</view>
+    <view class="pocket-link" bindtap="toHistory">赠予记录<text class="iconfont icon-chevron-right"></text></view>
   </view>
-  <scroll-view class="badge-list-inner" scroll-y="1">
-    <view class="badge badge-level-{{item.level}}" wx:for="{{userBadges}}" wx:key="_id" bindtap="tapUserModal" data-index="{{index}}">
-      <image src="{{item.img}}" mode="aspectFill" />
-      <view class="badge-info">
-        <view class="badge-name"><text class="badge-level">[{{item.level}}]</text>{{item.name}}</view>
-        <view class="badge-desc">{{item.desc}}</view>
+
+  <view class="pocket-empty" wx:if="{{userBadges && !userBadges.length}}">
+    <view class="pocket-empty-title">口袋还是空的</view>
+    <view class="pocket-empty-sub">转动上面扭蛋机的把手，抽一枚徽章吧～</view>
+  </view>
+
+  <view class="level-group" wx:for="{{badgeGroups}}" wx:for-item="group" wx:key="level">
+    <view class="level-title"><text class="level-tag level-{{group.level}}">{{group.level}}</text>{{group.level}} 级 · {{group.count}} 枚</view>
+    <view class="badge-grid">
+      <view class="badge-cell pressable" wx:for="{{group.items}}" wx:key="_id" bindtap="tapUserModal" data-index="{{item.index}}">
+        <view class="badge-medal">
+          <image class="badge-img" src="{{item.img}}" mode="aspectFill" />
+          <view class="badge-count" wx:if="{{item.count > 1}}">×{{item.count}}</view>
+        </view>
+        <view class="badge-name">{{item.name}}</view>
       </view>
-      <view class="badge-count">x{{item.count}}</view>
     </view>
-  </scroll-view>
+  </view>
 </view>
-<view style="height: 1rpx;"></view>
+
+<!-- 兑换码和抽取概率：低频，收在页面最下面 -->
+<view class="more">
+  <view class="more-row pressable" bindtap="toggleCode">
+    <text>有兑换码？</text>
+    <text class="iconfont icon-chevron-right more-chevron {{showCode ? 'open' : ''}}"></text>
+  </view>
+  <view class="code-block" wx:if="{{showCode}}">
+    <input class="input-code" placeholder="输入兑换码" value="{{inputBadgeCode}}" maxlength="100" focus="{{showCode}}" bindinput="bindInputCode" bindconfirm="useBadgeCode" confirm-type="done"></input>
+    <view class="code-btn" hover-class="hover" hover-stay-time="80" bindtap="useBadgeCode">兑换</view>
+  </view>
+</view>
 
 <badgeModal zindex="2" show="{{modal.show}}" title="{{modal.title}}" name="{{modal.name}}" img="{{modal.img}}" desc="{{modal.desc}}" tip="{{modal.tip}}" level="{{modal.level}}" bind:close="onModalClose"></badgeModal>

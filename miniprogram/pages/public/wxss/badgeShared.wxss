@@ -1,0 +1,228 @@
+/* 徽章相关页面的公共样式：徽章口袋、赠予记录、猫的徽章口袋共用。
+ * ① 徽章网格：按等级分组，三列，大图 + 名字，多于 1 枚时右下角「×n」角标；
+ * ② 聚合行：头像 + 名字 + 一行小字，右边并排几枚徽章小图，放不下收成「+n」；
+ * ③ 顶部一行总结。 */
+
+/* ── ① 徽章网格 ── */
+.badge-grid {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: var(--space-md);
+  margin-top: var(--space-md);
+}
+
+.badge-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 33.333%;
+  min-width: 0;
+}
+
+.badge-medal {
+  position: relative;
+  width: 150rpx;
+  height: 150rpx;
+}
+
+.badge-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+/* 数量角标：深色胶囊压在右下 */
+.badge-count {
+  position: absolute;
+  right: -4rpx;
+  bottom: 4rpx;
+  min-width: 44rpx;
+  padding: 0 var(--space-xs);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary);
+  box-shadow: 0 0 0 4rpx var(--color-surface);
+  color: var(--color-text-onPrimary);
+  font-size: var(--font-size-caption2);
+  font-weight: 700;
+  line-height: 36rpx;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.badge-name {
+  max-width: 100%;
+  margin-top: var(--space-xs);
+  overflow: hidden;
+  color: var(--color-text-main);
+  font-size: var(--font-size-footnote);
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 按等级分组：每组一个等级标题（等级色小方块 + 「A 级 · n 枚」） */
+.level-group {
+  margin-top: var(--space-lg);
+}
+
+.level-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-footnote);
+  font-weight: 600;
+}
+
+/* 等级标：小圆角方块，颜色用徽章等级色（--color-badge-S/A/B/C） */
+.level-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: var(--radius-xs);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-caption2);
+  font-weight: 700;
+}
+
+.level-tag.level-S { background-color: var(--color-badge-S); }
+.level-tag.level-A { background-color: var(--color-badge-A); }
+.level-tag.level-B { background-color: var(--color-badge-B); }
+.level-tag.level-C { background-color: var(--color-badge-C); }
+
+/* ── ② 聚合行 ── */
+/* 聚合行（一只猫 / 一位喵友一行）；按下是缩进一圈的圆角浅底，不贴卡片边 */
+.agg-row {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+}
+
+.agg-row + .agg-row::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(var(--space-lg) + 88rpx + var(--space-md));
+  right: var(--space-lg);
+  height: 1rpx;
+  background-color: var(--color-border);
+}
+
+.agg-row::before {
+  content: "";
+  position: absolute;
+  top: 4rpx;
+  bottom: 4rpx;
+  left: var(--space-sm);
+  right: var(--space-sm);
+  z-index: -1;
+  border-radius: var(--radius-lg);
+  transition: background-color var(--duration-fast) ease;
+}
+
+.agg-row-hover::before {
+  background-color: var(--color-press);
+  transition-duration: 0ms;
+}
+
+.agg-avatar {
+  flex-shrink: 0;
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 50%;
+  background-color: var(--color-gray-normal);
+}
+
+.agg-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.agg-name {
+  overflow: hidden;
+  color: var(--color-text-main);
+  font-size: var(--font-size-callout);
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.agg-sub {
+  margin-top: var(--space-xxs);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption1);
+}
+
+/* 右侧送出的徽章：小图 + 右下角数量角标（只有 1 枚时不显示），放不下的收成「+n」 */
+.agg-badges {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.mini-badge {
+  position: relative;
+  width: 60rpx;
+  height: 60rpx;
+}
+
+.mini-badge-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.mini-badge-count {
+  position: absolute;
+  right: -10rpx;
+  bottom: -6rpx;
+  min-width: 32rpx;
+  padding: 0 6rpx;
+  box-sizing: border-box;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary);
+  box-shadow: 0 0 0 3rpx var(--color-surface);
+  color: var(--color-text-onPrimary);
+  font-size: 18rpx;
+  font-weight: 700;
+  line-height: 28rpx;
+  text-align: center;
+}
+
+.mini-more {
+  min-width: 48rpx;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption1);
+  font-weight: 600;
+  text-align: center;
+}
+
+.row-chevron {
+  flex-shrink: 0;
+  margin-left: calc(-1 * var(--space-xs));
+  color: var(--color-text-muted);
+  font-size: var(--font-size-footnote);
+}
+
+
+/* ── ③ 顶部总结 ── */
+.summary {
+  margin: 0 var(--space-xs) var(--space-md);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-footnote);
+}
+
+.summary-num {
+  color: var(--color-text-main);
+  font-weight: 700;
+}
+

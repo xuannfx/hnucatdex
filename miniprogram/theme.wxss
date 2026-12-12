@@ -138,6 +138,8 @@ page {
   --color-warm-text: #5D4037;
   --color-warm-sub: #8D6E63;
   --color-warm-line: #E6D0B3;
+  /* 徽章等级色：S 最稀有（金），A 橙、B 紫、C 绿。徽章口袋的等级标、扭蛋机里的扭蛋都用它 */
+  --color-badge-S: #d9a21b;
   --color-badge-A: #e79249;
   --color-badge-B: #bb3b81;
   --color-badge-C: #638c16;

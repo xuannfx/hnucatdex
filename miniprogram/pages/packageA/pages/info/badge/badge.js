@@ -16,6 +16,46 @@ import {
 import api from "../../../../../utils/cloudApi";
 import { navTitleOnScroll } from "../../../../../utils/page";
 const app = getApp();
+
+// 各等级的抽取权重，和云函数 unionOp/getBadge.js 的 _getProbs 保持一致。
+// 没有徽章的等级会被云函数跳过，剩下的按权重重新折算，所以招牌上的概率也要按实际存在的等级来算
+const LEVEL_WEIGHTS = { S: 1, A: 9, B: 30, C: 60 };
+
+// 招牌上的阵容：只列有徽章的等级，概率按权重折算成百分比（整数直接写，否则保留一位小数）
+function buildLineup(levels) {
+  const present = ['S', 'A', 'B', 'C'].filter(l => levels.includes(l));
+  const total = present.reduce((sum, l) => sum + LEVEL_WEIGHTS[l], 0);
+  return present.map(l => {
+    const pct = LEVEL_WEIGHTS[l] / total * 100;
+    return { level: l, rate: (Number.isInteger(pct) ? pct : pct.toFixed(1)) + '%' };
+  });
+}
+
+// 透明窗里的扭蛋：从下往上一排排交错堆满，最上面留一点空。等级按概率大致配比（C 最多、S 最少）；
+// 没有的等级换成相邻的等级（没有 S 就用 A），窗里不会出现抽不到的颜色
+function buildWindowCaps(levels = ['S', 'A', 'B', 'C']) {
+  const fallback = { S: 'A', A: 'B', B: 'C', C: 'B' };
+  const pick = l => {
+    let cur = l;
+    for (let i = 0; i < 4 && !levels.includes(cur); i++) cur = fallback[cur];
+    return cur;
+  };
+  const levels_ = 'CBCACBCCSBCACBCCBACCBCACB'.split('').map(pick);
+  const rows = [
+    { y: 288, xs: [0, 76, 152, 228, 304, 380] },
+    { y: 222, xs: [38, 114, 190, 266, 342] },
+    { y: 156, xs: [0, 76, 152, 228, 304, 380] },
+    { y: 90, xs: [38, 114, 190, 266, 342] },
+    { y: 28, xs: [76, 228, 342] },
+  ];
+  const tilt = [-18, 12, -6, 22, 30, -24, 8, -10, 36, 16, -30, -20, 14];
+  const caps = [];
+  rows.forEach(row => row.xs.forEach(x => {
+    const i = caps.length;
+    caps.push({ level: levels_[i % levels_.length], x: x + (i % 3) * 4, y: row.y + (i % 2) * 6, r: tilt[i % tilt.length] });
+  }));
+  return caps;
+}
 Page({
   // 页面滚动后导航栏淡入材质
   onPageScroll(e) {
@@ -26,6 +66,36 @@ Page({
     this.setData({ navH: e.detail.navH });
   },
 
+  // 口袋按等级分组；index 指回 userBadges，点开详情时用
+  setUserBadges(userBadges, extra = {}) {
+    const groups = [];
+    let total = 0;
+    (userBadges || []).forEach((b, index) => {
+      total += b.count;
+      let g = groups[groups.length - 1];
+      if (!g || g.level !== b.level) {
+        g = { level: b.level, count: 0, items: [] };
+        groups.push(g);
+      }
+      g.count += b.count;
+      g.items.push({ _id: b._id, img: b.img, name: b.name, count: b.count, index });
+    });
+    this.setData({ userBadges: userBadges || [], badgeGroups: groups, badgeTotal: total, ...extra });
+  },
+
+  // 广告按钮只在真的能看时出现
+  updateAdAvailable() {
+    const d = this.data;
+    this.setData({
+      picAdAvailable: !!(d.pictureAd && d.pictureAdLoaded && (d.todayPicCount || 0) < d.todayPicLimit),
+      videoAdAvailable: !!(d.videoAd && d.videoAdLoaded && (d.todayVideoCount || 0) < d.todayVideoLimit),
+    });
+  },
+
+  toggleCode() {
+    this.setData({ showCode: !this.data.showCode });
+  },
+
 
   /**
    * 页面的初始数据
@@ -33,30 +103,28 @@ Page({
   data: {
     navH: 64,
     navScrolled: false,
-    rotateAnimation: null,
-    shakeAnimation: null,
+    // 抽奖动画阶段：'' → turning（按钮转、球晃）→ dropping（扭蛋掉出）→ landed（落地闪光）→ 弹结果
+    drawPhase: '',
+    // 招牌上的阵容和概率
+    lineup: [],
+    windowCaps: buildWindowCaps(),
+    drawLevel: '',
     nextFreeBadgesHours: 0,
     nextFreeBadgesMins: 0,
     todayPicLimit: 3,
     todayVideoLimit: 6,
+    badgeGroups: [],
+    badgeTotal: 0,
+    picAdAvailable: false,
+    videoAdAvailable: false,
+    showCode: false,
+    // 弹窗属性给空串兜底，避免组件收到 null 报类型警告
+    modal: { show: false, title: '', name: '', img: '', desc: '', tip: '', level: '' },
   },
 
   jsData: {
     waitingBadge: [],  // 等待抽取的徽章（弹窗关闭后抽取）
     badgeDefMap: null,
-    rotateAnimationObj: wx.createAnimation({
-      duration: 800,
-      timingFunction: 'ease-in', // "linear","ease","ease-in","ease-in-out","ease-out","step-start","step-end"
-      delay: 0,
-      transformOrigin: '50% 50% 0'
-    }),
-    rotateCounter: 0,
-    shakeAnimationObj: wx.createAnimation({
-      duration: 12,
-      timingFunction: 'ease-in', // "linear","ease","ease-in","ease-in-out","ease-out","step-start","step-end"
-      delay: 0,
-      transformOrigin: '50% 50% 0'
-    }),
   },
 
   /**
@@ -92,11 +160,13 @@ Page({
         this.setData({
           pictureAdLoaded: true,
         });
+        this.updateAdAvailable();
       })
       pictureAd.onError((err) => {
         this.setData({
           pictureAdLoaded: false,
         });
+        this.updateAdAvailable();
       })
       pictureAd.onClose(() => {
         // 抽取一次
@@ -113,11 +183,13 @@ Page({
         this.setData({
           videoAdLoaded: true,
         });
+        this.updateAdAvailable();
       })
       videoAd.onError((err) => {
         this.setData({
           videoAdLoaded: false,
         });
+        this.updateAdAvailable();
       })
       videoAd.onClose((res) => {
         if (!res.isEnded) {
@@ -132,6 +204,7 @@ Page({
       pictureAd,
       videoAd,
     });
+    this.updateAdAvailable();
   },
 
   // 检查是否配置了徽章
@@ -154,6 +227,9 @@ Page({
     if (!this.jsData.badgeDefMap) {
       this.jsData.badgeDefMap = await loadBadgeDefMap();
       await this.checkBadgeDefEmpty();
+      // 招牌和窗里的扭蛋按实际有的等级来
+      const levels = [...new Set(Object.values(this.jsData.badgeDefMap).map(d => d.level))];
+      this.setData({ lineup: buildLineup(levels), windowCaps: buildWindowCaps(levels) });
     }
     const { result: lastesBadges } = await app.cloud.db.collection("badge").find({
       _openid: this.data.user.openid,
@@ -164,10 +240,10 @@ Page({
     })
 
     if (!lastesBadges.length) {
-      this.setData({
-        userBadges: await loadUserBadge(this.data.user.openid, this.jsData.badgeDefMap),
+      this.setUserBadges(await loadUserBadge(this.data.user.openid, this.jsData.badgeDefMap), {
         freeBadgeLoaded: true,
       });
+      await this.checkDailyLimit();
       return;
     }
 
@@ -178,8 +254,7 @@ Page({
     let nextFreeBadgesHours = parseInt(nextFreeBadgesMins / 60);
     nextFreeBadgesMins = nextFreeBadgesMins % 60;
 
-    this.setData({
-      userBadges: await loadUserBadge(this.data.user.openid, this.jsData.badgeDefMap),
+    this.setUserBadges(await loadUserBadge(this.data.user.openid, this.jsData.badgeDefMap), {
       freeBadgeLoaded: freeBadgeLoaded,
       nextFreeBadgesHours: nextFreeBadgesHours,
       nextFreeBadgesMins: nextFreeBadgesMins,
@@ -218,10 +293,13 @@ Page({
       }
     }
     this.setData({ todayPicCount, todayVideoCount });
+    this.updateAdAvailable();
   },
 
   async tapForGetBadge(e) {
     if (!this.data.freeBadgeLoaded) {
+      const { nextFreeBadgesHours: h, nextFreeBadgesMins: m } = this.data;
+      wx.showToast({ title: `今日已抽，${h} 小时 ${m} 分后再来`, icon: 'none' });
       return;
     }
 
@@ -318,31 +396,15 @@ Page({
     }
   },
 
-  runAni: function () {
-    // 旋转动画
-    this.jsData.rotateCounter++;
-    this.jsData.rotateAnimationObj.rotate(360 * this.jsData.rotateCounter).step();
-    // 震动动画
-    for (let i = 0; i < 10; i++) {
-      this.jsData.shakeAnimationObj.scale(0.96, 0.96).rotate(-3).step();
-      this.jsData.shakeAnimationObj.scale(1.0, 1.0).rotate(+3).step();
-      this.jsData.shakeAnimationObj.rotate(0).step();
-    }
-    this.setData({
-      rotateAnimation: this.jsData.rotateAnimationObj.export(),
-      shakeAnimation: this.jsData.shakeAnimationObj.export()
-    });
-  },
-
   // 展示弹窗
   showBadgeModal(title, tip, badge) {
     const modal = {
       show: true,
       title: title,
-      name: badge.name,
-      img: badge.img,
-      desc: badge.desc,
-      level: badge.level,
+      name: badge.name || '',
+      img: badge.img || '',
+      desc: badge.desc || '',
+      level: badge.level || '',
       tip: tip,
     };
     this.setData({ modal });
@@ -352,29 +414,36 @@ Page({
   tapUserModal(e) {
     const { index } = e.currentTarget.dataset;
     const badge = this.data.userBadges[index];
-    this.showBadgeModal("徽章详情", "获得的徽章请送给心动猫咪哦~", badge);
+    this.showBadgeModal("徽章详情", "在猫猫详情页点「赠予徽章」，就能送给它啦～", badge);
   },
 
   async onModalClose(e) {
-    // 关闭弹窗后，可能还有没展示的
+    // 收起上一颗扭蛋；还有没展示的就接着抽
+    this.setData({ drawPhase: '' });
     await this.startGetBadgeAni();
   },
 
-  // 开始展示抽取徽章的动画，实际上已经抽取完毕
+  // 抽奖动画（结果已经抽好，这里只负责演出来）：
+  // 按钮转一圈、球跟着晃 700ms → 出口掉出一颗等级色的扭蛋 600ms → 落地闪光 → 弹结果卡
   async startGetBadgeAni() {
-    let waittingCount = this.jsData.waitingBadge.length;
-    if (!waittingCount) {
+    if (!this.jsData.waitingBadge.length) {
       return;
     }
-
     const badge = this.jsData.waitingBadge.shift();
-    waittingCount--;
+    const def = this.jsData.badgeDefMap[badge.badgeDef] || {};
+    const left = this.jsData.waitingBadge.length;
 
-    wx.vibrateLong();
-    this.runAni();
-    await sleep(1000);
-    let bottomTips = waittingCount ? `剩余抽取次数${waittingCount}次` : "快去送给心动猫咪吧~";
-    this.showBadgeModal('恭喜获得新徽章', bottomTips, this.jsData.badgeDefMap[badge.badgeDef]);
+    wx.vibrateShort({ type: 'medium' });
+    this.setData({ drawPhase: 'turning', drawLevel: def.level || 'C' });
+    await sleep(700);
+    this.setData({ drawPhase: 'dropping' });
+    await sleep(620);
+    wx.vibrateShort({ type: 'light' });
+    this.setData({ drawPhase: 'landed' });
+    await sleep(320);
+
+    const bottomTips = left ? `还有 ${left} 颗扭蛋，关掉继续抽` : "快去送给心动猫咪吧~";
+    this.showBadgeModal('恭喜获得新徽章', bottomTips, def);
   },
 
   bindInputCode(e) {
