@@ -37,7 +37,7 @@
 <!-- 成就展示位 -->
 <view class="showcase">
   <view class="showcase-header">
-    <view class="showcase-title">我的成就</view>
+    <view class="showcase-title title-with-icon"><text class="iconfont icon-star title-icon"></text>我的成就</view>
     <view class="showcase-actions">
       <view class="showcase-edit" bindtap="openAchvPicker" wx:if="{{showcase.length > 0}}">编辑展示</view>
       <view class="showcase-all" bindtap="toMyAchievement">查看全部</view>

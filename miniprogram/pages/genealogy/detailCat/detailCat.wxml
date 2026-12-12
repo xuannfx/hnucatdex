@@ -81,8 +81,8 @@
       <!-- 基本信息 -->
       <view class="content-card card">
         <view class="card-header">
-          <view class="card-title">
-            <view class="iconfont icon-id"></view>
+          <view class="card-title title-with-icon">
+            <text class="iconfont icon-id title-icon"></text>
             猫猫档案
           </view>
         </view>
@@ -162,8 +162,8 @@
       <!-- 医疗记录 -->
       <view class="content-card card medical-card" wx:if="{{medicalTimeline.length || is_manager}}">
         <view class="card-header">
-          <view class="card-title">
-            <view class="iconfont icon-report-medical"></view>
+          <view class="card-title title-with-icon">
+            <text class="iconfont icon-report-medical title-icon"></text>
             医疗记录
           </view>
           <view class="medical-card-actions">
@@ -191,8 +191,8 @@
       <!-- 徽章口袋 --> 
       <view class="content-card card" wx:if="{{showBadge}}">
         <view class="card-header">
-          <view class="card-title">
-            <view class="iconfont icon-diamond"></view>
+          <view class="card-title title-with-icon">
+            <text class="iconfont icon-diamond title-icon"></text>
             徽章口袋
           </view>
           <view class="badge-btn">
@@ -221,8 +221,8 @@
       <!-- 关系 -->
       <view class="content-card card" wx:if="{{is_manager || (cat.relations && cat.relations.length)}}">
         <view class="card-header">
-          <view class="card-title">
-            <view class="iconfont icon-relation"></view>
+          <view class="card-title title-with-icon">
+            <text class="iconfont icon-relation title-icon"></text>
             猫际关系
           </view>
           <view class="badge-all" bindtap="toRelationGraph">查看图谱</view>

@@ -1,12 +1,12 @@
 <page-nav title="开发团队" />
 <view class="content-page">
   <view class="content-card">
-    <view class="content-title">开发团队</view>
+    <view class="content-title title-with-icon"><text class="iconfont icon-users-plus title-icon"></text>开发团队</view>
     <view class="content-text"><text selectable="{{true}}">{{text_cfg.dev_team.team}}</text></view>
   </view>
 
   <view class="content-card">
-    <view class="content-title">开源代码</view>
+    <view class="content-title title-with-icon"><text class="iconfont icon-code title-icon"></text>开源代码</view>
     <view class="content-text">小程序代码开源啦，用AI快速部署！</view>
     <button class="source-row" bindtap="copyOpenSourceLink" aria-label="复制开源链接">
       <text class="iconfont icon-copy source-copy"></text>
@@ -25,7 +25,7 @@
   </view>
 
   <view class="content-card">
-    <view class="content-title">更新日志</view>
+    <view class="content-title title-with-icon"><text class="iconfont icon-history title-icon"></text>更新日志</view>
     <view class="content-group" wx:for="{{update_log}}" wx:for-item="log" wx:key="version">
       <view class="content-group-heading"><text>{{log.version}}</text><text class="content-note">{{log.time}}</text></view>
       <view class="content-entry content-text" wx:for="{{log.content}}" wx:for-item="entry" wx:key="*this"><text>·</text><text>{{entry}}</text></view>

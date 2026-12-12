@@ -248,9 +248,14 @@
 }
 
 .tip-icon {
+  color: var(--color-text-muted);
   font-size: 80rpx;
   margin-bottom: var(--space-md);
   animation: bounceIn var(--duration-sheet) var(--ease-out) both;
+}
+
+.tip-icon .iconfont {
+  font-size: 80rpx;
 }
 
 .tip-text {

@@ -6,7 +6,7 @@
   <view class="bento-grid">
     <!-- 第一行：总览卡片 - 大卡片 -->
     <view class="content-card bento-card large">
-      <view class="card-title">概览</view>
+      <view class="card-title title-with-icon"><text class="iconfont icon-dashboard title-icon"></text>概览</view>
       <view class="card-content">
         <view class="stat-row">
           <view class="stat-item">
@@ -35,7 +35,7 @@
 
     <!-- 第二行：绝育情况 -->
     <view class="content-card bento-card medium sterilization-card">
-      <view class="card-title">绝育情况</view>
+      <view class="card-title title-with-icon"><text class="iconfont icon-report-medical title-icon"></text>绝育情况</view>
       <view class="card-content">
         <!-- 总体绝育情况 -->
         <view class="progress-container total">
@@ -69,7 +69,7 @@
     <view class="bento-column-container">
       <!-- 本月数据 -->
       <view class="content-card bento-card normal">
-        <view class="card-title">本月数据</view>
+        <view class="card-title title-with-icon"><text class="iconfont icon-calendar-stats title-icon"></text>本月数据</view>
         <view class="card-content">
           <view class="month-stats">
             <view class="month-item">
@@ -99,7 +99,7 @@
       <!-- 最新事件卡片 -->
       <view class="content-card bento-card small">
         <view class="card-title-container">
-          <view class="card-title">最新事件</view>
+          <view class="card-title title-with-icon"><text class="iconfont icon-bell title-icon"></text>最新事件</view>
           <view class="more-button" bindtap="showEventsPopup" wx:if="{{stats.events && stats.events.length > 1}}">更多</view>
         </view>
         <view class="card-content">
@@ -121,7 +121,7 @@
 
     <!-- 第三行：领养情况 -->
     <view class="content-card bento-card normal">
-      <view class="card-title">领养情况</view>
+      <view class="card-title title-with-icon"><text class="iconfont icon-heart-handshake title-icon"></text>领养情况</view>
       <view class="card-content">
         <view class="progress-container">
           <view class="progress-text">
@@ -138,7 +138,7 @@
   
     <!-- 第三行：性别比例 -->
     <view class="content-card bento-card normal">
-      <view class="card-title">性别比例</view>
+      <view class="card-title title-with-icon"><text class="iconfont icon-chart-pie title-icon"></text>性别比例</view>
       <view class="card-content">
         <view class="gender-stats">
           <view class="gender-item">
@@ -162,7 +162,7 @@
 
     <!-- 校区分布 -->
     <view class="content-card bento-card large">
-      <view class="card-title">校区分布</view>
+      <view class="card-title title-with-icon"><text class="iconfont icon-map title-icon"></text>校区分布</view>
       <view class="card-content campus-stats">
         <block wx:for="{{stats.campus}}" wx:key="campus">
           <view class="campus-item">
@@ -176,7 +176,7 @@
 
     <!-- 区域分布详情 -->
     <view class="content-card bento-card large">
-      <view class="card-title">区域分布详情</view>
+      <view class="card-title title-with-icon"><text class="iconfont icon-map-search title-icon"></text>区域分布详情</view>
       <view class="card-content">
         <!-- 校区选择器和排序按钮 -->
         <view class="distribution-header">
@@ -274,7 +274,7 @@
 
     <!-- 花色分布 -->
     <view class="content-card bento-card large">
-      <view class="card-title">花色分布</view>
+      <view class="card-title title-with-icon"><text class="iconfont icon-chart-bar title-icon"></text>花色分布</view>
       <view class="card-content colour-stats">
         <block wx:for="{{stats.colour}}" wx:key="colour">
           <view class="colour-item">

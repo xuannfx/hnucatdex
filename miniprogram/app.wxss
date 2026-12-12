@@ -107,6 +107,7 @@ page {
 
 @import '/packages/weui/weui-wxss/dist/style/weui.wxss';
 @import "./pages/public/wxss/iconfont.wxss";
+@import "./pages/public/wxss/titleIcon.wxss";
 
 /* 文字样式：字号、字重、行高、字距成套使用。 */
 .t-large-title { font-size: var(--font-size-large-title); font-weight: 700; line-height: var(--leading-tight); letter-spacing: var(--tracking-large); }

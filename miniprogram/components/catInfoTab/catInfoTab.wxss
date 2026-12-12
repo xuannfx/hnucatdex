@@ -1,3 +1,4 @@
+@import "/pages/public/wxss/titleIcon.wxss";
 /* 猫咪信息编辑区域 */
 @import "../../pages/public/wxss/iconfont.wxss";
 

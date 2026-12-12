@@ -39,7 +39,7 @@ module.exports = {
       </view>
       <view class="form-section">
         <view class="section-heading">
-          <view class="section-title">拍摄位置</view>
+          <view class="section-title title-with-icon"><text class="iconfont icon-map-pin title-icon"></text>拍摄位置</view>
           <button class="location-clear" wx:if="{{location}}" bindtap="clearLocation">清除</button>
         </view>
         <view class="form-actions">
@@ -49,7 +49,7 @@ module.exports = {
         <view class="field-hint" wx:if="{{location}}">已选位置：{{fmt.fixed6(location.latitude)}}, {{fmt.fixed6(location.longitude)}}</view>
       </view>
       <view class="form-section" hidden="{{!photos || photos.length < 2}}">
-        <view class="section-title">统一设置</view>
+        <view class="section-title title-with-icon"><text class="iconfont icon-adjust-horizontal title-icon"></text>统一设置</view>
         <view class="field-label">拍摄日期</view>
         <picker mode="date" fields="day" bindchange="setAllDate" start="{{birth_date || '2008-01-01'}}" end="{{now_date}}"><view class="field-picker">{{set_all.shooting_date || '选择拍摄日期'}}<view class="picker-arrow"></view></view></picker>
         <view class="field-label spaced-label">拍摄者（选填）</view>

@@ -1,7 +1,7 @@
 <page-nav title="投喂罐头" />
 <view class="content-page">
   <view class="content-card">
-    <view class="content-title">{{text_cfg.reward.reward_tip_title}}</view>
+    <view class="content-title title-with-icon"><text class="iconfont icon-redpacket title-icon"></text>{{text_cfg.reward.reward_tip_title}}</view>
     <view class="content-text"><text wx:if="{{canReward !== false}}">{{text_cfg.reward.reward_tip}}</text><text wx:else>暂时无法投喂！感谢您对本小程序的帮助与支持！
 喵(^･ｪ･^)</text></view>
     <view class="card-actions reward-actions" wx:if="{{canReward}}">
@@ -10,7 +10,7 @@
     </view>
   </view>
 
-  <view class="content-title">投喂记录</view>
+  <view class="content-title title-with-icon"><text class="iconfont icon-list-details title-icon"></text>投喂记录</view>
   <view class="content-note reward-note">{{text_cfg.reward.reward_count_tip}}</view>
   <view class="content-card" wx:if="{{rewardLoading}}"><view class="content-note">正在加载投喂记录…</view></view>
   <view class="content-card" wx:elif="{{rewardLoadError}}">

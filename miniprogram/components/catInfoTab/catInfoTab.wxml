@@ -7,8 +7,8 @@
   <!-- 基本信息卡片 -->
   <view class="form-section">
     <view class="card-header">
-      <view class="section-title">
-        <text>基本信息</text>
+      <view class="section-title title-with-icon">
+        <text class="iconfont icon-id title-icon"></text><text>基本信息</text>
       </view>
     </view>
     <view class="card-body">
@@ -47,8 +47,8 @@
   <!-- 外貌特征卡片 -->
   <view class="form-section">
     <view class="card-header">
-      <view class="section-title">
-        <text>外貌特征</text>
+      <view class="section-title title-with-icon">
+        <text class="iconfont icon-eye title-icon"></text><text>外貌特征</text>
       </view>
     </view>
     <view class="card-body">
@@ -82,8 +82,8 @@
   <!-- 性格和习性卡片 -->
   <view class="form-section">
     <view class="card-header">
-      <view class="section-title">
-        <text>性格和习性</text>
+      <view class="section-title title-with-icon">
+        <text class="iconfont icon-heart title-icon"></text><text>性格和习性</text>
       </view>
     </view>
     <view class="card-body">
@@ -102,8 +102,8 @@
   <!-- 状态信息卡片 -->
   <view class="form-section">
     <view class="card-header">
-      <view class="section-title">
-        <text>状态信息</text>
+      <view class="section-title title-with-icon">
+        <text class="iconfont icon-flag title-icon"></text><text>状态信息</text>
       </view>
     </view>
     <view class="card-body">
@@ -146,8 +146,8 @@
 
   <view class="form-section" wx:if="{{cat._id}}">
     <view class="card-header">
-      <view class="section-title">
-        <text>其他操作</text>
+      <view class="section-title title-with-icon">
+        <text class="iconfont icon-ellipsis title-icon"></text><text>其他操作</text>
       </view>
     </view>
     <view class="card-body">
@@ -160,8 +160,8 @@
   <!-- 照片 -->
   <view class="form-section" wx:if="{{cat._id && photo.length > 0}}">
     <view class="card-header">
-      <view class="section-title">
-        <text>猫猫照片</text>
+      <view class="section-title title-with-icon">
+        <text class="iconfont icon-photo title-icon"></text><text>猫猫照片</text>
       </view>
     </view>
     <view class="card-body">

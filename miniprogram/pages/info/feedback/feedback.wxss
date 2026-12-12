@@ -10,29 +10,9 @@ page {
   padding: var(--space-md) var(--space-lg)
     calc(var(--space-lg) + env(safe-area-inset-bottom));
 }
-.card-heading {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  margin-bottom: var(--space-md);
-}
-.card-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 64rpx;
-  height: 64rpx;
-  border-radius: var(--radius-lg);
-  background: var(--color-primary-light);
-  color: var(--color-primary-text);
-}
-.card-icon .iconfont {
-  font-size: 36rpx;
-  line-height: 1;
-}
 .card-title {
   min-width: 0;
+  margin-bottom: var(--space-md);
   color: var(--color-black-light);
   font-size: var(--font-size-section);
   font-weight: 600;
@@ -54,10 +34,6 @@ page {
   flex: 1;
   min-width: 0;
   width: 0;
-}
-.contact-icon {
-  background: var(--color-gray-light);
-  color: var(--color-black-min);
 }
 .contact-description {
   display: block;

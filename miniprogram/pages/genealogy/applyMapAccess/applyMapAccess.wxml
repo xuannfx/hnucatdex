@@ -49,7 +49,7 @@
     <block wx:else>
       <!-- 申请条件 -->
       <view class="form-section requirement-box">
-        <view class="section-title">申请条件</view>
+        <view class="section-title title-with-icon"><text class="iconfont icon-checklist title-icon"></text>申请条件</view>
         <view class="req-desc">至少发布过 {{minRequired}} 条便利贴或照片</view>
         <view class="req-stats">
           <text>你已发布 {{photoCount}} 张照片，{{commentCount}} 条便利贴，共 {{photoCount + commentCount}} 条</text>
@@ -64,13 +64,13 @@
 
       <!-- 自动通过规则 -->
       <view class="form-section auto-pass-box {{autoPass ? 'active' : ''}}" wx:if="{{autoPass}}">
-        <view class="section-title">🎉 自动通过</view>
+        <view class="section-title title-with-icon"><text class="iconfont icon-circle-check title-icon"></text>自动通过</view>
         <view class="auto-pass-desc">
           你已发布 {{photoCount + commentCount}} 条内容（≥ {{autoPassCount}} 条），提交申请后将自动通过，无需等待审核！
         </view>
       </view>
       <view class="form-section auto-pass-box" wx:elif="{{photoCount + commentCount > 0 && photoCount + commentCount < autoPassCount}}">
-        <view class="section-title">💡 快速通过提示</view>
+        <view class="section-title title-with-icon"><text class="iconfont icon-bulb title-icon"></text>快速通过提示</view>
         <view class="auto-pass-desc">
           再发布 {{autoPassCount - (photoCount + commentCount)}} 条内容即可自动获得喵地图权限，无需等待审核
         </view>

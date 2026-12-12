@@ -1,7 +1,7 @@
 <view class="page overview">
   <view class="footprint-section">
     <view class="section-head">
-      <view class="section-title">我拍的照片</view>
+      <view class="section-title title-with-icon"><text class="iconfont icon-photo title-icon"></text>我拍的照片</view>
       <button class="view-all" bindtap="openList" data-type="photos">查看全部</button>
     </view>
     <view class="stats-bar" wx:if="{{photoStats}}">已拍 <text class="stats-number">{{photoStats.total}}</text> 张照片 <text class="stats-separator">·</text> 精选 <text class="stats-number">{{photoStats.best}}</text> 张</view>
@@ -23,7 +23,7 @@
 
   <view class="footprint-section">
     <view class="section-head">
-      <view class="section-title">我的便利贴</view>
+      <view class="section-title title-with-icon"><text class="iconfont icon-notes title-icon"></text>我的便利贴</view>
       <button class="view-all" bindtap="openList" data-type="comments">查看全部</button>
     </view>
     <view class="page-state" wx:if="{{commentsLoading && displayComments.length === 0}}">加载中...</view>
@@ -36,7 +36,7 @@
 
   <view class="footprint-section">
     <view class="section-head">
-      <view class="section-title">拍过的猫咪</view>
+      <view class="section-title title-with-icon"><text class="iconfont icon-paw-print title-icon"></text>拍过的猫咪</view>
       <button class="view-all" bindtap="openList" data-type="cats">查看全部</button>
     </view>
     <view class="page-state" wx:if="{{catsLoading && displayCats.length === 0}}">加载中...</view>

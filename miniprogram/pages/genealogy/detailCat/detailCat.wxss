@@ -289,11 +289,6 @@ swiper-item image {
   font-weight: 600;
 }
 
-.card-title .iconfont {
-  font-size: 40rpx;
-  color: var(--color-primary);
-  margin-right: var(--space-xs);
-}
 
 .details .item {
   width: 30%;

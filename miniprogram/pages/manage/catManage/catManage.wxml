@@ -89,7 +89,7 @@
 
   <!-- 提示信息 -->
   <view class="tips" wx:if="{{!selectedCat && !isNewMode}}">
-    <view class="tip-icon">🔍</view>
+    <view class="tip-icon"><text class="iconfont icon-search"></text></view>
     <view class="tip-text">选择猫猫</view>
   </view>
 </view>
