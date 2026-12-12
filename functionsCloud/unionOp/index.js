@@ -10,6 +10,8 @@ const getMpCodeHandler = require('./getMpCode.js')
 const managePhotoHandler = require('./managePhoto.js')
 const updateCatHandler = require('./updateCat.js')
 const getBadgeHandler = require('./getBadge.js')
+const getBadgeProbsHandler = require('./getBadgeProbs.js')
+const setBadgeWeightsHandler = require('./setBadgeWeights.js')
 const giveBadgeHandler = require('./giveBadge.js')
 const getUserStatsHandler = require('./getUserStats.js')
 const updateCatRatingHandler = require('./updateCatRating.js')
@@ -61,7 +63,9 @@ const {
 //       op=sendcode（带图答案发邮箱验证码），register 改成带 email + code
 // v1.34 friendLinkOp 新增 op=version：关于页读线上最新版本（公开，不写库）
 // v1.35 medicalOp 删除照片只清理本猫目录下的文件
-const FUNCTION_VERSION = 'v1.35'
+// v1.36 徽章抽取概率改存 setting.badge_weights（默认 S1/A9/B30/C60）：新增 getBadgeProbs（公开只读，
+//       返回实际生效的概率）和 setBadgeWeights（管理员 ≥2 保存，合计 100、无徽章等级须为 0），getBadge 读同一份配置
+const FUNCTION_VERSION = 'v1.36'
 
 const actionMap = {
     curdOp: curdOpHandler,
@@ -75,6 +79,8 @@ const actionMap = {
     managePhoto: managePhotoHandler,
     updateCat: updateCatHandler,
     getBadge: getBadgeHandler,
+    getBadgeProbs: getBadgeProbsHandler,
+    setBadgeWeights: setBadgeWeightsHandler,
     giveBadge: giveBadgeHandler,
     getUserStats: getUserStatsHandler,
     updateCatRating: updateCatRatingHandler,
@@ -115,6 +121,7 @@ const PUBLIC_ACTIONS = {
     getCatLocations: true,
     getCatTrajectory: true,
     getAchievementRank: true,
+    getBadgeProbs: true,
     getTempCOS: true,
     getURL: true,
 }
