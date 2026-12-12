@@ -274,11 +274,6 @@ scroll-view {
   padding: var(--space-lg) var(--space-lg) var(--space-lg);
 }
 
-.card .hoverInfo {
-  background-color: var(--color-gray-light);
-  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
-}
-
 .iconfont {
   font-size: 25rpx;
   margin-right: var(--space-xs);

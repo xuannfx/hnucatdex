@@ -641,7 +641,7 @@ swiper-item image {
 }
 .relation-block.tap,
 .badge-item.tap {
-  background-color: var(--color-gray-light);
+  background-color: var(--color-press);
 }
 /* 关系和徽章两行同一套尺寸：圆 110rpx、小标、名字 24rpx */
 .relation-cat-avatar {

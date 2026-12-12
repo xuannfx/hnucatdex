@@ -333,6 +333,23 @@ page {
   text-align: center;
 }
 
-.menu-item:active { background: var(--color-gray-light); }
+.menu-item { z-index: 0; }
+/* 按下：行内缩进一圈的圆角浅底，不贴卡片边，避免整行变成页面底色、像卡片被切开 */
+.menu-item::before {
+  content: "";
+  position: absolute;
+  top: 4rpx;
+  bottom: 4rpx;
+  left: var(--space-sm);
+  right: var(--space-sm);
+  z-index: -1;
+  border-radius: var(--radius-lg);
+  background-color: transparent;
+  transition: background-color var(--duration-fast) ease;
+}
+.menu-item:active::before {
+  background-color: var(--color-press);
+  transition-duration: 0ms;
+}
 .right-arrow .iconfont { margin: 0; font-size: 28rpx; color: var(--color-gray-max); }
 

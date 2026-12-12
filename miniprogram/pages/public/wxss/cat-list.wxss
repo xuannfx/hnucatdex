@@ -72,7 +72,7 @@
 
 /* 整行按下只换底色、不缩放：宽行缩放会显得整块在晃 */
 .press-row-hover {
-  background-color: var(--color-gray-light);
+  background-color: var(--color-press);
   transition-duration: 0ms;
 }
 

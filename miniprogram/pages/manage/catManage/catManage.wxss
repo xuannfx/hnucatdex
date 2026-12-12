@@ -208,7 +208,7 @@
 }
 
 .search-cat:active {
-  background-color: var(--color-gray-light);
+  background-color: var(--color-press);
 }
 
 .search-cat-avatar {

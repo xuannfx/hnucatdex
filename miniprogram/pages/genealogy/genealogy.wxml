@@ -163,7 +163,7 @@
         </view>
       </view>
 
-      <view class='info' hover-class="hoverInfo">
+      <view class='info'>
         <view class='line' wx:if="{{item.birthday}}">
           <view class='iconfont icon-clock'></view>
           <text>{{item.birthday}}</text>
