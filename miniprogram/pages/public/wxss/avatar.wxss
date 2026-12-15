@@ -1,0 +1,53 @@
+/* 头像兜底：没有照片的猫、没有头像的人。字从 utils/avatar.wxs 取（猫跳过「小大阿老」前缀，人的默认昵称返回空）。
+   尺寸、圆角、字号都由使用处的头像类给，这里只管颜色和居中；使用处别再给兜底元素设 background，会盖掉这里的底色。
+   猫：暖墨实心底白字；人：浅灰底深字。猫和人同屏时（留言、排行）看底色就分得开。 */
+.cat-avatar-initial,
+.user-avatar-initial,
+.user-avatar-silhouette {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  overflow: hidden;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* 带上元素名提高优先级：使用处的头像类常给图片设了占位底色，同名类会盖掉这里 */
+view.cat-avatar-initial {
+  background: var(--color-primary);
+  color: var(--color-text-onPrimary);
+}
+
+view.user-avatar-initial {
+  background: var(--color-gray-normal);
+  color: var(--color-black-min);
+}
+
+/* 没设昵称的人：浅灰底上一个圆头加半圆肩膀。临时用 CSS 画，图标字体加了 user 图标后换掉 */
+view.user-avatar-silhouette {
+  position: relative;
+  background: var(--color-gray-normal);
+}
+
+.user-avatar-silhouette::before,
+.user-avatar-silhouette::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  border-radius: 50%;
+  background: var(--color-gray-dark);
+  transform: translateX(-50%);
+}
+
+.user-avatar-silhouette::before {
+  top: 22%;
+  width: 34%;
+  height: 34%;
+}
+
+.user-avatar-silhouette::after {
+  top: 62%;
+  width: 64%;
+  height: 64%;
+}

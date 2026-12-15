@@ -1,3 +1,4 @@
+<wxs module="av" src="../../../utils/avatar.wxs" />
 <!--pages/manage/checkComment/checkComment.wxml-->
 
 <page-nav title="便利贴审核" />
@@ -23,7 +24,9 @@
           <text class="review-state">{{item.mark === 'delete' ? '已标记删除' : item.mark === 'pass' ? '已标记通过' : '待标记'}}</text>
         </view>
         <view class='review-meta user-info'>
-          <image mode='aspectFill' src='{{item.userInfo.avatarUrl}}' bindtap='openBigPhoto' data-pid='{{item.userInfo.avatarUrl}}' class="user-avatar"></image>
+          <image wx:if="{{item.userInfo.avatarUrl}}" class="user-avatar" src="{{item.userInfo.avatarUrl}}" mode="aspectFill" bindtap="openBigPhoto" data-pid="{{item.userInfo.avatarUrl}}" />
+          <view wx:elif="{{av.user(item.userInfo.nickName)}}" class="user-avatar user-avatar-initial">{{av.user(item.userInfo.nickName)}}</view>
+          <view wx:else class="user-avatar user-avatar-silhouette"></view>
           <text>{{item.userInfo.nickName || '-'}}</text>
           <text>{{item.datetime}}</text>
         </view>

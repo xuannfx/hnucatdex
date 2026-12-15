@@ -1,10 +1,11 @@
+<wxs module="av" src="../../utils/avatar.wxs" />
 <!--pages/followFeed/followFeed.wxml-->
 
 <!-- 推荐卡片：头像、名字、推荐理由（图标 + 短词）、关注按钮。顶部横滑条和新用户的整块推荐共用 -->
 <template name="rec-card">
   <view class="rec-card {{item.to_star ? 'is-star' : ''}}" data-cat_id="{{item._id}}" bindtap="toCat" hover-class="rec-card-hover">
     <image wx:if="{{item.avatar}}" class="rec-avatar" mode="aspectFill" src="{{item.avatar.photo_compressed || item.avatar.photo_id}}" lazy-load="true"></image>
-    <image wx:else class="rec-avatar" mode="aspectFill" src="/pages/public/images/info/btn/cat_head.png" lazy-load="true"></image>
+    <view wx:else class="rec-avatar cat-avatar-initial">{{av.cat(item.name)}}</view>
     <view class="rec-name">{{item.name}}</view>
     <view class="rec-reason"><text wx:if="{{item.reasonIcon}}" class="iconfont {{item.reasonIcon}}"></text><text class="rec-reason-text">{{item.reasonText}}</text></view>
     <view class="form-button compact rec-btn {{item.followed ? 'done' : 'primary'}}"
@@ -29,7 +30,8 @@
             <image class="gradientBorder {{item.showAnimation ? 'scale' : ''}}" src="{{item.svgImg}}" lazy-load="true"/>
             <view class="cat-avatar">
               <view class="scale-avatar {{item.showAnimation ? 'scale' : ''}}">
-                <image class="avatar" src="{{item.avatar.photo_compressed || item.avatar.photo_id}}" mode="aspectFill" lazy-load="true"/>
+                <image wx:if="{{item.avatar.photo_compressed || item.avatar.photo_id}}" class="avatar" src="{{item.avatar.photo_compressed || item.avatar.photo_id}}" mode="aspectFill" lazy-load="true"/>
+                <view wx:else class="avatar cat-avatar-initial story-initial">{{av.cat(item.name)}}</view>
               </view>
             </view>
           </view>
@@ -59,7 +61,8 @@
     <view wx:if="{{feedItem.dtype == 'photo'}}" class="photo-block">
       <view class="cat-info" bind:tap="toCat" data-cat_id='{{feedItem.cat._id}}'>
         <view class="cat-avatar">
-          <image class="avatar" src="{{feedItem.cat.avatar.photo_compressed || feedItem.cat.avatar.photo_id}}" mode='aspectFill' lazy-load="true"></image>
+          <image wx:if="{{feedItem.cat.avatar.photo_compressed || feedItem.cat.avatar.photo_id}}" class="avatar" src="{{feedItem.cat.avatar.photo_compressed || feedItem.cat.avatar.photo_id}}" mode='aspectFill' lazy-load="true"></image>
+          <view wx:else class="avatar cat-avatar-initial feed-initial">{{av.cat(feedItem.cat.name)}}</view>
         </view>
         <view class="cat-name">
           <text>{{feedItem.cat.name || '-'}}</text>
@@ -93,8 +96,9 @@
       <view class="photo-by">
         <view class="user-info">
           <view class="user-avatar">
-            <image wx:if="{{feedItem.items[0].userInfo}}" src="{{feedItem.items[0].userInfo.avatarUrl}}" mode="aspectFit" lazy-load="true"></image>
-            <image wx:else class="avatar" src="/pages/public/images/app_logo.png" mode="aspectFit" lazy-load="true"></image>
+            <image wx:if="{{feedItem.items[0].userInfo.avatarUrl}}" src="{{feedItem.items[0].userInfo.avatarUrl}}" mode="aspectFill" lazy-load="true"></image>
+            <view wx:elif="{{av.user(feedItem.items[0].userInfo.nickName)}}" class="user-avatar-fill user-avatar-initial">{{av.user(feedItem.items[0].userInfo.nickName)}}</view>
+            <view wx:else class="user-avatar-fill user-avatar-silhouette"></view>
           </view>
           <view class="username">{{feedItem.items[0].userInfo ? feedItem.items[0].userInfo.nickName : '-'}}</view>
         </view>
@@ -109,7 +113,8 @@
       
       <view class="cat-info" bind:tap="toCat" data-cat_id='{{feedItem.cat._id}}'>
         <view class="cat-avatar">
-          <image class="avatar" src="{{feedItem.cat.avatar.photo_compressed || feedItem.cat.avatar.photo_id}}" mode='aspectFill' lazy-load="true"></image>
+          <image wx:if="{{feedItem.cat.avatar.photo_compressed || feedItem.cat.avatar.photo_id}}" class="avatar" src="{{feedItem.cat.avatar.photo_compressed || feedItem.cat.avatar.photo_id}}" mode='aspectFill' lazy-load="true"></image>
+          <view wx:else class="avatar cat-avatar-initial feed-initial">{{av.cat(feedItem.cat.name)}}</view>
         </view>
         <view class="cat-name">
           <text>{{feedItem.cat.name || '-'}}</text>
@@ -170,7 +175,8 @@
     <view class="menu-item menu-avatar">
       <view class="cat-avatar-wrapper">
         <view class="cat-avatar">
-          <image class="avatar" src="{{selectedCat.avatar.photo_compressed || selectedCat.avatar.photo_id}}" mode="aspectFill" lazy-load="true"/>
+          <image wx:if="{{selectedCat.avatar.photo_compressed || selectedCat.avatar.photo_id}}" class="avatar" src="{{selectedCat.avatar.photo_compressed || selectedCat.avatar.photo_id}}" mode="aspectFill" lazy-load="true"/>
+          <view wx:else class="avatar cat-avatar-initial story-initial">{{av.cat(selectedCat.name)}}</view>
         </view>
       </view>
     </view>

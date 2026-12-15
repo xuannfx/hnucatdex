@@ -1,10 +1,13 @@
+<wxs module="av" src="../../../utils/avatar.wxs" />
 <page-nav title="个人主页" scrolled="{{navScrolled}}" />
 
 <view class="content">
   <view class="profile-card content-card">
     <view class="user-container">
       <view class="avatar-container">
-        <image class="avatar" src="{{user.userInfo.avatarUrl || defaultAvatarUrl}}" mode="aspectFill"></image>
+        <image wx:if="{{user.userInfo.avatarUrl}}" class="avatar" src="{{user.userInfo.avatarUrl}}" mode="aspectFill" />
+        <view wx:elif="{{av.user(user.userInfo.nickName)}}" class="avatar user-avatar-initial">{{av.user(user.userInfo.nickName)}}</view>
+        <view wx:else class="avatar user-avatar-silhouette"></view>
       </view>
       <view class="userName-container">
         <text class="user-name">{{user.userInfo.nickName}}</text>

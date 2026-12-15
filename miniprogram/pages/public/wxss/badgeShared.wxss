@@ -1,3 +1,4 @@
+@import "./avatar.wxss";
 /* 徽章相关页面的公共样式：徽章口袋、赠予记录、猫的徽章口袋共用。
  * ① 徽章网格：按等级分组，三列，大图 + 名字，多于 1 枚时右下角「×n」角标；
  * ② 聚合行：头像 + 名字 + 一行小字，右边并排几枚徽章小图，放不下收成「+n」；
@@ -226,3 +227,6 @@
   font-weight: 700;
 }
 
+/* 没有照片的猫、没有头像的人：名字字头（颜色见 public/wxss/avatar.wxss） */
+.agg-avatar.cat-avatar-initial,
+.agg-avatar.user-avatar-initial { font-size: 38rpx; }

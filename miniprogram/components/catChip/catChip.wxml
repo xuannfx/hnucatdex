@@ -1,9 +1,10 @@
+<wxs module="av" src="../../utils/avatar.wxs" />
 <!-- 一只与多只共用一套外观，靠箭头方向区分：向右是直接跳转，向下是展开再选 -->
 <template name="chip-body">
   <view class="cat-chip-avatars">
     <block wx:for="{{stack}}" wx:key="_id">
       <image wx:if="{{item.avatar}}" class="cat-chip-avatar cat-chip-photo" mode="aspectFill" src="{{item.avatar}}" />
-      <view wx:else class="cat-chip-avatar cat-avatar-initial cat-chip-initial">{{item.initial}}</view>
+      <view wx:else class="cat-chip-avatar cat-avatar-initial cat-chip-initial">{{av.cat(item.name)}}</view>
     </block>
   </view>
   <text class="cat-chip-name">{{label}}</text>

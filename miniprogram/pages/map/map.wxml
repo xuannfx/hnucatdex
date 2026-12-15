@@ -89,11 +89,11 @@ module.exports = {
         </view>
       </view>
 
-      <!-- 猫头像预览 -->
-      <view class="detail-photo-wrap">
+      <!-- 猫的照片；没有照片就不留这块（名字已在卡片标题里） -->
+      <view class="detail-photo-wrap" wx:if="{{currentCat.avatarUrl}}">
         <image
           class="detail-photo {{photoPanDistance > 0 ? 'pan-animate' : ''}}"
-          src="{{currentCat.avatarUrl || '/pages/public/images/info/default_avatar.png'}}"
+          src="{{currentCat.avatarUrl}}"
           mode="widthFix"
           bindload="onPhotoLoad"
           bindtap="previewPhoto"

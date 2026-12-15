@@ -1,3 +1,4 @@
+<wxs module="av" src="../../../../utils/avatar.wxs" />
 <page-nav title="{{navTitle || '徽章口袋'}}" />
 <!-- 猫的徽章口袋：收到了哪些徽章（三列网格），是谁送的（按人聚合） -->
 <view class="detail-page">
@@ -22,7 +23,9 @@
   <view class="content-card giver-card" wx:if="{{givers.length}}">
     <view class="content-title title-with-icon giver-title"><text class="iconfont icon-users-plus title-icon"></text>送徽章的喵友</view>
     <view class="agg-row" wx:for="{{givers}}" wx:key="openid">
-      <image class="agg-avatar" src="{{item.avatar || defaultAvatar}}" mode="aspectFill" />
+      <image wx:if="{{item.avatar}}" class="agg-avatar" src="{{item.avatar}}" mode="aspectFill" />
+      <view wx:elif="{{av.user(item.name)}}" class="agg-avatar user-avatar-initial">{{av.user(item.name)}}</view>
+      <view wx:else class="agg-avatar user-avatar-silhouette"></view>
       <view class="agg-main">
         <view class="agg-name">{{item.name}}<text class="me-tag" wx:if="{{item.isMe}}">我</text></view>
         <view class="agg-sub">{{item.count}} 枚 · {{item.lastDate}}</view>

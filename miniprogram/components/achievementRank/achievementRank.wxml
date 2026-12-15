@@ -1,3 +1,4 @@
+<wxs module="av" src="../../utils/avatar.wxs" />
 <!--components/achievementRank/achievementRank.wxml-->
 <view class="leaderboard-section">
   <view class="content-card" wx:if="{{profileLoaded && !hasProfile}}">
@@ -11,7 +12,9 @@
         <view class="leaderboard-summary-status" wx:else>{{myCount > 0 ? '200名外' : '未上榜'}}</view>
       </view>
       <view class="leaderboard-summary-cell center">
-        <image class="leaderboard-summary-avatar" mode="aspectFill" src="{{myAvatarUrl}}"></image>
+        <image wx:if="{{myAvatarUrl}}" class="leaderboard-summary-avatar" src="{{myAvatarUrl}}" mode="aspectFill" />
+        <view wx:elif="{{av.user(myName)}}" class="leaderboard-summary-avatar user-avatar-initial">{{av.user(myName)}}</view>
+        <view wx:else class="leaderboard-summary-avatar user-avatar-silhouette"></view>
         <view class="leaderboard-summary-name">{{myName}}</view>
       </view>
       <view class="leaderboard-summary-cell">
@@ -27,7 +30,9 @@
       <view class="leaderboard-order">{{item.rank}}</view>
       <view class="leaderboard-avatar-wrap">
         <view class="leaderboard-avatar-inner">
-          <image class="leaderboard-avatar" src="{{item.avatarUrl}}" mode="aspectFill" lazy-load="true"></image>
+          <image wx:if="{{item.avatarUrl}}" class="leaderboard-avatar" src="{{item.avatarUrl}}" mode="aspectFill" lazy-load="true" />
+          <view wx:elif="{{av.user(item.nickName)}}" class="leaderboard-avatar user-avatar-initial">{{av.user(item.nickName)}}</view>
+          <view wx:else class="leaderboard-avatar user-avatar-silhouette"></view>
           <image wx:if="{{item.rank <= 3}}" class="leaderboard-medal" mode="aspectFit" src="/pages/public/images/info/rank/{{item.rank}}.png"></image>
         </view>
       </view>

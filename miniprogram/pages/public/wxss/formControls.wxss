@@ -1,6 +1,7 @@
 @import "/pages/public/wxss/tag.wxss";
 @import "./button.wxss";
 @import "./card.wxss";
+@import "/pages/public/wxss/avatar.wxss";
 
 .retry-button {
   margin-top: var(--space-md);
@@ -332,3 +333,6 @@
   font-size: var(--font-size-footnote);
   line-height: 1.6;
 }
+
+/* 没有头像的人：昵称字头，没有昵称是人形剪影（颜色见 public/wxss/avatar.wxss） */
+.context-avatar.user-avatar-initial { font-size: 28rpx; }

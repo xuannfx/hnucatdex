@@ -13,7 +13,6 @@ Page({
     givers: [],     // 送徽章的喵友：按人聚合，最近送过的在前
     totalCount: 0,
     userOpenid: '',
-    defaultAvatar: '/pages/public/images/system/user.png',
     modal: { show: false, title: '', name: '', img: '', desc: '', tip: '', level: '' },
   },
 

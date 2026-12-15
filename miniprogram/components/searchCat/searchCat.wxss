@@ -48,3 +48,5 @@
   font-size: var(--font-size-subhead);
 }
 
+/* 没有照片的猫：名字字头（颜色见 public/wxss/avatar.wxss） */
+.search-cat-avatar.cat-avatar-initial { font-size: 26rpx; }

@@ -1,0 +1,55 @@
+// 头像字头：没有照片的猫、没有头像的人，都显示名字里的一个字（见 pages/public/wxss/avatar.wxss）。
+// 画布上用的 JS 版在 utils/avatar.js，改规则两边一起改。
+// 猫：中文猫名常以「小 / 大 / 阿 / 老」开头（线上约 1/5），取这个字会一排都一样，所以跳过前缀取下一个字。
+// 人：昵称可能是 emoji、英文；没设昵称的默认名（猫友、微信用户）显示一样的字没有区分作用，返回空串，
+//     由使用处退回人形剪影。
+
+var CAT_PREFIX = '小大阿老';
+// 默认昵称，以及各页面给没有昵称的人写的占位名
+var USER_DEFAULT_NAMES = ['猫友', '喵友', '微信用户', '匿名', '匿名用户', '匿名猫友'];
+
+// WXS 只支持很少的内建方法（没有十六进制字面量、正则字面量，String() / trim() 也不可靠），
+// 下面都用最基础的写法
+
+// 空白字符：空格、制表、换行、全角空格
+function isBlank(ch) {
+  return ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r' || ch === '\u3000';
+}
+
+// 按完整字符拆开并去掉空白：emoji 等占两个 UTF-16 码元，按码元切会切出半个字符
+function chars(value) {
+  var out = [];
+  var s = value ? value + '' : '';
+  for (var i = 0; i < s.length; i++) {
+    var code = s.charCodeAt(i);
+    var ch;
+    // 高位代理 0xD800–0xDBFF，写成十进制
+    if (code >= 55296 && code <= 56319 && i + 1 < s.length) {
+      ch = s.substring(i, i + 2);
+      i++;
+    } else {
+      ch = s.charAt(i);
+    }
+    if (!isBlank(ch)) out.push(ch);
+  }
+  return out;
+}
+
+function cat(name) {
+  var list = chars(name);
+  if (!list.length) return '';
+  var pick = list[0];
+  if (list.length >= 2 && CAT_PREFIX.indexOf(list[0]) !== -1) pick = list[1];
+  return pick.toUpperCase();
+}
+
+function user(nickName) {
+  var list = chars(nickName);
+  if (!list.length || USER_DEFAULT_NAMES.indexOf(list.join('')) !== -1) return '';
+  return list[0].toUpperCase();
+}
+
+module.exports = {
+  cat: cat,
+  user: user,
+};

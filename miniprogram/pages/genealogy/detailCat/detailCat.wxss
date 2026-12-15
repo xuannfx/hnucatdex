@@ -2,6 +2,7 @@
 @import "/pages/public/wxss/card.wxss";
 @import "/pages/public/wxss/button.wxss";
 @import "/pages/public/wxss/formControls.wxss";
+@import "/pages/public/wxss/avatar.wxss";
 page {
   height: 100%;
   overflow: hidden;
@@ -1073,3 +1074,7 @@ one-rating-title {
 .badge-item-medal .badge-item-avatar {
   display: block;
 }
+
+/* 没有照片的猫：名字字头（颜色见 public/wxss/avatar.wxss） */
+.relation-cat-avatar.cat-avatar-initial { font-size: 46rpx; }
+.big-header .avatar.cat-avatar-initial { font-size: 30rpx; }

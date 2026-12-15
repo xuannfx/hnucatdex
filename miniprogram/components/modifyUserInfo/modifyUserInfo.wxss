@@ -1,5 +1,6 @@
 @import "/pages/public/wxss/formControls.wxss";
 @import "/pages/public/wxss/iconfont.wxss";
+@import "/pages/public/wxss/avatar.wxss";
 
 .avatar-wrapper::after {
   border: none;
@@ -64,3 +65,6 @@
   font-size: var(--font-size-subhead);
   text-align: center;
 }
+
+/* 没有头像的人：昵称字头，没有昵称是人形剪影（颜色见 public/wxss/avatar.wxss） */
+.avatar.user-avatar-initial { font-size: 50rpx; }

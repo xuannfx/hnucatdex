@@ -1,3 +1,4 @@
+<wxs module="av" src="../../../../../../utils/avatar.wxs" />
 <page-nav title="赠予记录" />
 
 <!-- 按猫聚合：送给了谁、各送了多少。最近送过的猫排在最前，点一行进猫的详情 -->
@@ -6,7 +7,10 @@
 
   <view class="history-card" wx:if="{{groups.length}}">
     <view class="agg-row" wx:for="{{groups}}" wx:key="catId" hover-class="agg-row-hover" bindtap="toCat" data-id="{{item.catId}}">
-      <image class="agg-avatar" src="{{avatarMap[item.catId] || defaultAvatar}}" mode="aspectFill" />
+      <!-- 头像还没取回来时（undefined）只留灰底，取回后有照片显示照片、没照片（''）显示字头 -->
+      <image wx:if="{{avatarMap[item.catId]}}" class="agg-avatar" src="{{avatarMap[item.catId]}}" mode="aspectFill" />
+      <view wx:elif="{{avatarMap[item.catId] === ''}}" class="agg-avatar cat-avatar-initial">{{av.cat(catInfoMap[item.catId].name)}}</view>
+      <view wx:else class="agg-avatar"></view>
       <view class="agg-main">
         <view class="agg-name">{{catInfoMap[item.catId].name || '…'}}</view>
         <view class="agg-sub">{{item.count}} 枚 · {{item.lastDate}}</view>

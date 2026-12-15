@@ -1,3 +1,4 @@
+<wxs module="av" src="../../../utils/avatar.wxs" />
 <page-nav title="反馈处理" />
 <block wx:if="{{auth}}">
   <view class="admin-segments">
@@ -11,7 +12,8 @@
   <view class="form-section feedback-card" wx:for="{{feedbacks}}" wx:key="_id">
     <view class="review-heading">
       <view class="review-subject" wx:if="{{item.cat}}" bindtap="toCatDetail" bindlongpress="toCatManage" data-cat_id="{{item.cat_id}}">
-        <image class="review-avatar" mode="aspectFill" src="{{item.cat_avatar}}" />
+        <image wx:if="{{item.cat_avatar}}" class="review-avatar" mode="aspectFill" src="{{item.cat_avatar}}" />
+        <view wx:else class="review-avatar cat-avatar-initial">{{av.cat(item.cat.name)}}</view>
         <view class="review-subject-copy"><view class="review-name">{{item.cat.name}}</view><view class="review-location">{{item.cat.campus}} {{item.cat.area}}</view></view>
         <text class="iconfont icon-chevron-right review-chevron"></text>
       </view>

@@ -152,9 +152,8 @@ Component({
       const dataPatch = {};
       ids.forEach((id, idx) => {
         const avatar = avatars[idx];
-        if (avatar && (avatar.photo_compressed || avatar.photo_id)) {
-          dataPatch[`avatarMap.${id}`] = avatar.photo_compressed || avatar.photo_id;
-        }
+        // 没有照片记成空串，页面据此显示字头（undefined 表示还在取）
+        dataPatch[`avatarMap.${id}`] = (avatar && (avatar.photo_compressed || avatar.photo_id)) || '';
       });
 
       if (Object.keys(dataPatch).length > 0) {

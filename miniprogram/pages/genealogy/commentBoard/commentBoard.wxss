@@ -1,5 +1,6 @@
 @import "/pages/public/wxss/iconfont.wxss";
 @import "/pages/public/wxss/button.wxss";
+@import "/pages/public/wxss/avatar.wxss";
 
 /* 便利贴墙 */
 page {
@@ -266,3 +267,9 @@ page {
   line-height: 32rpx;
   text-align: center;
 }
+
+/* 没有照片的猫：名字字头（颜色见 public/wxss/avatar.wxss） */
+.wall-head .avatar.cat-avatar-initial { font-size: 54rpx; }
+
+/* 没有头像的人：昵称字头，没有昵称是人形剪影（颜色见 public/wxss/avatar.wxss） */
+.comment-profile-avatar.user-avatar-initial { font-size: 28rpx; }

@@ -1,3 +1,4 @@
+<wxs module="av" src="../../../utils/avatar.wxs" />
 <!-- 禁用页面滚动（地图选点打开时） -->
 <page-nav title="添加照片" />
 <page-meta page-style="{{picker.show ? 'overflow: hidden;' : ''}}"></page-meta>
@@ -24,7 +25,9 @@ module.exports = {
     </view>
     <block wx:else>
       <view class="form-section form-context">
-        <image class="context-avatar" src="{{user.userInfo.avatarUrl || '/pages/public/images/system/user.png'}}" mode="aspectFill" />
+        <image wx:if="{{user.userInfo.avatarUrl}}" class="context-avatar" src="{{user.userInfo.avatarUrl}}" mode="aspectFill" />
+        <view wx:elif="{{av.user(user.userInfo.nickName)}}" class="context-avatar user-avatar-initial">{{av.user(user.userInfo.nickName)}}</view>
+        <view wx:else class="context-avatar user-avatar-silhouette"></view>
         <view class="context-copy">
           <view>{{user.userInfo.nickName}}</view>
           <view class="field-hint">正在为「{{cat.name}}」添加照片</view>

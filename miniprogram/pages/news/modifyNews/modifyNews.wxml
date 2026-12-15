@@ -2,7 +2,7 @@
 <view class="form-page">
   <form bindsubmit="bindSubmit">
     <view class="form-section" wx:if="{{!isAuth}}">
-      <view class="form-context"><image class="context-avatar" src="/pages/public/images/system/user.png" mode="aspectFill" /><view class="context-copy">等待授权</view></view>
+      <view class="form-context"><view class="context-avatar user-avatar-silhouette"></view><view class="context-copy">等待授权</view></view>
       <button class="form-button primary news-auth" bindtap="getUInfo">点击授权</button>
     </view>
     <block wx:else>

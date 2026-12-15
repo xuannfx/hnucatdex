@@ -109,7 +109,7 @@ Page({
       nodes.push({
         id: center?._id || "center",
         name: center?.name || "中心猫",
-        avatar: (centerAvatar?.photo_compressed || centerAvatar?.photo_id) || "/pages/public/images/info/default_avatar.png",
+        avatar: (centerAvatar?.photo_compressed || centerAvatar?.photo_id) || '',
         x: 0, y: 0,
         sizePx: Math.min(CONFIG.MAX_SIZE, CONFIG.CENTER_SIZE_RPX) * (this.jsData.rpx2px || 1),
         classes: "level-0",
@@ -261,7 +261,7 @@ Page({
         nodes.push({
           id: p.cat._id,
           name: p.cat.name || "?",
-          avatar: (p.avatarObj?.photo_compressed || p.avatarObj?.photo_id) || "/pages/public/images/info/default_avatar.png",
+          avatar: (p.avatarObj?.photo_compressed || p.avatarObj?.photo_id) || '',
           relation: p.rel.alias || p.rel.type || "",
           x, y,
           sizePx: p.sizePx,
@@ -635,7 +635,7 @@ Page({
       return {
         id: c?._id || r.cat_id,
         name: c?.name || '?',
-        avatar: (av?.photo_compressed || av?.photo_id) || '/pages/public/images/info/default_avatar.png',
+        avatar: (av?.photo_compressed || av?.photo_id) || '',
         relation: r.alias || r.type || '',
         gender: (c?.gender === '公') ? 'male' : (c?.gender === '母' ? 'female' : ''),
         key: `c-${parentId}-${c?._id || r.cat_id}`

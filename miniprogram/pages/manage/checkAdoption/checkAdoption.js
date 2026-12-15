@@ -84,9 +84,9 @@ Page({
           item.cat_area = cat?.area || '';
           try {
             const avatar = await getAvatar(item.cat_id);
-            item.cat_avatar = (avatar && (avatar.photo_compressed || avatar.photo_id)) || '/pages/public/images/info/default_avatar.png';
+            item.cat_avatar = (avatar && (avatar.photo_compressed || avatar.photo_id)) || '';
           } catch (e) {
-            item.cat_avatar = '/pages/public/images/info/default_avatar.png';
+            item.cat_avatar = '';
           }
         }
 

@@ -235,7 +235,6 @@ function toCatBrief(cat, avatar) {
     _id: cat._id,
     name,
     avatar: avatar ? (avatar.photo_compressed || avatar.photo_id || "") : "",
-    initial: name ? String(name).slice(0, 1) : "",
   };
 }
 

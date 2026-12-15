@@ -8,7 +8,6 @@ const app = getApp();
 
 Component({
   data: {
-    defaultAvatarUrl: "/pages/public/images/info/default_avatar.png",
     user: null,
     saving: false,
     canSaveProfile: false,

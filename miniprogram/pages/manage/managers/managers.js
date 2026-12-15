@@ -171,7 +171,8 @@ Page({
       editingUser: {
         _id: user._id,
         name: user.userInfo?.nickName || '匿名用户',
-        avatar: user.userInfo?.avatarUrl || '/pages/public/images/info/default_avatar.png',
+        nickName: user.userInfo?.nickName || '',
+        avatar: user.userInfo?.avatarUrl || '',
       },
       userDraft: draft,
       userDraftDirty: false,

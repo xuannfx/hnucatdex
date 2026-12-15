@@ -185,7 +185,8 @@ Page({
 
   // 用列表页传入的猫对象构造详情页首屏数据（结构与 loadCat 的处理保持一致）
   buildInitCat(cat) {
-    const avatar = cat.photo || { photo_compressed: "/pages/public/images/info/default_avatar.png" };
+    // 没有照片就留空：页面上显示名字字头，海报会提示先选一张封面
+    const avatar = cat.photo || null;
     const c = { ...cat };
     c.photo = [];
     c.avatar = avatar;
@@ -304,7 +305,7 @@ Page({
     }
     
     const avatar = await getAvatar(cat._id);
-    cat.avatar = avatar || { photo_compressed: "/pages/public/images/info/default_avatar.png" };
+    cat.avatar = avatar || null;
 
     if (cat.rating) {
       cat.rating.catRatings = convertRatingList(cat.rating.scores);

@@ -1,3 +1,4 @@
+<wxs module="av" src="../../../utils/avatar.wxs" />
 <!--pages/genealogy/commentBoard.wxml-->
 
 <!-- 导航栏浮在便利贴上方：墙头的大标题滚上去后，导航栏淡入材质并显示标题 -->
@@ -6,7 +7,8 @@
 <scroll-view id="comment-list" scroll-y="true" bindscrolltolower='loadMoreComment' enable-back-to-top="true" bindscroll="bindCommentScroll" enable-flex="1">
   <!-- 墙头：头像 + 大标题 + 张数，直接落在墙面上 -->
   <view class='wall-head' style='padding-top: {{navH}}px;'>
-    <image class='avatar' mode='aspectFill' src='{{cat.avatar.photo_compressed || cat.avatar.photo_id || "/pages/public/images/app_logo.png"}}'></image>
+    <image wx:if="{{cat.avatar.photo_compressed || cat.avatar.photo_id}}" class='avatar' mode='aspectFill' src='{{cat.avatar.photo_compressed || cat.avatar.photo_id}}'></image>
+    <view wx:else class='avatar cat-avatar-initial'>{{av.cat(cat.name)}}</view>
     <view class='wall-title'>{{cat.name}}的便利贴墙</view>
     <view class='wall-count'>共 {{comment_count}} 张便利贴</view>
   </view>
@@ -28,7 +30,9 @@
   <block wx:else>
     <view class="comment-composer">
       <button class="comment-profile" bindtap="getUInfo" aria-label="修改个人信息">
-        <image class="comment-profile-avatar" src="{{user.userInfo.avatarUrl || '/pages/public/images/system/user.png'}}" mode="aspectFill" />
+        <image wx:if="{{user.userInfo.avatarUrl}}" class="comment-profile-avatar" src="{{user.userInfo.avatarUrl}}" mode="aspectFill" />
+        <view wx:elif="{{av.user(user.userInfo.nickName)}}" class="comment-profile-avatar user-avatar-initial">{{av.user(user.userInfo.nickName)}}</view>
+        <view wx:else class="comment-profile-avatar user-avatar-silhouette"></view>
         <text class="iconfont icon-edit comment-profile-mark"></text>
       </button>
       <textarea id="comment-input" value="{{comment_input}}" auto-height="{{true}}" disable-default-padding="{{true}}" show-confirm-bar="{{false}}" maxlength="300" placeholder="{{text_cfg.comment_board.comment_tip}}" adjust-position="{{false}}" bindfocus="commentFocus" bindblur="commentBlur" bindinput="commentInput"></textarea>

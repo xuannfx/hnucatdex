@@ -1,9 +1,12 @@
+<wxs module="av" src="../../../utils/avatar.wxs" />
 <page-nav title="回复反馈" />
 <view class="form-page" wx:if="{{auth}}">
   <block wx:if="{{feedback}}">
     <view class="form-section">
       <view class="form-context">
-        <image class="context-avatar" src="{{feedback.userInfo.avatarUrl || '/pages/public/images/system/user.png'}}" mode="aspectFill" />
+        <image wx:if="{{feedback.userInfo.avatarUrl}}" class="context-avatar" src="{{feedback.userInfo.avatarUrl}}" mode="aspectFill" />
+        <view wx:elif="{{av.user(feedback.userInfo.nickName)}}" class="context-avatar user-avatar-initial">{{av.user(feedback.userInfo.nickName)}}</view>
+        <view wx:else class="context-avatar user-avatar-silhouette"></view>
         <view class="context-copy">正在回复[<text class="feedback-author">{{feedback.userInfo.nickName}}</text>]的反馈信息：</view>
       </view>
       <view class="field-label spaced-label">反馈内容</view>

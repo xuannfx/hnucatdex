@@ -6,7 +6,6 @@ import config from "../../../config";
 import { navTitleOnScroll } from "../../../utils/page";
 
 const app = getApp();
-const defaultAvatarUrl = "/pages/public/images/info/default_avatar.png"
 // 分享的标语
 const share_text = config.text.app_name + ' - ' + config.text.genealogy.share_tip;
 
@@ -17,7 +16,6 @@ Page({
   },
 
   data: {
-    defaultAvatarUrl: defaultAvatarUrl,
     user: null,
     showEdit: false,
 

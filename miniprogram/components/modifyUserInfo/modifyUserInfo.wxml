@@ -1,3 +1,4 @@
+<wxs module="av" src="../../utils/avatar.wxs" />
 <popup style="--popup-background: var(--color-surface);" show="{{show}}" bind:close="hide">
   <popup-header slot="header" title="个人信息" close-position="left" confirm="{{true}}" disabled="{{!canSaveProfile}}" busy="{{saving}}" bind:close="hide" bind:confirm="clickUpload" />
   <block wx:if="{{user}}">
@@ -8,11 +9,15 @@
           <view class="field-hint">点击头像更换</view>
         </view>
         <button wx:if="{{privacyAuthorized}}" class="avatar-wrapper" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar" disabled="{{saving}}" aria-label="更换头像">
-          <image class="avatar" src="{{user.userInfo.avatarUrl || defaultAvatarUrl}}" mode="aspectFill"></image>
+          <image wx:if="{{user.userInfo.avatarUrl}}" class="avatar" src="{{user.userInfo.avatarUrl}}" mode="aspectFill" />
+          <view wx:elif="{{av.user(user.userInfo.nickName)}}" class="avatar user-avatar-initial">{{av.user(user.userInfo.nickName)}}</view>
+          <view wx:else class="avatar user-avatar-silhouette"></view>
           <view class="avatar-edit"><text class="iconfont icon-photo"></text></view>
         </button>
         <button wx:else class="avatar-wrapper" bindtap="onTapAvatarBeforeAuth" disabled="{{saving}}" aria-label="授权并更换头像">
-          <image class="avatar" src="{{user.userInfo.avatarUrl || defaultAvatarUrl}}" mode="aspectFill"></image>
+          <image wx:if="{{user.userInfo.avatarUrl}}" class="avatar" src="{{user.userInfo.avatarUrl}}" mode="aspectFill" />
+          <view wx:elif="{{av.user(user.userInfo.nickName)}}" class="avatar user-avatar-initial">{{av.user(user.userInfo.nickName)}}</view>
+          <view wx:else class="avatar user-avatar-silhouette"></view>
           <view class="avatar-edit"><text class="iconfont icon-photo"></text></view>
         </button>
       </view>

@@ -1,3 +1,4 @@
+@import "/pages/public/wxss/avatar.wxss";
 :host {
   display: block;
 }
@@ -204,3 +205,7 @@
   line-height: 1.6;
   overflow-wrap: break-word;
 }
+
+/* 没有照片的猫、没有头像的人（颜色见 public/wxss/avatar.wxss） */
+.note-avatar.cat-avatar-initial,
+.note-avatar.user-avatar-initial { font-size: 20rpx; }

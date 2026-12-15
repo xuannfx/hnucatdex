@@ -1,5 +1,6 @@
 /* pages/manage/checkComment/checkComment.wxss */
 @import "../checkPhotos/checkPhotos.wxss";
+@import "/pages/public/wxss/avatar.wxss";
 
 .history-actions {
   justify-content: flex-start;
@@ -28,3 +29,6 @@
   color: var(--color-primary-text);
   font-weight: bold;
 }
+
+/* 没有头像的人：昵称字头，没有昵称是人形剪影（颜色见 public/wxss/avatar.wxss） */
+.user-avatar.user-avatar-initial { font-size: 20rpx; }

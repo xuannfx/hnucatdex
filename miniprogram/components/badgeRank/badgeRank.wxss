@@ -173,3 +173,6 @@
   display: block;
   margin: var(--space-xs) auto;
 }
+
+/* 没有照片的猫：名字字头（颜色见 public/wxss/avatar.wxss） */
+.badge-cat-img.cat-avatar-initial { font-size: 34rpx; }

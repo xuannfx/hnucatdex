@@ -1,3 +1,4 @@
+<wxs module="av" src="../../../utils/avatar.wxs" />
 <!-- 胶囊尺寸变量挂在 page 上，导航栏和相册预览都要用；page-meta 必须是第一个节点 -->
 <page-meta page-style="{{navStyle}}"></page-meta>
 
@@ -235,7 +236,8 @@
         <scroll-view scroll-x="1" class="relations">
           <view class="cat-strip-content">
             <view class="relation-block" wx:for="{{cat.relations}}" wx:key="_id" bindtap="toRelationCat" data-cat_id="{{item.cat._id}}" hover-class="tap">
-              <image class="relation-cat-avatar" src='{{item.cat.avatar.photo_compressed || item.cat.avatar.photo_id}}' mode="aspectFill"></image>
+              <image wx:if="{{item.cat.avatar.photo_compressed || item.cat.avatar.photo_id}}" class="relation-cat-avatar" src='{{item.cat.avatar.photo_compressed || item.cat.avatar.photo_id}}' mode="aspectFill"></image>
+              <view wx:else class="relation-cat-avatar cat-avatar-initial">{{av.cat(item.cat.name)}}</view>
               <!-- 猫名在上，关系用次要文字写在下面，不再压在头像上 -->
               <view class="relation-cat-name">{{item.cat.name}}</view>
               <view class="relation-name">{{item.alias || item.type}}</view>
@@ -255,7 +257,8 @@
   <!-- scroll-view包裹下sticky失效，再套个view作父容器 -->
   <view class="card">
     <view class='big-header'>
-      <image class='avatar' mode='aspectFill' src='{{cat.avatar.photo_compressed || cat.avatar.photo_id}}'></image>
+      <image wx:if="{{cat.avatar.photo_compressed || cat.avatar.photo_id}}" class='avatar' mode='aspectFill' src='{{cat.avatar.photo_compressed || cat.avatar.photo_id}}'></image>
+      <view wx:else class='avatar cat-avatar-initial'>{{av.cat(cat.name)}}</view>
       <view class='name-and-count'>
         <view class='name'>{{cat.name}}的相册</view>
         <view class='count'>共{{albumMax}}张照片</view>

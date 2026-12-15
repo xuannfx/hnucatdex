@@ -1,5 +1,6 @@
 @import "/pages/public/wxss/tag.wxss";
 @import "../../../public/wxss/iconfont.wxss";
+@import "/pages/public/wxss/avatar.wxss";
 /* 变量定义：暖萌奶油风 */
 page {
   --text-main: var(--color-warm-text);
@@ -371,3 +372,6 @@ page {
   box-shadow: var(--shadow-card);
 }
 
+/* 没有照片的猫：名字字头（颜色见 public/wxss/avatar.wxss） */
+.avatar.cat-avatar-initial { font-size: calc(var(--size) * 0.42); }
+.sheet-card-avatar.cat-avatar-initial { font-size: 42rpx; }

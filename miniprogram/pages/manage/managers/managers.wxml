@@ -1,3 +1,4 @@
+<wxs module="av" src="../../../utils/avatar.wxs" />
 <page-nav title="人员管理" />
 <view class="managers-page" wx:if="{{auth}}">
   <view class="admin-segments">
@@ -20,7 +21,9 @@
       <view class="list-content">
         <view class="user-row" wx:for="{{users}}" wx:key="_id">
           <view class="user-edit-target" data-index="{{index}}" bindtap="openUserEditor" hover-class="user-edit-hover">
-            <image class="context-avatar" src="{{item.userInfo.avatarUrl || '/pages/public/images/info/default_avatar.png'}}" mode="aspectFill" />
+            <image wx:if="{{item.userInfo.avatarUrl}}" class="context-avatar" src="{{item.userInfo.avatarUrl}}" mode="aspectFill" />
+            <view wx:elif="{{av.user(item.userInfo.nickName)}}" class="context-avatar user-avatar-initial">{{av.user(item.userInfo.nickName)}}</view>
+            <view wx:else class="context-avatar user-avatar-silhouette"></view>
             <view class="context-copy">
               <view class="user-name">{{item.userInfo.nickName || '匿名用户'}}</view>
               <view class="user-summary"><text wx:if="{{item.manager}}">{{manager_types[item.manager == 99 ? manager_types.length - 1 : item.manager]}} · </text>{{role_types[item.role || 0]}}</view>
@@ -58,7 +61,9 @@
   <popup show="{{showUserEditor}}" position="bottom" bind:close="closeUserEditor">
     <popup-header slot="header" title="人员设置" close-position="left" confirm="{{true}}" disabled="{{!userDraftDirty}}" busy="{{savingUser}}" bind:close="closeUserEditor" bind:confirm="updateUserSettings" />
     <view class="form-context editor-user">
-      <image class="context-avatar" src="{{editingUser.avatar}}" mode="aspectFill" />
+      <image wx:if="{{editingUser.avatar}}" class="context-avatar" src="{{editingUser.avatar}}" mode="aspectFill" />
+      <view wx:elif="{{av.user(editingUser.nickName)}}" class="context-avatar user-avatar-initial">{{av.user(editingUser.nickName)}}</view>
+      <view wx:else class="context-avatar user-avatar-silhouette"></view>
       <view class="context-copy user-name">{{editingUser.name}}</view>
     </view>
     <view class="form-section">

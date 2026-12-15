@@ -1,5 +1,6 @@
 @import "/pages/public/wxss/card.wxss";
 @import "/pages/public/wxss/button.wxss";
+@import "/pages/public/wxss/avatar.wxss";
 
 page {
   display: flex;
@@ -352,3 +353,5 @@ page {
 }
 .right-arrow .iconfont { font-size: 28rpx; color: var(--color-gray-max); }
 
+/* 没有头像的人：昵称字头，没有昵称是人形剪影（颜色见 public/wxss/avatar.wxss） */
+.avatar.user-avatar-initial { font-size: 50rpx; }

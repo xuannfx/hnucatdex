@@ -1,10 +1,11 @@
+<wxs module="av" src="../../../utils/avatar.wxs" />
 <page-nav title="我关注的猫猫" />
 <view class="follow-page">
   <view class="follow-count">已关注 <text class="follow-count-number">{{followCount || 0}}</text> 只猫咪</view>
   <view class="follow-list">
     <view class="cat-card" wx:for="{{followCats}}" wx:key="_id">
       <image class="cat-avatar" src="{{item.avatar.photo_compressed || item.avatar.photo_id}}" mode="aspectFill" wx:if="{{item.avatar}}" />
-      <image class="cat-avatar placeholder" src="/pages/public/images/info/btn/cat_head.png" mode="aspectFit" wx:else />
+      <view class="cat-avatar cat-avatar-initial" wx:else>{{av.cat(item.name)}}</view>
       <view class="cat-info">
         <view class="cat-name">{{item.name || '未知猫咪'}}</view>
         <view class="cat-desc">{{item.campus || '-'}} {{item.area || ''}}</view>

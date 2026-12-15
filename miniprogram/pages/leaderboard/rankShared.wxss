@@ -1,5 +1,6 @@
 @import "/pages/public/wxss/card.wxss";
 @import "/pages/public/wxss/rank-ticket.wxss";
+@import "/pages/public/wxss/avatar.wxss";
 
 /* 榜单概览和排名列表的共同布局。 */
 .leaderboard-section {
@@ -229,3 +230,7 @@
   align-items: baseline;
   gap: var(--space-xs);
 }
+
+/* 没有头像的人：昵称字头，没有昵称是人形剪影（颜色见 public/wxss/avatar.wxss） */
+.leaderboard-avatar.user-avatar-initial { font-size: 30rpx; }
+.leaderboard-summary-avatar.user-avatar-initial { font-size: 46rpx; }

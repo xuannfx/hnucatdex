@@ -1,13 +1,20 @@
+<wxs module="av" src="../../utils/avatar.wxs" />
 <view class="comment-paper {{note.paper_color || 'white'}}" wx:if="{{note}}" style="transform: rotate({{note.rotate}}deg);" bindtap="open">
   <view class="wavy-line"></view>
   <view class="paper">
     <view class="note-header">
       <view class="note-cat" wx:if="{{headerMode === 'cat'}}">
-        <image class="note-avatar" src="{{note.cat.avatar.photo_compressed || note.cat.avatar.photo_id || '/pages/public/images/info/btn/cat_head.png'}}" mode="aspectFill" lazy-load="true" />
+        <image wx:if="{{note.cat.avatar.photo_compressed || note.cat.avatar.photo_id}}" class="note-avatar" src="{{note.cat.avatar.photo_compressed || note.cat.avatar.photo_id}}" mode="aspectFill" lazy-load="true" />
+        <view wx:else class="note-avatar cat-avatar-initial">{{av.cat(note.cat.name)}}</view>
         <text class="note-cat-name">{{note.cat.name || '未知猫咪'}}的便利贴墙</text>
       </view>
       <view class="note-author" wx:else>
-        <image class="note-avatar" src="{{maskPending && note.needVerify ? '/pages/public/images/app_logo.png' : (note.userInfo.avatarUrl || '/pages/public/images/app_logo.png')}}" mode="aspectFill" lazy-load="true" />
+        <block wx:if="{{maskPending && note.needVerify}}"><view class="note-avatar user-avatar-silhouette"></view></block>
+        <block wx:else>
+          <image wx:if="{{note.userInfo.avatarUrl}}" class="note-avatar" src="{{note.userInfo.avatarUrl}}" mode="aspectFill" lazy-load="true" />
+          <view wx:elif="{{av.user(note.userInfo.nickName)}}" class="note-avatar user-avatar-initial">{{av.user(note.userInfo.nickName)}}</view>
+          <view wx:else class="note-avatar user-avatar-silhouette"></view>
+        </block>
         <text class="note-username">{{maskPending && note.needVerify ? '喵友' : (note.userInfo.nickName || '喵友')}}</text>
       </view>
       <view class="note-delete" wx:if="{{canDelete}}" catchtap="remove" aria-role="button" aria-label="删除便利贴">删除</view>

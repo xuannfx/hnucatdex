@@ -1,4 +1,5 @@
 @import "./card.wxss";
+@import "./avatar.wxss";
 
 /* 审核卡片的信息层级。 */
 .review-card {
@@ -114,3 +115,6 @@
 .admin-bubble::after { left: -8rpx; border-right: 8rpx solid var(--color-bubble-admin-bg); }
 
 .review-bubble .review-content { margin-top: 0; }
+
+/* 没有照片的猫：名字字头（颜色见 public/wxss/avatar.wxss） */
+.review-avatar.cat-avatar-initial { font-size: calc((var(--font-size-body) + var(--font-size-caption)) * 0.6); }

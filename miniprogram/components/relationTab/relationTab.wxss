@@ -1,5 +1,6 @@
 @import "/pages/public/wxss/tag.wxss";
 @import "../../pages/public/wxss/iconfont.wxss";
+@import "/pages/public/wxss/avatar.wxss";
 
 /* 整体容器 */
 .relation-section {
@@ -551,3 +552,5 @@
   gap: var(--space-sm);
 }
 
+/* 没有照片的猫：名字字头（颜色见 public/wxss/avatar.wxss） */
+.relation-cat-avatar.cat-avatar-initial { font-size: 34rpx; }

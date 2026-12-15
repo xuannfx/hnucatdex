@@ -5,11 +5,10 @@ import { isDemoMode, getDemoMapData } from "../../utils/demo";
 import { checkCanUseMap } from "../../utils/user";
 import { getAvatar } from "../../utils/cat";
 import { signCosUrl } from "../../utils/common";
+import { catInitial } from "../../utils/avatar";
 
 const app = getApp();
 
-// 无头像猫咪的默认 marker 图标（会被 drawCircleAvatar 裁成圆形）
-const DEFAULT_MARKER_ICON = '/pages/public/images/info/default_avatar.png';
 
 const CAMPUS_CENTER = config.map_center;
 
@@ -48,7 +47,8 @@ Page({
     userLocated: false, // 是否已获取用户定位
     loaded: false,      // 首次加载完成标记
     campusCenters: {},  // { campusName: { latitude, longitude, scale } }
-    markerIconMap: {},  // cat_id -> 已绘制好的圆形头像临时文件路径（避免重绘闪动），__default__ 为无头像猫咪的默认图标
+    markerIconMap: {},  // cat_id -> 最终的圆形标记临时文件路径（照片，或没照片时的名字字头；避免重绘闪动）
+    initialIconMap: {}, // cat_id -> 名字字头标记，照片画好前先用它
     avatarDrawn: false, // 首轮圆形头像绘制是否完成
     clusterIconCache: {}, // { count: tempFilePath } 数量圈图标缓存（按猫数量复用）
     currentScale: null,   // 当前地图缩放级别（onRegionChange 更新）
@@ -267,86 +267,110 @@ Page({
   },
 
   /**
-   * 用 Canvas 将头像图片裁剪为圆形 + 白色边框，返回临时文件路径
-   * 串行执行（Canvas 是单资源），带超时保护
+   * 在 Canvas 上画一个圆形标记：白环 + 内圆（由 paint 画），导出为临时文件路径。
+   * 串行执行（Canvas 是单资源），带超时保护；失败返回 null
    */
-  drawCircleAvatar(canvas, imgUrl) {
+  _drawMarker(canvas, paint) {
     return new Promise((resolve) => {
+      let settled = false;
+      const done = (path) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeout);
+        resolve(path);
+      };
       const timeout = setTimeout(() => {
-        console.warn('drawCircleAvatar 超时');
-        resolve(null);
+        console.warn('绘制地图标记超时');
+        done(null);
       }, 5000);
 
       try {
         const ctx = canvas.getContext('2d');
         const dpr = wx.getWindowInfo().pixelRatio;
         const size = 80;
+        const borderWidth = 4;
         canvas.width = size * dpr;
         canvas.height = size * dpr;
         ctx.scale(dpr, dpr);
+        const geo = { size, cx: size / 2, cy: size / 2, innerSize: size - borderWidth * 2, radius: (size - borderWidth * 2) / 2 };
 
-        const img = canvas.createImage();
-        img.onload = () => {
+        const finish = () => {
           try {
-            const borderWidth = 4;
-            const innerSize = size - borderWidth * 2;
-            const cx = size / 2;
-            const cy = size / 2;
-            const radius = innerSize / 2;
-
+            ctx.clearRect(0, 0, size, size);
             // 白色圆形背景（边框）
             ctx.beginPath();
-            ctx.arc(cx, cy, radius + borderWidth / 2, 0, Math.PI * 2);
+            ctx.arc(geo.cx, geo.cy, geo.radius + borderWidth / 2, 0, Math.PI * 2);
             ctx.fillStyle = theme.map.markerRing;
             ctx.fill();
 
-            // 裁剪为圆形画头像
             ctx.save();
             ctx.beginPath();
-            ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+            ctx.arc(geo.cx, geo.cy, geo.radius, 0, Math.PI * 2);
             ctx.clip();
-
-            // aspectFill：按短边缩放，居中裁剪
-            const imgW = img.width;
-            const imgH = img.height;
-            const scale = Math.max(innerSize / imgW, innerSize / imgH);
-            const drawW = imgW * scale;
-            const drawH = imgH * scale;
-            ctx.drawImage(img, cx - drawW / 2, cy - drawH / 2, drawW, drawH);
+            paint.draw(ctx, geo);
             ctx.restore();
 
-            // 导出临时文件
             wx.canvasToTempFilePath({
               canvas,
               destWidth: size * dpr,
               destHeight: size * dpr,
-              success: (res) => {
-                clearTimeout(timeout);
-                resolve(res.tempFilePath);
-              },
+              success: (res) => done(res.tempFilePath),
               fail: (err) => {
                 console.warn('canvasToTempFilePath 失败:', err);
-                clearTimeout(timeout);
-                resolve(null);
+                done(null);
               }
             });
           } catch (e) {
-            console.warn('绘制头像失败:', e.message);
-            clearTimeout(timeout);
-            resolve(null);
+            console.warn('绘制地图标记失败:', e.message);
+            done(null);
           }
         };
+
+        if (paint.prepare) paint.prepare(canvas, finish, () => done(null));
+        else finish();
+      } catch (e) {
+        console.warn('绘制地图标记异常:', e.message);
+        done(null);
+      }
+    });
+  },
+
+  // 照片标记：aspectFill 裁进内圆
+  drawCircleAvatar(canvas, imgUrl) {
+    let img = null;
+    return this._drawMarker(canvas, {
+      prepare: (cv, ready, fail) => {
+        img = cv.createImage();
+        img.onload = ready;
         img.onerror = () => {
           console.warn('加载头像图片失败:', imgUrl);
-          clearTimeout(timeout);
-          resolve(null);
+          fail();
         };
         img.src = imgUrl;
-      } catch (e) {
-        console.warn('drawCircleAvatar 异常:', e.message);
-        clearTimeout(timeout);
-        resolve(null);
-      }
+      },
+      draw: (ctx, { cx, cy, innerSize }) => {
+        const scale = Math.max(innerSize / img.width, innerSize / img.height);
+        const drawW = img.width * scale;
+        const drawH = img.height * scale;
+        ctx.drawImage(img, cx - drawW / 2, cy - drawH / 2, drawW, drawH);
+      },
+    });
+  },
+
+  // 没有照片的猫：墨色内圆 + 名字字头，和其它页面的字头头像一致（public/wxss/avatar.wxss）
+  drawInitialAvatar(canvas, name) {
+    const text = catInitial(name);
+    return this._drawMarker(canvas, {
+      draw: (ctx, { size, cx, cy }) => {
+        ctx.fillStyle = theme.ink;
+        ctx.fillRect(0, 0, size, size);
+        if (!text) return;
+        ctx.fillStyle = theme.surface;
+        ctx.font = `600 ${Math.round(size * 0.42)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, cx, cy + 1);
+      },
     });
   },
 
@@ -368,9 +392,7 @@ Page({
     //   - 尚未生成圆形头像时使用本地默认图标，避免原图或加载失败的原生图钉闪现
     const markers = catList.map((cat, index) => {
       const catId = cat.cat_id || cat._id;
-      const cachedCircle = this.jsData.markerIconMap[catId];
-      const cachedDefault = this.jsData.markerIconMap['__default__'];
-      const iconPath = cachedCircle || cachedDefault || DEFAULT_MARKER_ICON;
+      const iconPath = this.jsData.markerIconMap[catId] || this.jsData.initialIconMap[catId] || '';
       const lat = cat.latitude != null ? cat.latitude : undefined;
       const lng = cat.longitude != null ? cat.longitude : undefined;
       return {
@@ -395,7 +417,6 @@ Page({
       };
     });
 
-    this.jsData.markers = markers;
 
     // 常出没地点 markers（不参与聚合，id 从 500000 起）
     const hauntMarkers = [];
@@ -427,13 +448,18 @@ Page({
     });
     this.jsData.hauntMarkers = hauntMarkers;
 
-    this.setData({ markers });
-
-    // 复用已有缓存，同时为刷新后新出现的猫咪补绘头像。
+    // 标记等字头画好再显示（_renderCircleIcons 里 setData），不先放占位图；
+    // 复用已有缓存，同时为刷新后新出现的猫咪补绘头像
     await this._renderCircleIcons(catList, avatarMap, markers);
   },
 
   async _renderCircleIcons(catList, avatarMap, markers) {
+    // 标记交给页面显示（聚合、轨迹退出都从 jsData.markers 取）
+    const showMarkers = () => {
+      this.jsData.markers = markers;
+      this.setData({ markers: [...markers] });
+    };
+
     // 获取 Canvas 节点
     const query = wx.createSelectorQuery();
     let canvas = null;
@@ -444,19 +470,44 @@ Page({
       canvas = canvasRes && canvasRes[0] && canvasRes[0].node;
     } catch (e) {
       console.warn('获取 Canvas 失败，跳过圆形头像');
+    }
+    // 画布不可用：只能用原生图钉显示
+    if (!canvas) {
+      showMarkers();
       return;
     }
-    if (!canvas) return;
 
-    // 串行绘制（Canvas 单资源），处理「有头像 + 尚未缓存」的猫，以及无头像的默认圆形图标
-    const catIdsWithAvatar = catList
-      .map(c => c.cat_id || c._id)
-      .filter(id => avatarMap[id] && (avatarMap[id].photo_compressed || avatarMap[id].photo_id)
-                    && !this.jsData.markerIconMap[id]);
+    // 串行绘制（Canvas 单资源）。先给每只还没有字头的猫画名字字头（本地绘制，很快），
+    // 画完一次性显示标记；再逐只下载、绘制照片替换。照片画失败的猫留着字头
+    const hasPhoto = (id) => {
+      const avatar = avatarMap[id];
+      return !!(avatar && (avatar.photo_compressed || avatar.photo_id));
+    };
+    const setIcon = (id, path) => {
+      const marker = markers.find(m => m.catId === id);
+      if (marker && marker.iconPath !== path) {
+        marker.iconPath = path;
+        return true;
+      }
+      return false;
+    };
+    const cats = catList.map(c => ({ id: c.cat_id || c._id, name: c.name }));
+
+    for (const c of cats) {
+      if (this.jsData.markerIconMap[c.id] || this.jsData.initialIconMap[c.id]) continue;
+      const path = await this.drawInitialAvatar(canvas, c.name);
+      if (!path) continue;
+      this.jsData.initialIconMap[c.id] = path;
+      // 没照片的猫，字头就是最终标记
+      if (!hasPhoto(c.id)) this.jsData.markerIconMap[c.id] = path;
+      setIcon(c.id, path);
+    }
+    showMarkers();
 
     let changed = false;
-    for (const id of catIdsWithAvatar) {
-      const avatar = avatarMap[id];
+    for (const c of cats) {
+      if (this.jsData.markerIconMap[c.id] || !hasPhoto(c.id)) continue;
+      const avatar = avatarMap[c.id];
       const url = avatar.photo_compressed || avatar.photo_id;
       let circlePath = null;
       try {
@@ -465,35 +516,9 @@ Page({
       } catch (error) {
         console.warn('准备地图头像失败:', error.message);
       }
-      if (circlePath) {
-        // 写入缓存，后续 onShow 不再重绘这只猫
-        this.jsData.markerIconMap[id] = circlePath;
-        const marker = markers.find(m => m.catId === id);
-        if (marker) {
-          marker.iconPath = circlePath;
-          changed = true;
-        }
-      }
-    }
-
-    // 为没有头像或头像绘制失败的猫咪准备统一的默认圆形图标
-    const hasAvatarless = markers.some(m => !this.jsData.markerIconMap[m.catId]);
-    if (hasAvatarless && !this.jsData.markerIconMap['__default__']) {
-      const defaultCircle = await this.drawCircleAvatar(canvas, DEFAULT_MARKER_ICON);
-      if (defaultCircle) {
-        this.jsData.markerIconMap['__default__'] = defaultCircle;
-      }
-    }
-    const defaultCircle = this.jsData.markerIconMap['__default__'];
-    if (defaultCircle) {
-      markers.forEach(m => {
-        if (!this.jsData.markerIconMap[m.catId]) {
-          if (m.iconPath !== defaultCircle) {
-            m.iconPath = defaultCircle;
-            changed = true;
-          }
-        }
-      });
+      if (!circlePath) continue;
+      this.jsData.markerIconMap[c.id] = circlePath;
+      if (setIcon(c.id, circlePath)) changed = true;
     }
 
     // 只要有改动就更新；并标记首次绘制完成

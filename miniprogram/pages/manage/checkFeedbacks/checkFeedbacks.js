@@ -69,9 +69,9 @@ Page({
         feedbacks[i].cat = cat;
         try {
           const avatar = cat ? await getAvatar(feedbacks[i].cat_id) : null;
-          feedbacks[i].cat_avatar = avatar?.photo_compressed || avatar?.photo_id || '/pages/public/images/info/default_avatar.png';
+          feedbacks[i].cat_avatar = avatar?.photo_compressed || avatar?.photo_id || '';
         } catch (error) {
-          feedbacks[i].cat_avatar = '/pages/public/images/info/default_avatar.png';
+          feedbacks[i].cat_avatar = '';
         }
       }
       feedbacks[i].openDateStr = formatDate(feedbacks[i].openDate, "yyyy-MM-dd hh:mm:ss");

@@ -1,3 +1,4 @@
+<wxs module="av" src="../../utils/avatar.wxs" />
 <!--components/badgeRank/badgeRank.wxml-->
 
 <!-- 外显筛选 -->
@@ -27,7 +28,9 @@
   <view class="content-card badge-list">
     <view class="badge-cat press-row" wx:for="{{dispContent[rankKey].items}}" wx:key="_id" wx:if="{{ (dispContent[rankKey].showAll && index < 20) || index < 5 }}" hover-class="press-row-hover" data-cat-id="{{item._id}}" bindtap="tapCatCard">
       <view class="badge-cat-order {{item.order <= 5 ? 'highlight': ''}}">{{item.order}}</view>
-      <image class="badge-cat-img" src="{{avatarMap[item._id]}}" mode="aspectFill"></image>
+      <image wx:if="{{avatarMap[item._id]}}" class="badge-cat-img" src="{{avatarMap[item._id]}}" mode="aspectFill"></image>
+      <view wx:elif="{{avatarMap[item._id] === ''}}" class="badge-cat-img cat-avatar-initial">{{av.cat(item.name)}}</view>
+      <view wx:else class="badge-cat-img"></view>
       <view class="badge-cat-info">
         <view class="badge-cat-name">{{item.name}}<text class="badge-cat-campus"> [{{item.campus}}-{{item.area}}]</text></view>
         <view class="badge-cat-habit">{{item.habit}}</view>

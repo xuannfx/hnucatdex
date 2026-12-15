@@ -1,3 +1,4 @@
+<wxs module="av" src="../../utils/avatar.wxs" />
 <!-- 猫际关系管理 -->
 <view class="relation-section" wx:if="{{selectedCat}}">
   <!-- 关系列表 -->
@@ -24,7 +25,9 @@
 
         <!-- 猫咪信息 -->
         <view class="relation-cat" hover-class="button-hover" bindtap="openRelationAction" data-type="cat" data-index="{{index}}">
-          <image mode="aspectFill" class="relation-cat-avatar" src="{{item.cat.avatar ? item.cat.avatar.photo_compressed || item.cat.avatar.photo_id : ''}}"></image>
+          <image wx:if="{{item.cat.avatar.photo_compressed || item.cat.avatar.photo_id}}" mode="aspectFill" class="relation-cat-avatar" src="{{item.cat.avatar.photo_compressed || item.cat.avatar.photo_id}}"></image>
+          <view wx:elif="{{item.cat.name}}" class="relation-cat-avatar cat-avatar-initial">{{av.cat(item.cat.name)}}</view>
+          <view wx:else class="relation-cat-avatar"></view>
           <view class="relation-cat-info">
             <view class="relation-cat-name">{{item.cat.name || '点击选择猫猫'}}</view>
             <view class="relation-cat-location" wx:if="{{item.cat.campus}}">{{item.cat.campus}} {{item.cat.area}}</view>

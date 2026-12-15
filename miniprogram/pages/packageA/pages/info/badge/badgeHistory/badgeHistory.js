@@ -20,7 +20,6 @@ Page({
     badgeDefMap: {},
     catInfoMap: {},
     avatarMap: {},
-    defaultAvatar: '/pages/public/images/info/default_avatar.png',
   },
 
   async onLoad() {
@@ -84,7 +83,8 @@ Page({
     const patch = {};
     ids.forEach((id, i) => {
       const a = avatars[i];
-      if (a && (a.photo_compressed || a.photo_id)) patch[`avatarMap.${id}`] = a.photo_compressed || a.photo_id;
+      // 没有照片记成空串，页面据此显示字头（undefined 表示还在取）
+      patch[`avatarMap.${id}`] = (a && (a.photo_compressed || a.photo_id)) || '';
     });
     if (Object.keys(patch).length) this.setData(patch);
   },

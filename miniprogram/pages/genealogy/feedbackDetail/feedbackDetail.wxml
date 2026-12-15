@@ -1,3 +1,4 @@
+<wxs module="av" src="../../../utils/avatar.wxs" />
 <page-nav title="信息反馈" />
 <view class="form-page">
   <form bindsubmit="bindSubmit" wx:if="{{canFeedback}}">
@@ -6,7 +7,9 @@
     </view>
     <block wx:else>
       <view class="form-section form-context">
-        <image class="context-avatar" src="{{user.userInfo.avatarUrl || '/pages/public/images/system/user.png'}}" mode="aspectFill" />
+        <image wx:if="{{user.userInfo.avatarUrl}}" class="context-avatar" src="{{user.userInfo.avatarUrl}}" mode="aspectFill" />
+        <view wx:elif="{{av.user(user.userInfo.nickName)}}" class="context-avatar user-avatar-initial">{{av.user(user.userInfo.nickName)}}</view>
+        <view wx:else class="context-avatar user-avatar-silhouette"></view>
         <view class="context-copy">
           <view>{{user.userInfo.nickName}}</view>
           <view class="field-hint">正在为「{{cat ? cat.name : text_cfg.app_name}}」反馈信息</view>

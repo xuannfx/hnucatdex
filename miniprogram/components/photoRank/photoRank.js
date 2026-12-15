@@ -3,7 +3,6 @@ import { formatDate } from "../../utils/utils";
 import { text as text_cfg } from "../../config";
 const app = getApp();
 //  默认头像
-const defaultAvatarUrl = "/pages/public/images/info/default_avatar.png";
 
 // components/photoRank/photoRank.ts
 Component({
@@ -19,7 +18,6 @@ Component({
    */
   data: {
     text_cfg: text_cfg,
-    defaultAvatarUrl: defaultAvatarUrl,
     ranks: [],
     rankTime: '',
     loading: false,

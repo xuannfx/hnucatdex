@@ -1,6 +1,7 @@
 /* 喵友圈 */
 @import "../public/wxss/hFilter.wxss";
 @import "../public/wxss/button.wxss";
+@import "/pages/public/wxss/avatar.wxss";
 
 page {
   height: 100%;
@@ -757,3 +758,11 @@ image {
   font-size: var(--font-size-footnote);
   color: var(--color-text-muted);
 }
+
+/* 没有照片的猫：名字字头（颜色见 public/wxss/avatar.wxss） */
+.rec-avatar.cat-avatar-initial { font-size: 44rpx; }
+.avatar.story-initial { width: 100%; height: 100%; border-radius: 50%; font-size: 60rpx; }
+.avatar.feed-initial { width: 100%; height: 100%; border-radius: 50%; font-size: 26rpx; }
+
+/* 没有头像的人：昵称字头，没有昵称是人形剪影（颜色见 public/wxss/avatar.wxss） */
+.user-avatar-fill { width: 100%; height: 100%; border-radius: 50%; font-size: 20rpx; }

@@ -6,7 +6,6 @@ import { getMyAchievementCount } from "../../utils/achievement";
 import { signCosUrl } from "../../utils/common";
 
 const app = getApp();
-const defaultAvatarUrl = '/pages/public/images/info/default_avatar.png';
 
 Component({
   data: {
@@ -18,7 +17,7 @@ Component({
     myCount: 0,
     myRank: 0,
     myName: '',
-    myAvatarUrl: defaultAvatarUrl,
+    myAvatarUrl: '',
   },
 
   lifetimes: {
@@ -51,8 +50,8 @@ Component({
         const myOpenid = user?.openid || '';
         await Promise.all(list.map(async item => {
           item.avatarUrl = item.openid === myOpenid
-            ? user?.userInfo?.avatarUrl || defaultAvatarUrl
-            : (await signCosUrl(item.avatarUrl)) || defaultAvatarUrl;
+            ? user?.userInfo?.avatarUrl || ''
+            : (await signCosUrl(item.avatarUrl)) || '';
         }));
         const mine = list.find(x => x.openid === myOpenid);
         const myCount = mine ? mine.count : unlockedCount;
@@ -65,7 +64,7 @@ Component({
           myCount,
           myRank: mine ? mine.rank : 0,
           myName: user?.userInfo?.nickName || '猫友',
-          myAvatarUrl: user?.userInfo?.avatarUrl || defaultAvatarUrl,
+          myAvatarUrl: user?.userInfo?.avatarUrl || '',
           loading: false,
         });
       } catch (e) {

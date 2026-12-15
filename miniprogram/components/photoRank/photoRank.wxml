@@ -1,3 +1,4 @@
+<wxs module="av" src="../../utils/avatar.wxs" />
 <view class="leaderboard-section">
   <view class="content-card" wx:if="{{profileLoaded && !user}}">
     <profile-prompt context="查看我的拍照月榜排名" bind:edit="getUInfo" />
@@ -10,7 +11,9 @@
         <view class="leaderboard-summary-status" wx:else>未上榜</view>
       </view>
       <view class="leaderboard-summary-cell center">
-        <image class="leaderboard-summary-avatar" mode="aspectFill" src="{{user.userInfo.avatarUrl || defaultAvatarUrl}}"></image>
+        <image wx:if="{{user.userInfo.avatarUrl}}" class="leaderboard-summary-avatar" src="{{user.userInfo.avatarUrl}}" mode="aspectFill" />
+        <view wx:elif="{{av.user(user.userInfo.nickName)}}" class="leaderboard-summary-avatar user-avatar-initial">{{av.user(user.userInfo.nickName)}}</view>
+        <view wx:else class="leaderboard-summary-avatar user-avatar-silhouette"></view>
         <view class="leaderboard-summary-name">{{user.userInfo.nickName}}</view>
       </view>
       <view class="leaderboard-summary-cell">
@@ -25,7 +28,9 @@
       <view class="leaderboard-order">{{item.rank}}</view>
       <view class="leaderboard-avatar-wrap">
         <view class="leaderboard-avatar-inner">
-          <image class="leaderboard-avatar" mode="aspectFill" src="{{item.userInfo.avatarUrl || defaultAvatarUrl}}"></image>
+          <image wx:if="{{item.userInfo.avatarUrl}}" class="leaderboard-avatar" src="{{item.userInfo.avatarUrl}}" mode="aspectFill" />
+          <view wx:elif="{{av.user(item.userInfo.nickName)}}" class="leaderboard-avatar user-avatar-initial">{{av.user(item.userInfo.nickName)}}</view>
+          <view wx:else class="leaderboard-avatar user-avatar-silhouette"></view>
           <image wx:if="{{item.rank <= 3}}" class="leaderboard-medal" mode="aspectFit" src="/pages/public/images/info/rank/{{item.rank}}.png"></image>
         </view>
       </view>

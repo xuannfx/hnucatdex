@@ -1,3 +1,4 @@
+<wxs module="av" src="../../../utils/avatar.wxs" />
 <page-nav title="领养审核" />
 <block wx:if="{{auth}}">
   <view class="admin-segments">
@@ -13,7 +14,8 @@
   <view class="review-card" wx:for="{{list}}" wx:key="_id">
     <view class="review-heading">
       <view class="review-subject" bindtap="toCatDetail" data-cat_id="{{item.cat_id}}" aria-role="button" aria-label="查看{{item.cat_name}}">
-        <image class="review-avatar" mode="aspectFill" src="{{item.cat_avatar}}" />
+        <image wx:if="{{item.cat_avatar}}" class="review-avatar" mode="aspectFill" src="{{item.cat_avatar}}" />
+        <view wx:else class="review-avatar cat-avatar-initial">{{av.cat(item.cat_name)}}</view>
         <view class="review-subject-copy"><view class="review-name">{{item.cat_name}}</view><view class="review-location" wx:if="{{item.cat_campus || item.cat_area}}">{{item.cat_campus}} {{item.cat_area}}</view></view>
         <text class="iconfont icon-chevron-right review-chevron"></text>
       </view>

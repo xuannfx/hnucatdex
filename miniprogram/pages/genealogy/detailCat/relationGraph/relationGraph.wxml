@@ -1,3 +1,4 @@
+<wxs module="av" src="../../../../utils/avatar.wxs" />
 <!-- 画布铺满全屏，只浮一个返回按钮和标题，不画导航栏底 -->
 <page-nav title="关系图谱" overlay="{{true}}" />
 
@@ -41,7 +42,8 @@
           <view wx:if="{{item.isMore}}" class="more-icon"><text class="iconfont icon-ellipsis"></text></view>
           <!-- 普通头像 -->
           <block wx:else>
-            <image class="avatar {{item.gender}}" src="{{item.avatar}}" mode="aspectFill"></image>
+            <image wx:if="{{item.avatar}}" class="avatar {{item.gender}}" src="{{item.avatar}}" mode="aspectFill"></image>
+            <view wx:else class="avatar {{item.gender}} cat-avatar-initial">{{av.cat(item.name)}}</view>
             <!-- 角标:显示子节点数 -->
             <view wx:if="{{item.subCount > 0}}" class="badge">{{item.subCount}}</view>
           </block>
@@ -65,7 +67,8 @@
   <popup-header slot="header" title="更多关系" close-position="none" />
   <view class="sheet-grid">
     <view wx:for="{{currentOverflowList}}" wx:key="key" class="sheet-card" bindtap="onOverflowCardTap" data-id="{{item.id}}">
-      <image class="sheet-card-avatar" src="{{item.avatar}}" mode="aspectFill"></image>
+      <image wx:if="{{item.avatar}}" class="sheet-card-avatar" src="{{item.avatar}}" mode="aspectFill"></image>
+      <view wx:else class="sheet-card-avatar cat-avatar-initial">{{av.cat(item.name)}}</view>
       <view class="sheet-card-info">
         <text class="sheet-card-name">{{item.name}}</text>
         <view class="tag relation-tag">{{item.relation}}</view>
