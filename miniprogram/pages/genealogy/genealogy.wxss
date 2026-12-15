@@ -274,11 +274,6 @@ scroll-view {
   padding: var(--space-lg) var(--space-lg) var(--space-lg);
 }
 
-.iconfont {
-  font-size: 25rpx;
-  margin-right: var(--space-xs);
-}
-
 .card .line {
   display: flex;
   align-items: flex-start;
@@ -492,8 +487,8 @@ scroll-view {
   display: block;
   font-size: var(--font-size-page);
   line-height: 1;
-  /* 双向箭头转 90° 成上下箭头，表示「排序与筛选」；转完视觉中心偏左，补回约 2px */
-  transform: translateX(4rpx) rotate(90deg);
+  /* 双向箭头转 90° 成上下箭头，表示「排序与筛选」 */
+  transform: rotate(90deg);
 }
 
 /* 卡片展开中：白底主题色描边 */

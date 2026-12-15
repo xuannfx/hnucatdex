@@ -163,7 +163,8 @@ page {
   display: flex;
   align-items: center;
 }
-.iconfont {
+/* 菜单行前的图标；只限菜单行，别的图标（按钮里、标题前）各管各的间距 */
+.icon-and-text .iconfont {
   font-size: 40rpx;
   margin: 0 var(--space-md) 0 0;
   color: var(--color-black-min);
@@ -213,8 +214,6 @@ page {
   align-items: center;
   gap: var(--space-md);
 }
-.showcase-actions .with-icon .iconfont,
-.showcase-add .iconfont { margin: 0; }
 
 .showcase-edit,
 .showcase-all {
@@ -351,5 +350,5 @@ page {
   background-color: var(--color-press);
   transition-duration: 0ms;
 }
-.right-arrow .iconfont { margin: 0; font-size: 28rpx; color: var(--color-gray-max); }
+.right-arrow .iconfont { font-size: 28rpx; color: var(--color-gray-max); }
 
