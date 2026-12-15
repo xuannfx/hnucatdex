@@ -995,6 +995,26 @@ scroll-view {
   font-weight: bold;
 }
 
+/* 校区行最前面的地图按钮：和校区胶囊同高的圆钮，一道细竖线把它和筛选项隔开 */
+.h-filter-list .h-filter-item.h-filter-map {
+  width: 64rpx;
+  padding: 0;
+}
+
+.h-filter-map .iconfont {
+  font-size: 34rpx;
+  line-height: 1;
+}
+
+.h-filter-sep {
+  flex-shrink: 0;
+  align-self: center;
+  width: 2rpx;
+  height: 32rpx;
+  margin: 0 var(--space-xs);
+  background: var(--color-gray-normal);
+}
+
 /* 校区胶囊行与搜索栏对齐：首尾胶囊距屏幕边缘 32rpx（页面通用边距 --space-lg），扣掉胶囊自带的 8rpx 外边距 */
 .h-filter-scroll .h-filter-content {
   padding-left: calc(var(--space-lg) - var(--space-xs));

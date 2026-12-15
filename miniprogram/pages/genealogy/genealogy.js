@@ -20,7 +20,7 @@ import { getUserInfo } from "../../utils/user";
 import cache from "../../utils/cache";
 import config from "../../config";
 import { loadFilter, getGlobalSettings, showTab, setTabBarCollapsed } from "../../utils/page";
-import { isManagerAsync, checkCanShowNews, checkCanUpload, checkCanComment } from "../../utils/user";
+import { isManagerAsync, checkCanShowNews, checkCanUpload, checkCanComment, checkCanUseMap } from "../../utils/user";
 import { signCosUrl } from "../../utils/common";
 
 const tipInterval = 24; // 提示间隔时间 hours
@@ -705,6 +705,26 @@ Page({
       }
     }
     this.setData(update);
+  },
+
+  // 校区行最前面的地图按钮：没权限先引导申请；有选中的校区就让地图直接停在那个校区
+  async goMap() {
+    if (!await checkCanUseMap()) {
+      wx.showModal({
+        title: '权限提示',
+        content: '请向管理员申请喵地图权限',
+        confirmText: '去申请',
+        cancelText: '取消',
+        success(res) {
+          if (res.confirm) wx.navigateTo({ url: '/pages/genealogy/applyMapAccess/applyMapAccess' });
+        }
+      });
+      return;
+    }
+    const campuses = (this.data.filters[0] && this.data.filters[0].category) || [];
+    const picked = campuses.find((c, i) => i > 0 && c.all_active);
+    const query = picked ? `?campus=${encodeURIComponent(picked.name)}` : '';
+    wx.navigateTo({ url: `/pages/map/map${query}` });
   },
 
   clickRecognize(e) {

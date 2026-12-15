@@ -1,5 +1,5 @@
 const theme = require("../../utils/theme");
-import { showTab, loadFilter } from "../../utils/page";
+import { loadFilter } from "../../utils/page";
 import config from "../../config";
 import { isDemoMode, getDemoMapData } from "../../utils/demo";
 import { checkCanUseMap } from "../../utils/user";
@@ -15,7 +15,7 @@ const CAMPUS_CENTER = config.map_center;
 
 Page({
   onNavMetrics(e) {
-    this.setData({ headerH: e.detail.headerH });
+    this.setData({ headerH: e.detail.headerH || e.detail.navH });
   },
 
   data: {
@@ -54,7 +54,7 @@ Page({
     currentScale: null,   // 当前地图缩放级别（onRegionChange 更新）
   },
 
-  async onLoad() {
+  async onLoad(options = {}) {
     const canUse = await checkCanUseMap();
     if (!canUse) {
       wx.showModal({
@@ -66,13 +66,32 @@ Page({
           if (res.confirm) {
             wx.navigateTo({ url: '/pages/genealogy/applyMapAccess/applyMapAccess' });
           } else {
-            wx.navigateBack({ delta: 1 });
+            // 从分享或深链直达时没有上一页，退回图鉴
+            if (getCurrentPages().length > 1) {
+              wx.navigateBack({ delta: 1 });
+            } else {
+              wx.switchTab({ url: '/pages/genealogy/genealogy' });
+            }
           }
         }
       });
       return;
     }
     this.setData({ demoMode: isDemoMode() });
+    // 从首页校区那排进来、带了校区：直接停在那个校区，不再按用户定位
+    const campus = options.campus ? decodeURIComponent(options.campus) : '';
+    if (campus) {
+      await this.loadCampusCenters();
+      const c = this.jsData.campusCenters[campus];
+      if (c && c.latitude != null && c.longitude != null) {
+        this.jsData.currentScale = c.scale || 14;
+        this.setData({ latitude: c.latitude, longitude: c.longitude, scale: this.jsData.currentScale });
+        this.loadMapData();
+        return;
+      }
+      this.locateUser();
+      return;
+    }
     this.loadCampusCenters();
     this.locateUser();
   },
@@ -103,7 +122,7 @@ Page({
   },
 
   onShow() {
-    showTab(this);
+
     // 首次加载由 locateUser 触发，之后每次 onShow 刷新数据
     // 轨迹模式下不刷新数据（预览照片等操作会触发 onShow）
     if (this.jsData.loaded && !this.data.showTrajectory) {

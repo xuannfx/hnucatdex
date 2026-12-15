@@ -31,7 +31,7 @@ page {
 
 .map-container {
   width: 100%;
-  /* 地图铺到浮动 tabBar 下面，tabBar 是半透明材质，下面露出的是地图而不是一条底色 */
+  /* 从图鉴校区那排进来的二级页，没有底栏，地图铺满整屏 */
   height: 100%;
   position: relative;
 }

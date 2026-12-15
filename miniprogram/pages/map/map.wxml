@@ -9,8 +9,8 @@ module.exports = {
 };
 </wxs>
 
-<!-- 地图铺满全屏，标题浮在地图上；顶部渐变材质常显，保证标题在地图上可读 -->
-<nav-title title="喵地图" scrolled="{{true}}" overlay="{{true}}" bind:metrics="onNavMetrics" />
+<!-- 地图铺满全屏，从首页校区那排进来的二级页：左上返回、标题居中；顶部材质常显，保证标题在地图上可读 -->
+<page-nav title="喵地图" scrolled="{{true}}" overlay="{{true}}" bind:metrics="onNavMetrics" />
 
 <view class="map-page">
   <!-- 隐藏的 Canvas，用于生成圆形头像 -->
