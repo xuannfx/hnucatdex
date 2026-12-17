@@ -10,6 +10,8 @@ const getMpCodeHandler = require('./getMpCode.js')
 const managePhotoHandler = require('./managePhoto.js')
 const updateCatHandler = require('./updateCat.js')
 const getBadgeHandler = require('./getBadge.js')
+const getBadgeProbsHandler = require('./getBadgeProbs.js')
+const setBadgeWeightsHandler = require('./setBadgeWeights.js')
 const giveBadgeHandler = require('./giveBadge.js')
 const getUserStatsHandler = require('./getUserStats.js')
 const updateCatRatingHandler = require('./updateCatRating.js')
@@ -19,6 +21,7 @@ const vaccineOpHandler = require('./vaccineOp.js')
 const manageRelationRulesHandler = require('./manageRelationRules.js')
 const initVaccineTypesHandler = require('./initVaccineTypes.js')
 const getURLHandler = require('./getURL.js')
+const shareCoverHandler = require('./shareCover.js')
 const getTempCOSHandler = require('./getTempCOS.js')
 const getAccessTokenHandler = require('./getAccessToken.js')
 const deleteFilesHandler = require('./deleteFiles.js')
@@ -32,6 +35,7 @@ const getAchievementRankHandler = require('./getAchievementRank.js')
 const manageAchievementCatalogHandler = require('./manageAchievementCatalog.js')
 const achievementHandler = require('./achievement.js')
 const friendLinkOpHandler = require('./friendLinkOp.js')
+const gameOpHandler = require('./gameOp.js')
 
 // ===== 支付宝云迁移新增 =====
 const authHandler = require('./auth.js')
@@ -61,7 +65,15 @@ const {
 //       op=sendcode（带图答案发邮箱验证码），register 改成带 email + code
 // v1.34 friendLinkOp 新增 op=version：关于页读线上最新版本（公开，不写库）
 // v1.35 medicalOp 删除照片只清理本猫目录下的文件
-const FUNCTION_VERSION = 'v1.35'
+// v1.36 gameOp：猫乐园小游戏成绩榜（猜猫 / 拼图 / 记忆翻牌 / 合成咪），按 mode 独立统计，
+//       同分 tie-breaker 为单次榜步数少者优先、总分榜场次少者优先
+// v1.39 gameOp 改存原始对局：表 game_record 一局一条，不再覆盖式存最高分；
+//       两个榜都在读取时聚合（单局最高 / 累计总分），为后续总排行榜留出空间
+// v1.40 gameOp 各模式单局满分统一 1000，总分榜改为「各模式最好一局之和」，
+//       读取时现算不落库
+// v1.41 徽章抽取概率改存 setting.badge_weights（默认 S1/A9/B30/C60）：新增 getBadgeProbs（公开只读，
+//       返回实际生效的概率）和 setBadgeWeights（管理员 ≥2 保存，合计 100、无徽章等级须为 0），getBadge 读同一份配置
+const FUNCTION_VERSION = 'v1.41'
 
 const actionMap = {
     curdOp: curdOpHandler,
@@ -75,6 +87,8 @@ const actionMap = {
     managePhoto: managePhotoHandler,
     updateCat: updateCatHandler,
     getBadge: getBadgeHandler,
+    getBadgeProbs: getBadgeProbsHandler,
+    setBadgeWeights: setBadgeWeightsHandler,
     giveBadge: giveBadgeHandler,
     getUserStats: getUserStatsHandler,
     updateCatRating: updateCatRatingHandler,
@@ -84,6 +98,7 @@ const actionMap = {
     manageRelationRules: manageRelationRulesHandler,
     initVaccineTypes: initVaccineTypesHandler,
     getURL: getURLHandler,
+    shareCover: shareCoverHandler,
     getTempCOS: getTempCOSHandler,
     getAccessToken: getAccessTokenHandler,
     deleteFiles: deleteFilesHandler,
@@ -97,6 +112,7 @@ const actionMap = {
     manageAchievementCatalog: manageAchievementCatalogHandler,
     achievement: achievementHandler,
     friendLinkOp: friendLinkOpHandler,
+    gameOp: gameOpHandler,
     // 前端 db 直调的只读代理（见 dbOp.js 的安全约束）
     dbOp: dbOpHandler,
 }
@@ -115,6 +131,9 @@ const PUBLIC_ACTIONS = {
     getCatLocations: true,
     getCatTrajectory: true,
     getAchievementRank: true,
+    // 榜单只读公开；gameOp 里的写成绩仍会校验 ctx.openid
+    gameOp: true,
+    getBadgeProbs: true,
     getTempCOS: true,
     getURL: true,
 }
@@ -200,7 +219,8 @@ exports.main = async (event, context) => {
     // 它们只读中心、不写库。
     const publicFriendLink = action === 'friendLinkOp' &&
         PUBLIC_FRIENDLINK_OPS[String(args.op || '')] === true
-    if (!callerOpenid && action !== 'dbOp' && !PUBLIC_ACTIONS[action] && !publicFriendLink) {
+    const publicShareCover = action === 'shareCover' && args.op === 'get'
+    if (!callerOpenid && action !== 'dbOp' && !PUBLIC_ACTIONS[action] && !publicFriendLink && !publicShareCover) {
         return { errMsg: 'unauthenticated', ok: false, needLogin: true }
     }
 

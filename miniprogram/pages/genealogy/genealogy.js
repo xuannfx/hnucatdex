@@ -20,7 +20,7 @@ import { getUserInfo } from "../../utils/user";
 import cache from "../../utils/cache";
 import config from "../../config";
 import { loadFilter, getGlobalSettings, showTab } from "../../utils/page";
-import { isManagerAsync, checkCanShowNews, checkCanUpload, checkCanComment } from "../../utils/user";
+import { isManagerAsync, checkCanShowNews, checkCanUpload, checkCanComment, checkCanUseMap, checkCanAds } from "../../utils/user";
 import { signCosUrl } from "../../utils/common";
 
 const tipInterval = 24; // 提示间隔时间 hours
@@ -44,18 +44,30 @@ Page({
     filters_show: false,
     filters_tab_counts: [],
     filterBodyH: 0,
+    filterBodyScroll: false,
     campus_on: [],
     // 自定义导航栏：尺寸变量（挂在根节点）、折叠参数（给 collapseNav.wxs）、筛选卡片起点
     navVars: '',
     navM: {},
     filterTop: 0,
+    // 顶栏入口是否已收成只有图标的圆钮：点开搜索、或页面往上滑（搜索栏收进导航栏）都算收。
+    // searchOpen 是「用户点开了搜索」，searchFocus 只负责把键盘唤起来
+    actionsCompact: false,
+    searchOpen: false,
+    searchFocus: false,
+    // 搜索框的提示词：展开搜索时给完整提示，收进导航栏那行时只说「搜索」（见 setActionsCompact）
+    searchTip: config.text.genealogy.search_tip,
+    // 拍照识别入口的设置是否读回来了：读回来且关掉时，搜索框才把「搜索」两个字露出来
+    // （没读完之前先不露，免得先冒出来再被相机顶掉）
+    recognizeLoaded: false,
+    // 广告位是否展示：审核模式下全部隐藏，和上传/便利贴一样判定完再出现
+    canAds: false,
     // 搜索：filters_input 是输入框里的文字，filters_search 是已生效的搜索词（查询、翻页只看它）。
     // 按键盘搜索键才生效；没按就收起键盘，输入框恢复成已生效的搜索词
     filters_input: '',
     filters_search: '',
     // 每次重新加载列表时加 1，交给 collapseNav.wxs：列表回到顶部，搜索栏随之展开
     navReset: 0,
-    filters_empty: true,
     filters_count: 0,
     // 排序：sort_key 是生效项（'default' 即原来的排序），sort_pick 是面板里的待确认项
     sort_key: 'default',
@@ -66,8 +78,8 @@ Page({
     // 「推荐」即原来的默认排序（最近有照片的在前，每页打乱），已涵盖「照片更新」
     sorts: [
       { key: 'default', name: '推荐', icon: 'icon-star' },
-      { key: 'popularity', name: '热力值', icon: 'icon-fire' },
-      { key: 'notes', name: '留言数', icon: 'icon-message' },
+      { key: 'popularity', name: '热力值', icon: 'icon-flame' },
+      { key: 'notes', name: '留言数', icon: 'icon-note' },
       { key: 'photos', name: '照片数', icon: 'icon-photo' },
       { key: 'create_time', name: '入驻时间', icon: 'icon-clock' },
     ],
@@ -88,8 +100,9 @@ Page({
     // 是否管理员（控制展开卡片右上角"管理"按钮显示）
     isManager: false,
     // 功能开关：是否可上传照片 / 是否可使用便利贴墙（由 pageSettings 决定）
-    canUpload: true,
-    canComment: true
+    // 先按不可用渲染，判断回来再放出来，避免受限功能先闪一下
+    canUpload: false,
+    canComment: false
   },
 
   jsData: {
@@ -287,12 +300,15 @@ Page({
 
   onShow: function () {
     showTab(this);
+    checkCanAds()
+      .then(can => this.setData({ canAds: !!can }))
+      .catch(error => console.warn('读取广告位权限失败', error));
   },
 
   loadRecognize: async function () {
     const settings = await getGlobalSettings('recognize');
     const showRecognize = settings && settings.showRecognizeBtn === true;
-    this.setData({ showRecognize: !!showRecognize });
+    this.setData({ showRecognize: !!showRecognize, recognizeLoaded: true });
   },
 
   loadFilters: async function (fcampus) {
@@ -463,7 +479,6 @@ Page({
       navReset: this.data.navReset + 1,
       catsMax: cat_count,
       loadnomore: false,
-      filters_empty: Object.keys(query).length === 0,
     });
     
     await Promise.all([
@@ -710,6 +725,31 @@ Page({
     wx.navigateTo({ url: '/pages/packageA/pages/recognize/recognize' });
   },
 
+  // 喵影墙：整屏漂流的照片墙，普通页，没有 tab
+  goGallery() {
+    wx.navigateTo({ url: '/pages/gallery/gallery' });
+  },
+
+  // 喵地图：先过权限，未授权直接给申请入口，不让用户白跳一次
+  async goMap() {
+    const canUse = await checkCanUseMap();
+    if (!canUse) {
+      wx.showModal({
+        title: '权限提示',
+        content: '请向管理员申请喵地图权限',
+        confirmText: '去申请',
+        cancelText: '取消',
+        success(res) {
+          if (res.confirm) {
+            wx.navigateTo({ url: '/pages/genealogy/applyMapAccess/applyMapAccess' });
+          }
+        }
+      });
+      return;
+    }
+    wx.navigateTo({ url: '/pages/map/map' });
+  },
+
   clickCatCard(e, isCatId) {
     const cat_id = isCatId ? e : e.currentTarget.dataset.cat_id;
     const index = this.data.cats.findIndex(cat => cat._id == cat_id);
@@ -830,9 +870,20 @@ Page({
     this.setFilters(this.data.filters, { filters_show: true, filterTop, sort_pick: this.data.sort_key });
   },
 
-  // collapseNav.wxs 回报搜索栏最终是否收起
+  // collapseNav.wxs 回报搜索栏最终是否收起。收起后入口只留图标（文字没地方放，也没必要）
   onNavState: function ({ collapsed }) {
     this.jsData.navCollapsed = collapsed;
+    this.setActionsCompact();
+  },
+
+  // 入口收成圆钮的两种来源（点开搜索 / 页面上滑）合成一处，免得两个状态互相覆盖。
+  // 搜索框的提示词跟着走：收进导航栏那行后只留「搜索」，跟左上角名字同排，不抢位置
+  setActionsCompact: function () {
+    const compact = !!this.jsData.navCollapsed || this.data.searchOpen;
+    const searchTip = this.jsData.navCollapsed ? '搜索' : this.data.text_cfg.genealogy.search_tip;
+    if (compact !== this.data.actionsCompact || searchTip !== this.data.searchTip) {
+      this.setData({ actionsCompact: compact, searchTip });
+    }
   },
 
   // collapseNav.wxs 在滚动停稳且搜索栏收起时调用：滚动事件可能漏掉或晚到，这里量一次真实位置，
@@ -859,7 +910,7 @@ Page({
     const navBottom = Math.max(statusBar + rowHeight, capsule.bottom + (capsule.top - statusBar));
     this.jsData.navBottom = navBottom;
     const searchTop = navBottom + 24 * rpx;            // 展开：导航栏下方 24rpx
-    const searchArea = searchTop + 80 * rpx + 16 * rpx; // 下方 16rpx + 校区行自带 8rpx，合起来 24rpx
+    const searchArea = searchTop + 80 * rpx + 24 * rpx; // 搜索框高 + 到第一张卡片 24rpx
 
     // 收起轨迹（进度 p 由 collapseNav.wxs 按时间推进）：先收窄变矮，再升进胶囊那一行，全程不碰胶囊。
     // 纵向 qy = 4p³ − 3p⁴，横向 qx = smoothstep(p / ps)，两端速度都为 0。
@@ -923,14 +974,21 @@ Page({
     this.setData({ ...extra, filters, filters_tab_counts, campus_on }, () => this.fitFilterBody());
   },
 
-  // 内容区高度跟着当前页签的内容走，配合 CSS 的 height 过渡平滑伸缩；超过 max-height 时由 CSS 截住、内部滚动
+  // 内容区高度跟着当前页签的内容走，配合 CSS 的 height 过渡平滑伸缩；超过 max-height 时由 CSS 截住、内部滚动。
+  // 只有内容真的超出时才开滚动：放得下还开着，内容会被拖动几像素（还有 iOS 的回弹），像面板没放稳
   fitFilterBody: function () {
     if (!this.data.filters_show) return;
-    this.createSelectorQuery().select('.filter-body-inner').boundingClientRect(rect => {
-      if (rect && rect.height && rect.height !== this.data.filterBodyH) {
-        this.setData({ filterBodyH: rect.height });
+    const query = this.createSelectorQuery();
+    query.select('.filter-body-inner').boundingClientRect();
+    query.select('.filter-body-wrap').fields({ computedStyle: ['max-height'] });
+    query.exec(([rect, wrap]) => {
+      if (!rect || !rect.height) return;
+      const maxH = wrap ? parseFloat(wrap['max-height']) : NaN;
+      const filterBodyScroll = !(maxH > 0) || rect.height > maxH + 1;
+      if (rect.height !== this.data.filterBodyH || filterBodyScroll !== this.data.filterBodyScroll) {
+        this.setData({ filterBodyH: rect.height, filterBodyScroll });
       }
-    }).exec();
+    });
   },
 
   // 面板里点选项：data-cat 为分类下标，data-item 为分类内选项下标（缺省表示点分类本身）
@@ -1137,14 +1195,14 @@ Page({
     
     // 检查是否有用户定义的过滤条件
     const hasUserFilters = conditions.length > 0;
-    // 筛选按钮角标：生效的筛选维度数（校区、花色、状态各算一个）。
-    // 校区也计入：上滑后校区行会滚出屏幕，且筛选卡片的「校区」标签同样显示数量
+    // 筛选按钮的黄色高亮：生效的筛选维度数（花色、状态各算一个）。
+    // 校区不计入：它单独用按钮右上角的角标显示，不再重复点亮按钮
     const filters_count = filters.filter(mainF => (
-      mainF.key === 'status' ? this.buildStatusConditions(mainF).length > 0 : !mainF.category?.[0]?.all_active
+      mainF.cateKey ? false :
+        mainF.key === 'status' ? this.buildStatusConditions(mainF).length > 0 : !mainF.category?.[0]?.all_active
     )).length;
     this.setData({ 
       filters_active: hasUserFilters,
-      filters_empty: !hasUserFilters,
       filters_count,
     });
     
@@ -1203,25 +1261,36 @@ Page({
     await this.fConfirm();
   },
   
-  fClickCampus: async function(e) {
-    if (this.jsData.pageLoadingLock) return false;
-    // 外显校区是单选：只亮点中的那个，再点已选中的不取消
-    const index = e.currentTarget.dataset.index;
-    const filters = this.data.filters;
-    if (filters[0].category[index]?.all_active) return false;
-    filters[0].category.forEach((c, i) => {
-      c.all_active = i === index;
-      c.items.forEach(item => { item.active = false; });
-    });
-    this.setData({ filters });
-    await this.fConfirm();
-  },
-  
   // 搜索：输入框里的文字只有按键盘搜索键才生效。聚焦就在原地输入，没有单独的搜索模式
+  // 框平时只有一枚放大镜，点它先展开入口、把宽度让出来，隔一帧再唤键盘（同一帧给焦点时输入框还没有宽度）
+  onSearchTap: function() {
+    if (this.data.searchOpen) return;
+    if (this.data.filters_show) this.fCancel();
+    this.setData({ searchOpen: true, actionsCompact: true });
+    clearTimeout(this.jsData.searchTapTimer);
+    this.jsData.searchTapTimer = setTimeout(() => this.setData({ searchFocus: true }), 120);
+  },
+
+  // 搜索开着时开始滑列表：立刻缩回常态，输入框恢复成已生效的搜索词，键盘一起收掉
+  closeSearchOnScroll: function() {
+    if (!this.data.searchOpen) return;
+    clearTimeout(this.jsData.searchTapTimer);
+    this.jsData.searchEditing = false; // 失焦回调不必再处理一遍
+    if (wx.hideKeyboard) wx.hideKeyboard();
+    this.setData({
+      filters_input: this.data.filters_search,
+      searchOpen: false,
+      searchFocus: false,
+      actionsCompact: !!this.jsData.navCollapsed,
+    });
+  },
+
   fSearchFocus: function() {
     clearTimeout(this.jsData.searchBlurTimer); // 点叉号会短暂失焦再聚焦，不算结束输入
+    clearTimeout(this.jsData.searchTapTimer);
     this.jsData.searchEditing = true;
     if (this.data.filters_show) this.fCancel(); // 筛选卡片开着时去搜索，放弃筛选修改
+    if (!this.data.searchOpen) this.setData({ searchOpen: true, actionsCompact: true });
   },
 
   // 收起键盘但没按搜索：输入框恢复成已生效的搜索词，避免「框里是一个词、列表是另一个结果」。
@@ -1231,7 +1300,13 @@ Page({
     this.jsData.searchBlurTimer = setTimeout(() => {
       if (!this.jsData.searchEditing) return;
       this.jsData.searchEditing = false;
-      this.setData({ filters_input: this.data.filters_search });
+      this.setData({
+        filters_input: this.data.filters_search,
+        searchOpen: false,
+        searchFocus: false,
+        // 页面上滑时（navCollapsed）入口本来就不带文字，不用展开回去
+        actionsCompact: !!this.jsData.navCollapsed,
+      });
     }, 150);
   },
 
@@ -1352,15 +1427,6 @@ Page({
     wx.setStorageSync(key, new Date());
   },
 
-  async clickBackFirstPageBtn() {
-    if (this.jsData.pageLoadingLock) return false;
-    this.lockBtn();
-    // 先清搜索词再重置筛选，只由 fReset 加载一次
-    this.setData({ filters_input: '', filters_search: '' });
-    await this.fReset();
-    this.unlockBtn();
-  },
-
   async loadNews() {
     if (!await checkCanShowNews()) return;
     
@@ -1430,7 +1496,7 @@ Page({
     this.newsModal.hideNewsModal();
     this.setNewsVisited();
     wx.navigateTo({
-      url: `/pages/news/detailNews/detailNews?news_id=${this.data.newsList[0]._id}`,
+      url: `/pages/joy/detailNews/detailNews?news_id=${this.data.newsList[0]._id}`,
     });
   },
   

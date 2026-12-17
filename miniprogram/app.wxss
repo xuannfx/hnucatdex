@@ -70,9 +70,11 @@ page {
   /* 删除/错误 */
   --color-red: #ff383c;
   --color-red-dark: #e9152d;
+  --color-red-light: rgba(255, 56, 60, 0.12);
   /* 成功 */
   --color-green: #34c759;
   --color-green-dark: #008932;
+  --color-green-light: rgba(52, 199, 89, 0.12);
   /* 待处理/警示 */
   --color-orange: #ff8d28;
   --color-orange-dark: #c55300;
@@ -87,6 +89,7 @@ page {
   --color-warm-sub: #8D6E63;
   --color-warm-line: #E6D0B3;
 
+  --color-badge-S: #ff383c;
   --color-badge-A: #e79249;
   --color-badge-B: #bb3b81;
   --color-badge-C: #638c16;

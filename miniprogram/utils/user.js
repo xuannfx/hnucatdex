@@ -17,8 +17,13 @@ const UserTypes = {
 const FuncTypes = {
   uploadPhoto: "uploadPhoto",
   comment: "comment",
+  rating: "rating",
   reward: "reward",
   feedback: "feedback",
+  adopt: "adopt",
+  ads: "ads",
+  joy: "joy",
+  achievement: "achievement",
   fullTab: "fullTab",
 }
 
@@ -111,33 +116,59 @@ async function getUserInfoMulti(openids, cacheOptions, retMap) {
   return openids.map(x => res[x]);
 }
 
+// 一个人只会有一个身份，按权限从高到低取第一个命中的：
+// 管理员（manager 等级 ≥1）> 特邀用户（role=1）> 游客。
+// 之前是把三种身份分别去比对受限人群，管理员同时带着 role=1 时会被「特邀用户」
+// 那一支判成受限，看起来就是「管理员没勾上也受限」。
+function roleOf(user) {
+  if (user && user.manager >= 1) return UserTypes.manager;
+  if (user && user.role == 1) return UserTypes.invited;
+  return UserTypes.guest;
+}
+
+// 逗号分隔的配置值转数组，兼容空值与历史数据
+function toList(value) {
+  return String(value == null ? "" : value).split(",").map(i => i.trim()).filter(Boolean);
+}
+
+// 简便审核模式：没配置过按开启算，历史数据里可能是字符串 "false"
+function isAuditMode(accessCtrl) {
+  return !(accessCtrl.auditMode === false || accessCtrl.auditMode === "false");
+}
+
 async function _checkFuncEnable(funcName) {
   // 对特定人群、特地版本进行控制
   let accessCtrl = await getGlobalSettings("accessCtrl");
   if (!accessCtrl) return true; // Demo/离线模式：默认开启所有功能
-  let { ctrlUser, ctrlVersion, disabledFunc, limitedFunc } = accessCtrl;
 
   // 完全禁用，不需要判断人群/版本
-  if (disabledFunc.split(",").includes(funcName)) {
+  if (toList(accessCtrl.disabledFunc).includes(funcName)) {
     return false;
   }
 
   const { app_version } = config;
+  const ctrlVersion = accessCtrl.ctrlVersion == null || accessCtrl.ctrlVersion === ""
+    ? "*"
+    : accessCtrl.ctrlVersion;
   if (ctrlVersion != "*" && ctrlVersion != app_version) {
-    // 版本不匹配，限制不生效
+    // 版本不匹配，限制不生效（审核模式也一样：只收紧指定的那个版本）
     return true;
   }
+
   const user = await getUser();
-  const isManager = await isManagerAsync();
-  const isInvited = user.role == 1;
-  ctrlUser = ctrlUser.split(",");
-  if ((isManager && ctrlUser.includes(UserTypes.manager))      // 管理员
-    || (isInvited && ctrlUser.includes(UserTypes.invited))     // 特邀用户
-    || (!isManager && !isInvited && ctrlUser.includes(UserTypes.guest))) {   // 游客
-    // 满足人群限制，返回功能是否受限
-    return !limitedFunc.split(',').includes(funcName);
+  const role = roleOf(user);
+
+  // 简便审核模式（未配置时按开启处理）：审核期受限功能对所有人隐藏，管理员也不例外，
+  // 要先用「关于页 → 页面设置」关掉才恢复。关掉后按下方的版本、人群与功能配置判定。
+  if (isAuditMode(accessCtrl)) {
+    return false;
   }
-  return true;
+
+  if (!toList(accessCtrl.ctrlUser).includes(role)) {
+    // 不在受限人群里
+    return true;
+  }
+  return !toList(accessCtrl.limitedFunc).includes(funcName);
 }
 
 // 能否上传照片
@@ -153,6 +184,31 @@ async function checkCanComment() {
 // 能否打赏投喂
 async function checkCanReward() {
   return await _checkFuncEnable(FuncTypes.reward);
+}
+
+// 能否评分
+async function checkCanRating() {
+  return await _checkFuncEnable(FuncTypes.rating);
+}
+
+// 能否提交领养申请
+async function checkCanAdopt() {
+  return await _checkFuncEnable(FuncTypes.adopt);
+}
+
+// 能否展示广告位
+async function checkCanAds() {
+  return await _checkFuncEnable(FuncTypes.ads);
+}
+
+// 能否进入猫乐园（小游戏）
+async function checkCanJoy() {
+  return await _checkFuncEnable(FuncTypes.joy);
+}
+
+// 能否进入成就页
+async function checkCanAchievement() {
+  return await _checkFuncEnable(FuncTypes.achievement);
 }
 
 // 能否反馈
@@ -171,7 +227,7 @@ async function checkCanShowNews() {
   if (!tabBarOrder) {
     return false;
   }
-  return tabBarOrder.includes("news");
+  return tabBarOrder.includes("joy") || tabBarOrder.includes("news"); // news 是旧 key，兼容未刷新的缓存
 }
 
 // 能否使用喵地图（按用户权限，默认关闭）
@@ -281,8 +337,13 @@ module.exports = {
   getPageUserInfo,
   checkCanUpload,
   checkCanComment,
+  checkCanRating,
   checkCanReward,
   checkCanFeedback,
+  checkCanAdopt,
+  checkCanAds,
+  checkCanJoy,
+  checkCanAchievement,
   checkCanFullTabBar,
   checkCanShowNews,
   checkCanUseMap,

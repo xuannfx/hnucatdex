@@ -22,11 +22,26 @@ const funcTypes = [{
   val: FuncTypes.comment,
   name: "便利贴墙"
 }, {
+  val: FuncTypes.rating,
+  name: "评分"
+}, {
   val: FuncTypes.reward,
   name: "打赏投喂"
 }, {
   val: FuncTypes.feedback,
   name: "反馈"
+}, {
+  val: FuncTypes.adopt,
+  name: "领养申请"
+}, {
+  val: FuncTypes.ads,
+  name: "广告位"
+}, {
+  val: FuncTypes.joy,
+  name: "猫乐园"
+}, {
+  val: FuncTypes.achievement,
+  name: "我的成就"
 }, {
   val: FuncTypes.fullTab,
   name: "完整TabBar"
@@ -52,6 +67,11 @@ module.exports = {
       tip: "受限版本（“*”表示全部版本，或输入具体版本号）",
       default: "*"
     },
+    auditMode: {
+      type: "bool",
+      tip: "简便审核模式：受限功能对所有人隐藏，管理员也不例外；关闭后可逐项配置人群与功能",
+      default: true
+    },
     ctrlUser: {
       type: "multi-select",
       tip: "受限人群",
@@ -76,13 +96,13 @@ module.exports = {
     ctrlTab: {
       type: "multi-select",
       tip: "受限TabBar（对受限人群隐藏哪些tab）",
-      default: "news",
+      default: "joy",
       choices: tabBarTypes
     },
     fullTab: {
       type: "multi-select",
       tip: "完整的底部TabBar，勾选顺序将影响展示顺序。",
-      default: "genealogy,recognize,news,leaderboard,info",
+      default: "genealogy,followFeed,joy,leaderboard,info",
       choices: tabBarTypes,
       order: true,
     },
@@ -234,6 +254,14 @@ module.exports = {
       type: "text",
       tip: "获取代币页插屏广告ID",
       default: "your_ad_id"
+    },
+  },
+  game: {
+    tip: "猫乐园小游戏",
+    roundCount: {
+      type: "number",
+      tip: "猜猫每局题目数（3-30）",
+      default: 10
     },
   },
   recognize: {

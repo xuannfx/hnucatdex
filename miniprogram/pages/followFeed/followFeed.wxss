@@ -378,11 +378,16 @@ image {
   height: 100rpx;
 }
 
-/* 底部加载 */
+/* 底部加载：外层必须占满整行，否则作为 #comment-list 的 flex 子项会被缩到图片宽、
+   在 align-items: flex-start 下贴左，图片自身的 margin: auto 只能在 191rpx 里居中 */
+.loading {
+  width: 100%;
+}
 .loading image {
-  width: 165.9rpx;
+  display: block;
+  width: 191rpx;
   height: 90.3rpx;
-  margin: 10rpx 292rpx 200rpx 292rpx;
+  margin: 10rpx auto 200rpx;
 }
 .loadnomore image {
   width: 750rpx;

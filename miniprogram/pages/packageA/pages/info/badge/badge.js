@@ -1,5 +1,6 @@
 import {
-  getUser
+  getUser,
+  checkCanAds
 } from "../../../../../utils/user";
 import {
   deepcopy,
@@ -7,7 +8,8 @@ import {
 } from "../../../../../utils/utils";
 import {
   loadUserBadge,
-  loadBadgeDefMap
+  loadBadgeDefMap,
+  roundRate
 } from "../../../../../utils/badge";
 import {
   getGlobalSettings
@@ -27,6 +29,7 @@ Page({
     nextFreeBadgesMins: 0,
     todayPicLimit: 3,
     todayVideoLimit: 6,
+    canAds: false,
   },
 
   jsData: {
@@ -51,6 +54,10 @@ Page({
    * 生命周期函数--监听页面加载
    */
   async onLoad() {
+    checkCanAds()
+      .then(can => this.setData({ canAds: !!can }))
+      .catch(error => console.warn('读取广告位权限失败', error));
+    this.loadBadgeProbs()
     await this.loadUser()
     await this.loadAD()
     await this.reloadUserBadge()
@@ -67,6 +74,23 @@ Page({
     this.setData({
       user: user
     });
+  },
+
+  // 抽取概率以云函数为准；取不到就不显示这一行
+  async loadBadgeProbs() {
+    let probs = [];
+    try {
+      const res = await api.getBadgeProbs();
+      if (res && res.ok && Array.isArray(res.probs)) {
+        probs = res.probs;
+      }
+    } catch (err) {
+      console.log('getBadgeProbs failed', err);
+    }
+    const badgeProbsText = probs
+      .map(p => `${p.level}级 ${roundRate(p.rate)}%`)
+      .join('，');
+    this.setData({ badgeProbsText });
   },
 
   async loadAD() {

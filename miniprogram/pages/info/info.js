@@ -1,5 +1,5 @@
 // miniprogram/pages/info/info.js
-import { isManagerAsync } from "../../utils/user";
+import { isManagerAsync, checkCanReward, checkCanAchievement } from "../../utils/user";
 import { text as text_cfg, mpcode_img } from "../../config";
 import { showTab } from "../../utils/page";
 import { getNewBadgeCount } from "../../utils/achievement";
@@ -159,6 +159,11 @@ Page({
     // 弹窗开关单独一个字段：关闭动画期间 friendDetail 还要留着，内容不能先没了
     friendDetailShow: false,
     friendLinkImgLoaded: false,
+    // 需要按权限决定是否出现的入口，先都不显示，判断回来再放出来
+    auth: {
+      reward: false,
+      achievement: false,
+    },
     text_cfg: text_cfg,
 
     // 卡片，不需要设计绘制卡片图，只需用放图标即可
@@ -179,6 +184,7 @@ Page({
         icon: "/pages/public/images/info/btn/achievement.svg",
         label: "我的成就",
         path: "/pages/info/myAchievement/myAchievement",
+        key: "achievement",
         dot: "numNewBadges",
       }, {
         icon: "/pages/public/images/info/btn/team.svg",
@@ -189,6 +195,7 @@ Page({
         icon: "/pages/public/images/info/btn/reward.svg",
         label: "投喂罐头",
         path: "/pages/info/reward/reward",
+        key: "reward",
       }
     ],
 
@@ -209,7 +216,7 @@ Page({
             name: "照片审核",
             path: "/pages/manage/checkPhotos/checkPhotos",
             num: "numChkPhotos",
-            icon: "icon-photo-search"
+            icon: "icon-photo-check"
           },
           {
             name: "定位体检",
@@ -220,13 +227,13 @@ Page({
             name: "领养审核",
             path: "/pages/manage/checkAdoption/checkAdoption",
             num: "numChkAdoptions",
-            icon: "icon-user-share"
+            icon: "icon-home-heart"
           },
           {
             name: "便利贴审核",
             path: "/pages/manage/checkComment/checkComment",
             num: "numChkComments",
-            icon: "icon-checklist"
+            icon: "icon-note"
           },
           {
             name: "反馈处理",
@@ -238,7 +245,7 @@ Page({
             name: "人员管理",
             path: "/pages/manage/managers/managers",
             num: "numMapAccessApps",
-            icon: "icon-user-check"
+            icon: "icon-user-cog"
           },
         ]
       }, {
@@ -249,49 +256,54 @@ Page({
           {
             name: "操作手册",
             path: "guide",
-            icon: "icon-description",
+            icon: "icon-book",
             dot: "true"
           },
           {
-            name: "猫抓板公告",
-            path: "/pages/news/createNews/createNews",
-            icon: "icon-license"
+            name: "猫乐园公告",
+            path: "/pages/joy/createNews/createNews",
+            icon: "icon-bell"
           },
           {
             name: "校区/区域/花色",
             path: "/pages/manage/filters/filters",
-            icon: "icon-current-location"
+            icon: "icon-category"
           },
           {
             name: "猫猫管理",
             path: "/pages/manage/catManage/catManage",
-            icon: "icon-sitemap"
+            icon: "icon-cat"
           },
           {
             name: "徽章管理",
             path: "/pages/manage/badgeDef/badgeDef",
-            icon: "icon-diamond"
+            icon: "icon-award"
           },
           {
             name: "页面配置",
             path: "/pages/manage/pageSettings/pageSettings",
-            icon: "icon-adjust-horizontal"
+            icon: "icon-adjustments-horizontal"
+          },
+          {
+            name: "分享封面",
+            path: "/pages/manage/shareCovers/shareCovers",
+            icon: "icon-photo"
           },
           {
             name: "友链管理",
             path: "/pages/manage/friendLinks/friendLinks",
-            icon: "icon-relation"
+            icon: "icon-link"
           },
           {
             name: "投喂记录",
             path: "/pages/manage/rewards/rewards",
-            icon: "icon-redpacket"
+            icon: "icon-receipt-yuan"
           },
           {
             name: "照片处理",
             path: "/pages/manage/imProcess/imProcess",
             num: "numImProcess",
-            icon: "icon-file-zip"
+            icon: "icon-photo-cog"
           }
         ]
       }
@@ -349,10 +361,20 @@ Page({
       version: getApp().globalData.version
     });
 
-    // 新点亮的成就：「我的成就」入口加红点，不阻塞后面的统计
-    getNewBadgeCount()
-      .then(count => this.setData({ "nums.numNewBadges": count }))
-      .catch(error => console.warn('读取新成就失败', error));
+    // 投喂、成就入口：受限人群不给入口，点进去才拦是最容易招审核的写法
+    Promise.all([checkCanReward(), checkCanAchievement()])
+      .then(([canReward, canAchievement]) => {
+        this.setData({
+          "auth.reward": !!canReward,
+          "auth.achievement": !!canAchievement,
+        });
+        if (!canAchievement) return;
+        // 新点亮的成就：「我的成就」入口加红点，不阻塞后面的统计
+        getNewBadgeCount()
+          .then(count => this.setData({ "nums.numNewBadges": count }))
+          .catch(error => console.warn('读取新成就失败', error));
+      })
+      .catch(error => console.warn('读取入口权限失败', error));
 
     // 线上发了新版：「开发团队」入口加红点（进去看过就收了，同一个版本不再点）
     this.checkAppUpdate();
@@ -849,18 +871,18 @@ Page({
     })
   },
 
-  //用户手册
+  // 打开管理员手册tx文档
   guide(e) {
     wx.openEmbeddedMiniProgram({
-        appId: 'wxd45c635d754dbf59',
-        path: 'pages/detail/detail?url=https%3A%2F%2Fdocs.qq.com%2Fdoc%2FDWEJFbkFJTGJBbUd6',//此处链接需删除tx文档所复制路径中的.html
-        envVersion: 'release',
-        success(res) {
-          // 打开成功
-        },
-        fail: function (e) {
-          console.log(e)
-        }
+      appId: 'wxd45c635d754dbf59',
+      path: 'pages/detail/detail?url=https%3A%2F%2Fdocs.qq.com%2Fdoc%2FDWEJFbkFJTGJBbUd6',// 此处链接需删除tx文档所复制路径中的.html
+      envVersion: 'release',
+      success(res) {
+        // 打开成功
+      },
+      fail: function (e) {
+        console.log(e)
+      }
     })
   },
 })

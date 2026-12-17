@@ -4,6 +4,8 @@
 <wxs src="/utils/catStatus.wxs" module="cs" />
 <!-- 滚过阈值后把搜索栏收进胶囊那一行 -->
 <wxs src="./collapseNav.wxs" module="nav" />
+<!-- 筛选按钮右上角挂的校区名 -->
+<wxs src="./campus.wxs" module="camp" />
 
 <!-- 根节点挂着按胶囊位置算出的尺寸变量（--nav-bottom、--search-top、--search-area） -->
 <view class='genealogy-root' style='{{navVars}}'>
@@ -14,17 +16,31 @@
 </view>
 
 <!-- 搜索栏浮在卡片列表上方，卡片滚动时从磨砂玻璃下面经过；滚过阈值后收进导航栏，列表重新加载时展开（见 collapseNav.wxs） -->
-<view id='search' change:navreset='{{nav.onReset}}' navreset='{{navReset}}'>
-  <!-- 胶囊搜索框：识别收进框尾，筛选为独立圆形按钮，生效时显示已筛项数 -->
-  <search-bar class='search-field' variant='glass' placeholder='{{text_cfg.genealogy.search_tip}}' value='{{filters_input}}' bind:focus='fSearchFocus' bind:blur='fSearchBlur' bind:input='fSearchInput' bind:confirm='fSearch' bind:clear='fSearchClear'>
-    <view class='recognize-btn' bind:tap='clickRecognize' wx:if="{{showRecognize}}" aria-role="button" aria-label="拍照识别">
+<!-- 这一排是搜索框 + 三个入口。入口平时是「图标 + 名字」的胶囊；搜索框常态只留放大镜，
+     没开拍照识别（尾部没有相机）时也把「搜索」两个字露出来，跟入口同一个排法；
+     点开搜索或页面往上滑，入口收成只有图标的圆钮，把宽度让给搜索框 -->
+<view id='search' class='search-row {{actionsCompact ? "compact" : ""}}' change:navreset='{{nav.onReset}}' navreset='{{navReset}}'>
+  <!-- 放大镜点开搜索；尾部相机直接进拍照识别（catchtap 挡住这次点击，别把搜索也拉起来） -->
+  <search-bar class='search-field' variant='glass' icon-only='{{!actionsCompact}}' label='{{recognizeLoaded && !showRecognize ? "搜索" : ""}}' focus='{{searchFocus}}' placeholder='{{searchTip}}' value='{{filters_input}}' bind:focus='fSearchFocus' bind:blur='fSearchBlur' bind:input='fSearchInput' bind:confirm='fSearch' bind:clear='fSearchClear' bind:tapicon='onSearchTap'>
+    <view class='recognize-btn {{actionsCompact ? "" : "solo"}}' wx:if='{{showRecognize}}' catch:tap='clickRecognize' aria-role="button" aria-label="拍照识别">
       <view class='iconfont icon-camera'></view>
     </view>
   </search-bar>
 
-  <view class='filter-btn {{filters_show ? "open" : ((filters_count || sort_key != "default") ? "active" : "")}}' hover-class='pressed' hover-stay-time='80' bind:tap='fToggle' aria-role="button" aria-label="排序与筛选，当前：{{sort_name}}{{filters_count ? '，已筛 ' + filters_count + ' 项' : ''}}">
-    <view class='iconfont icon-switch-horizontal'></view>
-    <view class='filter-count' wx:if="{{filters_count}}">{{filters_count}}</view>
+  <view class='top-action' hover-class='pressed' hover-stay-time='80' bind:tap='goGallery' aria-role="button" aria-label="喵影墙">
+    <view class='iconfont icon-photo top-action-icon'></view>
+    <text class='top-action-text'>喵影</text>
+  </view>
+
+  <view class='top-action' hover-class='pressed' hover-stay-time='80' bind:tap='goMap' aria-role="button" aria-label="打开喵地图">
+    <view class='iconfont icon-map top-action-icon top-action-icon-map'></view>
+    <text class='top-action-text'>地图</text>
+  </view>
+
+  <view class='top-action {{filters_show ? "open" : ((filters_count || sort_key != "default") ? "active" : "")}}' hover-class='pressed' hover-stay-time='80' bind:tap='fToggle' aria-role="button" aria-label="排序与筛选，当前：{{sort_name}}{{camp.short(filters) ? '，校区：' + camp.short(filters) : ''}}{{filters_count ? '，已筛 ' + filters_count + ' 项' : ''}}">
+    <view class='iconfont icon-arrows-sort top-action-icon'></view>
+    <text class='top-action-text'>筛选</text>
+    <view class='filter-count' wx:if="{{camp.short(filters)}}">{{camp.short(filters)}}</view>
     <!-- 「点此进行筛选」提示挂在按钮里，跟着按钮定位（按钮位置随胶囊和搜索栏收起变化） -->
     <view class="adopt-filter-tip {{show_filter_tip? '': 'hide'}}" aria-hidden="true">
       <view class="tri"></view>
@@ -52,7 +68,7 @@
 
   <!-- 外层按内容高度做过渡（scroll-view 自身不吃 height 过渡），内层量高度；切页签、展开区域时卡片平滑伸缩 -->
   <view class='filter-body-wrap' style='{{filterBodyH ? "height: " + filterBodyH + "px;" : ""}}'>
-  <scroll-view class='filter-body' scroll-y='1'>
+  <scroll-view class='filter-body' scroll-y='{{filterBodyScroll}}'>
     <view class='filter-body-inner'>
     <!-- 排序：单选列表，当前项打勾 -->
     <view class='sort-list' wx:if='{{sort_tab}}' aria-role="radiogroup" aria-label="排序">
@@ -94,20 +110,9 @@
 </view>
 
 
-<scroll-view enable-flex='1' class='cards' scroll-y='true' enable-back-to-top='true' bindscrolltolower='onReachBottom' bindscroll='{{nav.onScroll}}' bindscrolltoupper='{{nav.onTop}}' upper-threshold='{{navM.off}}' data-m='{{navM}}' lower-threshold='{{main_lower_threshold}}' scroll-top='{{targetScrollTop}}' scroll-with-animation='true'>
+<scroll-view enable-flex='1' class='cards' scroll-y='true' enable-back-to-top='true' bindscrolltolower='onReachBottom' bindscroll='{{nav.onScroll}}' bindscrolltoupper='{{nav.onTop}}' upper-threshold='{{navM.off}}' data-m='{{navM}}' data-so='{{searchOpen ? 1 : 0}}' lower-threshold='{{main_lower_threshold}}' scroll-top='{{targetScrollTop}}' scroll-with-animation='true'>
   <!-- 给浮动搜索栏让出位置 -->
   <view class='search-spacer'></view>
-  <!-- 校区外显筛选 -->
-  <scroll-view class="h-filter-list h-filter-scroll" scroll-x="1" wx:if="{{filters[0].category.length > 1}}">
-    <view class="h-filter-content">
-      <view class='h-filter-item {{item.all_active? "active": ""}}'  bindtap='fClickCampus' data-index='{{index}}' data-filters_sub="0"
-            wx:for="{{filters[0].category}}" wx:key="name">
-            <image class="location-logo" wx:if="{{! item.all_active}}" src="/pages/public/images/filter/location_gray.png" mode="aspectFit"></image>
-            <image class="location-logo" wx:else src="/pages/public/images/filter/location_active_dark.png" mode="aspectFit"></image>
-            {{item.name}}
-      </view>
-    </view>
-  </scroll-view>
 
   <block wx:for='{{cats}}' wx:key="_id">
     <view class='card {{expandedCatIndex === index ? "wide" : ""}}' id="card-{{index}}" bindtap='clickCatCard' bindlongpress='bindManageCat' data-cat_id='{{item._id}}' data-index='{{index}}'>
@@ -137,11 +142,11 @@
             </block>
             <view class='overlay-counts'>
               <view class='count'>
-                <view class='iconfont icon-fire'></view>
+                <view class='iconfont icon-flame'></view>
                 <text>{{item.popularity + (item.photo_count_total? item.photo_count_total * photoPopWeight: 0) }}</text>
               </view>
               <view class='count' wx:if="{{item.comment_count}}">
-                <view class='iconfont icon-chat'></view>
+                <view class='iconfont icon-message-dots'></view>
                 <text>{{item.comment_count}}</text>
               </view>
             </view>
@@ -164,11 +169,11 @@
 
       <view class='info' hover-class="hoverInfo">
         <view class='line' wx:if="{{item.birthday}}">
-          <view class='iconfont icon-clock'></view>
+          <view class='iconfont icon-cake'></view>
           <text>{{item.birthday}}</text>
         </view>
         <view class='line' wx:if="{{item.traits_string}}">
-          <view class='iconfont icon-relation'></view>
+          <view class='iconfont icon-mood-smile'></view>
           <text>{{item.traits_string}}</text>
         </view>
         <view class='line' wx:if="{{item.habit}}">
@@ -194,7 +199,7 @@
         </view>
       </view>
     </view>
-    <view wx:if="{{adStep && (index+1)%adStep===0}}" class="card-ad {{ad_show['ad-'+(index+1)]? '': 'hidden'}}">
+    <view wx:if="{{adStep && canAds && (index+1)%adStep===0}}" class="card-ad {{ad_show['ad-'+(index+1)]? '': 'hidden'}}">
       <ad-custom class="card-ad-inner" unit-id="{{ad.banner}}" ad-intervals="120"
       bind:load="adLoad" bind:error="adError" data-ad_id='ad-{{(index+1)}}'></ad-custom>
     </view>
@@ -215,11 +220,6 @@
   <image class="logo shake" src="/pages/public/images/button/find_adopt.gif"></image>
   <view class="count">{{adopt_count}}{{text_cfg.genealogy.adopt_btn}}</view>
 </view>
-<!-- 返回首页 -->
-<view wx:if="{{!filters_empty}}" id="back-to-firstpage" bindtap="clickBackFirstPageBtn">
-  <image class="back-btn" src="/pages/public/images/button/back_to_first_page.png"></image>
-</view>
-
 <!-- 公告弹窗 -->
 <view class="news-container">
   <newsModal id='newsModal' 

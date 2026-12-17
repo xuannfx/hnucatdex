@@ -1,4 +1,4 @@
-import { showTab, loadFilter } from "../../utils/page";
+import { loadFilter } from "../../utils/page";
 import config from "../../config";
 import { isDemoMode, getDemoMapData } from "../../utils/demo";
 import { checkCanUseMap } from "../../utils/user";
@@ -60,7 +60,12 @@ Page({
           if (res.confirm) {
             wx.navigateTo({ url: '/pages/genealogy/applyMapAccess/applyMapAccess' });
           } else {
-            wx.navigateBack({ delta: 1 });
+            // 从分享或深链直达时没有上一页，退回猫谱
+            if (getCurrentPages().length > 1) {
+              wx.navigateBack({ delta: 1 });
+            } else {
+              wx.switchTab({ url: '/pages/genealogy/genealogy' });
+            }
           }
         }
       });
@@ -97,7 +102,6 @@ Page({
   },
 
   onShow() {
-    showTab(this);
     // 首次加载由 locateUser 触发，之后每次 onShow 刷新数据
     // 轨迹模式下不刷新数据（预览照片等操作会触发 onShow）
     if (this.jsData.loaded && !this.data.showTrajectory) {
@@ -429,6 +433,27 @@ Page({
       .filter(id => avatarMap[id] && (avatarMap[id].photo_compressed || avatarMap[id].photo_id)
                     && !this.jsData.markerIconMap[id]);
 
+    // 默认图标先画：没有头像、以及头像还没画好的猫，一开始用的是原始的默认头像图（透明底线稿，
+    // 在地图上只剩一只灰色线条猫）。圆形默认图标只要画一次、又是本地图，先画好立刻换上，
+    // 不用等下面逐只下载、绘制完所有头像
+    const applyDefault = () => {
+      const defaultCircle = this.jsData.markerIconMap['__default__'];
+      if (!defaultCircle) return false;
+      let applied = false;
+      markers.forEach(m => {
+        if (!this.jsData.markerIconMap[m.catId] && m.iconPath !== defaultCircle) {
+          m.iconPath = defaultCircle;
+          applied = true;
+        }
+      });
+      return applied;
+    };
+    if (!this.jsData.markerIconMap['__default__'] && markers.some(m => !this.jsData.markerIconMap[m.catId])) {
+      const defaultCircle = await this.drawCircleAvatar(canvas, DEFAULT_MARKER_ICON);
+      if (defaultCircle) this.jsData.markerIconMap['__default__'] = defaultCircle;
+    }
+    if (applyDefault()) this.setData({ markers: [...markers] });
+
     let changed = false;
     for (const id of catIdsWithAvatar) {
       const avatar = avatarMap[id];
@@ -451,25 +476,8 @@ Page({
       }
     }
 
-    // 为没有头像或头像绘制失败的猫咪准备统一的默认圆形图标
-    const hasAvatarless = markers.some(m => !this.jsData.markerIconMap[m.catId]);
-    if (hasAvatarless && !this.jsData.markerIconMap['__default__']) {
-      const defaultCircle = await this.drawCircleAvatar(canvas, DEFAULT_MARKER_ICON);
-      if (defaultCircle) {
-        this.jsData.markerIconMap['__default__'] = defaultCircle;
-      }
-    }
-    const defaultCircle = this.jsData.markerIconMap['__default__'];
-    if (defaultCircle) {
-      markers.forEach(m => {
-        if (!this.jsData.markerIconMap[m.catId]) {
-          if (m.iconPath !== defaultCircle) {
-            m.iconPath = defaultCircle;
-            changed = true;
-          }
-        }
-      });
-    }
+    // 头像绘制失败的猫也换成默认圆形图标
+    if (applyDefault()) changed = true;
 
     // 只要有改动就更新；并标记首次绘制完成
     if (changed) {

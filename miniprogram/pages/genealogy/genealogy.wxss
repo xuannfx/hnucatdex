@@ -26,16 +26,11 @@ scroll-view {
   align-items: center;
 }
 
-/* 浮动搜索栏的占位：纵向 flex 里不允许被压缩 */
+/* 浮动搜索栏的占位：纵向 flex 里不允许被压缩。高度含搜索框到第一张卡片的 24rpx 间距 */
 .search-spacer {
   flex-shrink: 0;
   height: var(--search-area);
   width: 100%;
-}
-
-/* 校区行自带 8rpx 内边距，再加 16rpx，胶囊到卡片的可见间距为 24rpx */
-.cards .h-filter-list {
-  margin-bottom: var(--space-sm);
 }
 
 .card {
@@ -279,11 +274,6 @@ scroll-view {
   border-radius: 0 0 var(--radius-xl) var(--radius-xl);
 }
 
-.iconfont {
-  font-size: 25rpx;
-  margin-right: 8rpx;
-}
-
 .card .line {
   display: flex;
   align-items: flex-start;
@@ -322,9 +312,10 @@ scroll-view {
 }
 
 .loading image {
-  width: 165.9rpx;
+  display: block;
+  width: 191rpx;
   height: 90.3rpx;
-  margin: 10rpx 292rpx 200rpx 292rpx;
+  margin: 10rpx auto 200rpx;
 }
 .loadnomore image {
   width: 750rpx;
@@ -414,6 +405,7 @@ scroll-view {
 
 /* 搜索行：展开时在导航栏下方，滚过阈值后由 collapseNav.wxs 先收窄变矮、再升进胶囊左侧 */
 #search {
+  --nav-gap: var(--space-sm);
   position: fixed;
   top: var(--search-top, 0);
   left: 0;
@@ -423,17 +415,26 @@ scroll-view {
   padding: 0 var(--space-lg);
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
+  gap: var(--nav-gap);
   will-change: transform;
 }
 
-/* 搜索框本体见 components/searchBar */
-.search-field {
-  flex: 1;
-  min-width: 0;
+/* 这一排四个胶囊取同一个宽度：行内容宽减去三个间隔再四等分。
+   不用 flex: 1 1 0 均分 —— 那样 flex-basis 会被元素自己的 padding / border 顶到 26rpx 以上，
+   带 12rpx 内边距的入口会比搜索框宽出一截，四个就不齐了 */
+.search-field,
+.top-action {
+  flex: 0 0 auto;
+  width: calc(25% - var(--nav-gap) * 0.75);
 }
 
-/* 拍照识别：框内尾部图标，前面一道短分隔线 */
+/* 搜索框本体见 components/searchBar。常态和三个入口同宽，点开后（.compact 时）占满三个圆钮之外的宽度 */
+.search-field {
+  min-width: 80rpx;
+}
+
+/* 拍照识别收在搜索框尾部：前面一道短分隔线，跟框一起升降。
+   没有输入框时（.solo）占胶囊右半边，和左半边的放大镜等分，中间那道线就是两者的分界 */
 .recognize-btn {
   position: relative;
   flex-shrink: 0;
@@ -444,6 +445,21 @@ scroll-view {
   height: calc(var(--search-h, 80rpx) - 16rpx);
   margin-left: 8rpx;
   color: var(--color-black-min);
+}
+
+/* 没有输入框时：放大镜和相机各占一半。两边都用 flex: 1 1 0 严格均分，
+   竖线画在相机格的 left:0，也就是两格交界处，正好落在胶囊的几何中心。
+   如果给其中一格写死宽度，两格会差 2rpx，肉眼就看得出来 */
+.recognize-btn.solo {
+  flex: 1 1 0;
+  width: auto;
+  height: var(--search-h, 80rpx);
+  margin-left: 0;
+}
+
+/* 与胶囊里的放大镜同字号，两个图标墨迹大小一致 */
+.recognize-btn.solo .iconfont {
+  font-size: 36rpx;
 }
 
 .recognize-btn::before {
@@ -463,69 +479,123 @@ scroll-view {
   line-height: 1;
 }
 
-/* 排序与筛选合成一个按钮：生效时浅黄底黄描边，已筛项数角标挂在右上角 */
-.filter-btn {
+/* 顶栏入口：常态是「图标 + 名字」的胶囊，宽度与搜索框同宽（见上面的四等分规则）；
+   收起来时宽度收到与高一致，只剩图标。高度跟 --search-h 走，
+   所以上滑收进胶囊那一行时跟着一起变矮变圆 */
+.top-action {
   position: relative;
-  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: var(--search-h, 80rpx);
   height: var(--search-h, 80rpx);
-  border-radius: 50%;
+  padding: 0 12rpx;
+  border-radius: var(--radius-pill);
   border: 1rpx solid var(--glass-border);
   background-color: var(--glass-bg);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   color: var(--color-black-min);
   box-sizing: border-box;
-  /* 状态切换与筛选卡片弹出同时长、同曲线；宽高由 collapseNav.wxs 逐帧写，不加过渡 */
-  transition: background-color 0.25s cubic-bezier(.3, .7, .2, 1), border-color 0.25s cubic-bezier(.3, .7, .2, 1),
+  transition: width 0.18s cubic-bezier(.3, .7, .2, 1), padding 0.18s cubic-bezier(.3, .7, .2, 1),
+    background-color 0.25s cubic-bezier(.3, .7, .2, 1), border-color 0.25s cubic-bezier(.3, .7, .2, 1),
     border-width 0.25s cubic-bezier(.3, .7, .2, 1), color 0.25s cubic-bezier(.3, .7, .2, 1), transform 0.15s ease;
 }
 
 /* 按下：轻微缩小，松手回弹 */
-.filter-btn.pressed {
-  transform: scale(0.9);
+.top-action.pressed {
+  transform: scale(0.94);
 }
 
-.filter-btn .iconfont {
-  display: block;
-  font-size: var(--font-size-page);
-  line-height: 1;
-  /* 双向箭头转 90° 成上下箭头，表示「排序与筛选」；转完视觉中心偏左，补回约 2px */
-  transform: translateX(4rpx) rotate(90deg);
-}
-
-/* 卡片展开中：白底黄描边 */
-.filter-btn.open {
+/* 筛选卡片展开中：白底黄描边 */
+.top-action.open {
   border: 3rpx solid var(--color-primary);
   background-color: var(--color-surface);
   color: var(--color-primary-text);
 }
 
-.filter-btn.active {
+/* 有筛选或非默认排序生效：浅黄底黄描边，已筛项数角标挂在右上角 */
+.top-action.active {
   border: 3rpx solid var(--color-primary);
   background-color: var(--color-primary-light);
   color: var(--color-primary-text);
 }
 
+/* 图标：一个普通 flex 子项，行高压成字号本身（盒子 = 1em 见方），盒子中心和按钮中心就重合了。
+   这样收起变矮、宽度收缩时图标都跟着容器走，不需要绝对定位和任何负边距补偿 */
+.top-action-icon {
+  display: block;
+  flex: 0 0 auto;
+  font-size: 36rpx;
+  line-height: 1;
+}
+
+/* 折页地图比定位针扁：墨迹高 751/1024，pin 是 871/1024，同字号会小一圈，放大到 40 才齐 */
+.top-action-icon-map {
+  font-size: 40rpx;
+}
+
+/* 名字：收起时宽度、外边距、透明度一起收，和胶囊变窄同步。
+   line-height 取图标字号：文字盒子也是 36rpx，两个盒子同高，外层 align-items: center 才落到同一条中线。
+   收起时 max-width 归 0，min-width 也要显式归 0（否则 flex item 默认 min-width: auto 会按文字最小内容宽度
+   顶住不缩），宽度真到 0 后图标就是唯一的在流子项，父级 flex 直接把它居中 */
+.top-action-text {
+  flex: 0 0 auto;
+  min-width: 0;
+  max-width: 64rpx;
+  margin-left: 16rpx;
+  overflow: hidden;
+  font-size: 26rpx;
+  line-height: 36rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+  white-space: nowrap;
+  transition: max-width 0.18s cubic-bezier(.3, .7, .2, 1), margin-left 0.18s cubic-bezier(.3, .7, .2, 1),
+    opacity 0.12s linear;
+}
+
+/* 收起：三个入口不再等分，改回定宽圆钮（宽度跟高度一致），剩下的宽度全给搜索框 */
+.search-row.compact .search-field {
+  flex: 1 1 auto;
+  width: auto;
+}
+
+.search-row.compact .top-action {
+  flex: 0 0 auto;
+  width: var(--search-h, 80rpx);
+  padding: 0;
+}
+
+.search-row.compact .top-action-text {
+  max-width: 0;
+  margin-left: 0;
+  opacity: 0;
+}
+
+/* 圆钮态不用给图标单独定位：名字宽度、外边距归 0 后它就是唯一的在流子项，
+   父级的 align-items / justify-content: center 直接把它放在正中，跟按钮多高、多宽无关 */
+
+/* 筛选按钮右上角的校区标签：一个校区写名字，多个写「N 个校区」。
+   贴着按钮上沿挂，高度和字号压到最小，不参与按钮内容的布局 */
 .filter-count {
   position: absolute;
-  top: -6rpx;
-  right: -6rpx;
-  min-width: 32rpx;
-  height: 32rpx;
-  padding: 0 6rpx;
+  top: -12rpx;
+  right: -10rpx;
+  height: 30rpx;
+  padding: 0 10rpx;
   border-radius: var(--radius-pill);
   border: 3rpx solid var(--color-surface);
   background-color: var(--color-primary);
   color: var(--color-black-light);
   font-size: 18rpx;
-  font-weight: 700;
-  line-height: 26rpx;
-  text-align: center;
+  font-weight: 600;
+  line-height: 24rpx;
+  white-space: nowrap;
   box-sizing: border-box;
+}
+
+/* 收进圆钮后按钮只剩 64rpx 宽，名字比按钮还长，挂上去会压到旁边的圆钮，这一行就藏起来 */
+.search-row.compact .filter-count {
+  display: none;
 }
 
 /* 蒙层外层：固定定位 + z-index 自成层叠上下文，mask 组件内部的层级再大也只在 z 60 这一层里，
@@ -585,6 +655,7 @@ scroll-view {
 
 .sort-row-icon {
   width: 40rpx;
+  margin-right: 8rpx;
   font-size: var(--font-size-page);
   line-height: 1;
   text-align: center;
@@ -820,17 +891,6 @@ scroll-view {
   transform: translateZ(0);
 }
 
-/* 返回首页 */
-#back-to-firstpage {
-  position: fixed;
-  bottom: 200rpx;
-  right: 30rpx;
-  z-index: 50;
-
-  filter: drop-shadow(0px 12rpx 12rpx rgba(0, 0, 0, 0.15));
-  transform: translateZ(0);
-}
-
 #find-adopt .logo {
   width: 100rpx;
   height: 88rpx;
@@ -853,7 +913,7 @@ scroll-view {
   position: absolute;
   top: calc(100% + 8rpx);
   right: 0;
-  width: var(--search-h, 80rpx);
+  width: 100%;
   pointer-events: none;
   opacity: 1;
 
@@ -958,13 +1018,6 @@ scroll-view {
 }
 
 
-#back-to-firstpage .back-btn {
-  width: 80rpx;
-  height: 80rpx;
-  margin: 0rpx 10rpx;
-  display: block;
-}
-
 .news-container {
   z-index: 99;
 }
@@ -999,10 +1052,4 @@ scroll-view {
   text-align: center;
   color: var(--color-primary);
   font-weight: bold;
-}
-
-/* 校区胶囊行与搜索栏对齐：首尾胶囊距屏幕边缘 32rpx（页面通用边距 --space-lg），扣掉胶囊自带的 8rpx 外边距 */
-.h-filter-scroll .h-filter-content {
-  padding-left: calc(var(--space-lg) - var(--space-xs));
-  padding-right: calc(var(--space-lg) - var(--space-xs));
 }
