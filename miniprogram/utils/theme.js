@@ -64,7 +64,7 @@ const theme = {
 
   // 喵友圈头像的「有新动态」渐变环，以及无新动态时的灰环
   storyRing: {
-    stops: ['#fd5', '#fd5', '#ff543e', '#c837ab'],
+    stops: ['#ffda55', '#ff842b', '#ef2468', '#bc24ce'],
     idle: '#ccc',
   },
 };

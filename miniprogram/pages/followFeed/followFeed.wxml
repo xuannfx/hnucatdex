@@ -22,17 +22,33 @@
 <scroll-view id="comment-list" scroll-y="true" bindscroll="onListScroll" bindscrolltolower='loadMoreFeed' enable-back-to-top="true" enable-flex="1" refresher-enabled="{{true}}" refresher-triggered="{{refreshing}}" bindrefresherrefresh="onPullDownRefresh">
   <view class="nav-inset" style="height: {{headerH}}px;"></view>
 
-  <scroll-view scroll-x="true" enable-flex="true" show-scrollbar="false" enhanced="true" class="story-bar" wx:if="{{followCats && followCats.length > 0}}">
+  <scroll-view scroll-x="true" enable-flex="true" show-scrollbar="false" enhanced="true" class="story-bar" wx:if="{{headerH}}">
     <view class="story-container">
+      <!-- 第一个是喵影入口：墨色环 + 最近照片的四宫格；没关注任何猫时也在 -->
+      <view class="story-item {{currentCatId ? 'story-muted' : ''}}">
+        <view class="cat-avatar-wrapper" hover-class="story-pressed" hover-start-time="0" hover-stay-time="0" bind:tap="toGallery" aria-role="button" aria-label="喵影">
+          <image class="story-ring" src="{{galleryRing}}"/>
+          <view class="cat-avatar gallery-mosaic">
+            <image wx:for="{{galleryCovers}}" wx:key="*this" src="{{item}}" mode="aspectFill"/>
+            <view wx:if="{{!galleryCovers.length}}" class="iconfont icon-photo gallery-empty"></view>
+          </view>
+          <!-- 右下角角标：喵影的图标（竖向轮播 = 一屏一张上下刷），说明这是一个功能入口而不是某只猫 -->
+          <view class="gallery-badge" aria-hidden="true"><text class="iconfont icon-carousel-vertical-filled"></text></view>
+        </view>
+        <text class="cat-name">喵影</text>
+      </view>
       <block wx:for="{{followCatsList}}" wx:key="_id">
-        <view class="story-item">
-          <view class="cat-avatar-wrapper" bind:tap="onCatAvatarTap" bind:longpress="onCatAvatarLongPress" data-cat="{{item}}">
-            <image class="gradientBorder {{item.showAnimation ? 'scale' : ''}}" src="{{item.svgImg}}" lazy-load="true"/>
+        <view class="story-item {{currentCatId && currentCatId !== item._id ? 'story-muted' : ''}}">
+          <view class="cat-avatar-wrapper {{storyLoading && currentCatId === item._id ? 'story-loading' : ''}}" hover-class="story-pressed" hover-start-time="0" hover-stay-time="0"
+            bind:tap="onCatAvatarTap" bind:longpress="onCatAvatarLongPress" data-cat="{{item}}">
+            <image class="story-ring" src="{{item.hasNewDynamic ? activeRing : idleRing}}"/>
+            <view class="story-ring story-spinner">
+              <!-- 加载结束后多留一会儿，等淡出走完再卸载，不然流动环会被一下抽走 -->
+              <image wx:if="{{spinCatId === item._id}}" class="story-ring" src="{{loadingRing}}"/>
+            </view>
             <view class="cat-avatar">
-              <view class="scale-avatar {{item.showAnimation ? 'scale' : ''}}">
-                <image wx:if="{{item.avatar.photo_compressed || item.avatar.photo_id}}" class="avatar" src="{{item.avatar.photo_compressed || item.avatar.photo_id}}" mode="aspectFill" lazy-load="true"/>
-                <view wx:else class="avatar cat-avatar-initial story-initial">{{av.cat(item.name)}}</view>
-              </view>
+              <image wx:if="{{item.avatar.photo_compressed || item.avatar.photo_id}}" class="avatar" src="{{item.avatar.photo_compressed || item.avatar.photo_id}}" mode="aspectFill" lazy-load="true"/>
+              <view wx:else class="avatar cat-avatar-initial story-initial">{{av.cat(item.name)}}</view>
             </view>
           </view>
           <text class="cat-name">{{item.name || '-'}}</text>

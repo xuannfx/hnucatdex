@@ -1,4 +1,3 @@
-const theme = require("../../utils/theme");
 import { serializeCommentPaper } from "../../utils/commentPaper";
 import {
   deepcopy,
@@ -46,11 +45,11 @@ const recommendCount = 6;
 
 
 // 头像渐变边框
-const { gradientAvatarSvg } = require('./gradientAvatar.svg.js');
+const { gradientAvatarSvg, inkRingSvg } = require('./gradientAvatar.svg.js');
 
 Page({
   jsData: {
-    loadingLock: false,
+    loadingList: null,
     waitingList: {
       photo: [],
       comment: [],
@@ -65,7 +64,15 @@ Page({
     followingFromRecommend: false,
   },
   data: {
-    headerH: 64,
+    // 等导航栏实测高度就绪再显示缓存头像，避免首帧从默认高度下移。
+    headerH: 0,
+    activeRing: gradientAvatarSvg(true),
+    idleRing: gradientAvatarSvg(false),
+    loadingRing: gradientAvatarSvg(true, true),
+    galleryRing: inkRingSvg(),
+    galleryCovers: [], // 喵影入口的四宫格
+    storyLoading: false,
+    spinCatId: null, // 挂着流动环的猫，比 storyLoading 晚一个淡出时长才清掉
     feed: [],
     loadnomore: false,
     currentCatId: null,
@@ -96,7 +103,11 @@ Page({
         // 恢复缓存数据
         this.setData({
           feed: cachedData.feed || [],
-          followCatsList: cachedData.followCatsList || [],
+          // 旧缓存只存了环图，恢复时一次性转为新动态标记。
+          followCatsList: (cachedData.followCatsList || []).map(cat => ({
+            ...cat,
+            hasNewDynamic: cat.hasNewDynamic ?? !!cat.svgImg?.includes('url(%23gradient)'),
+          })),
           followCats: cachedData.followCats || [],
           loadnomore: cachedData.loadnomore,
           user: cachedData.user  // 也恢复用户数据
@@ -123,6 +134,9 @@ Page({
     }
 
     // 1. 首先加载用户信息，因为其他函数依赖于此
+    // 喵影入口的四宫格封面，不阻塞后面的加载
+    this.loadGalleryCovers();
+
     await this.loadUser();
 
     // 2. 然后加载关注的猫咪列表
@@ -246,7 +260,7 @@ Page({
 
     console.log(followCats);
     // 重置一下，便于下拉刷新用
-    this.setData({ followCats, feed: [], loadnomore: false });
+    this.setData({ followCats, feed: [], loadnomore: false, storyLoading: false, spinCatId: null });
     this.jsData.waitingList = {
       photo: [],
       comment: [],
@@ -318,17 +332,7 @@ Page({
         catLatestComment ? toTime(catLatestComment.create_date) : 0
       );
 
-      // 动态改变不同状态猫的svg颜色 => 旧动态：#ccc；新动态：#gradient
-      const hasNewDynamic = (catLatestPhoto && new Date(catLatestPhoto.create_date) > maxCreateDate) ||
-        (catLatestComment && new Date(catLatestComment.create_date) > maxCreateDate);
-
-      cat.svgImg = hasNewDynamic
-        ? (cat._id === this.data.currentCatId)
-          ? gradientAvatarSvg('url(#gradient)', '5, 15') // 选中状态
-          : gradientAvatarSvg('url(#gradient)', '0')     // 有新动态，未选中
-        : gradientAvatarSvg(theme.storyRing.idle);                     // 无新动态
-
-      cat.selected = hasNewDynamic && (cat._id === this.data.currentCatId);
+      cat.hasNewDynamic = cat.latestTime > maxCreateDate;
     });
 
     // 按最新动态时间排序
@@ -531,14 +535,13 @@ Page({
 
   // 加载更多的猫猫照片和留言
   async loadMoreFeed() {
-    // 防止重复加载
-    if (this.jsData.loadingLock) {
-      return;
-    }
-    this.jsData.loadingLock = true;
+    // 切换筛选时会替换等待队列，旧请求不能阻塞新队列或覆盖新结果。
+    const { waitingList } = this.jsData;
+    if (this.jsData.loadingList === waitingList) return;
+    this.jsData.loadingList = waitingList;
 
     try {
-      let { waitingList, loadedCount } = this.jsData;
+      const { loadedCount } = this.jsData;
       let loadnomore = true;
       const { currentCatId } = this.data;
 
@@ -564,8 +567,8 @@ Page({
       }
 
       // 并行等待数据加载完成
-      let photoRes = photoPromise ? await photoPromise : [];
-      let commentRes = commentPromise ? await commentPromise : [];
+      const [photoRes = [], commentRes = []] = await Promise.all([photoPromise, commentPromise]);
+      if (this.jsData.waitingList !== waitingList) return;
 
       // 检查是否还有更多数据可加载
       if (photoRes.length === loadCount + 1 || commentRes.length === loadCount + 1) {
@@ -590,7 +593,7 @@ Page({
     } catch (error) {
       console.error('加载Feed数据失败:', error);
     } finally {
-      this.jsData.loadingLock = false;
+      if (this.jsData.loadingList === waitingList) this.jsData.loadingList = null;
     }
   },
 
@@ -819,59 +822,54 @@ Page({
   // 点击猫猫头像
   onCatAvatarTap(e) {
     const selectedCat = e.currentTarget.dataset.cat;
-    // 对于 #gradient 头像,触发点击事件
-    if (selectedCat.svgImg.includes('url(%23gradient)')) {
-      // 判断是展示某只猫猫的动态，还是全部动态
-      const currentCatId = selectedCat._id === this.data.currentCatId ? null : selectedCat._id;
-      // 更新当前猫猫名字
-      const currentCatName = currentCatId ? selectedCat.name : '';
-
-      // 更新猫猫头像状态
-      const followCatsList = this.data.followCatsList.map(cat => {
-        return this.updateCatAvatarStatus(cat, selectedCat);
-      });
-
-      this.setData({
-        currentCatId,
-        currentCatName,
-        feed: [],
-        loadnomore: false,
-        followCatsList,
-      }, () => {
-        this.resetFeedData();
-      });
-    } else {
-      // 对于 #ccc 头像,不触发点击事件
-      wx.showToast({
-        title: 'ta最近没有新动态哦',
-        icon: 'none',
-      });
-    };
+    if (!selectedCat.hasNewDynamic) {
+      wx.showToast({ title: 'ta最近没有新动态哦', icon: 'none' });
+      return;
+    }
+    this.filterCatFeed(selectedCat._id === this.data.currentCatId ? null : selectedCat);
   },
 
-  // 更新猫猫头像状态 TODO: 添加dasharray过渡动画
-  updateCatAvatarStatus(cat, selectedCat) {
-    const statusMap = {
-      selected: {
-        true: gradientAvatarSvg('url(#gradient)', '5, 15'), // 选中状态
-        false: gradientAvatarSvg('url(#gradient)', '0'),    // 点击另一只猫复原当前状态
-      },
-      unselected: gradientAvatarSvg('url(#gradient)', '0'), // 未选中状态
-    };
+  // 只切换筛选条件，保留整排头像和环图，避免重新解码图片。
+  filterCatFeed(cat) {
+    this.setData({
+      currentCatId: cat ? cat._id : null,
+      currentCatName: cat ? cat.name : '',
+      feed: [],
+      loadnomore: false,
+      storyLoading: !!cat,
+      spinCatId: cat ? cat._id : null,
+    });
+    this.resetFeedData();
+  },
 
-    if (cat._id === selectedCat._id) {
-      cat.selected = !cat.selected;
-      cat.svgImg = statusMap.selected[cat.selected];
-    } else if (cat.selected) {
-      cat.selected = false;
-      cat.svgImg = statusMap.unselected;
+  // 喵影入口：最近上传的照片里挑 4 只不同的猫拼成四宫格
+  async loadGalleryCovers() {
+    try {
+      const { result } = await app.cloud.db.collection('photo').find(
+        { verified: true },
+        { sort: { _id: -1 }, limit: 24, projection: { cat_id: 1, photo_compressed: 1, photo_id: 1 } }
+      );
+      const picked = [];
+      const seen = {};
+      for (const p of result || []) {
+        if (picked.length >= 4) break;
+        if (seen[p.cat_id]) continue;
+        seen[p.cat_id] = true;
+        picked.push(p);
+      }
+      const covers = (await Promise.all(picked.map(p => signCosUrl(p.photo_compressed || p.photo_id)))).filter(Boolean);
+      this.setData({ galleryCovers: covers });
+    } catch (e) {
+      console.warn('[followFeed] 喵影封面加载失败', e);
     }
+  },
 
-    return cat;
+  toGallery() {
+    wx.navigateTo({ url: '/pages/gallery/gallery' });
   },
 
   // 重置动态数据
-  resetFeedData() {
+  async resetFeedData() {
     this.jsData.waitingList = {
       photo: [],
       comment: [],
@@ -880,59 +878,32 @@ Page({
       photo: 0,
       comment: 0,
     };
-    this.loadMoreFeed();
+    const { waitingList } = this.jsData;
+    await this.loadMoreFeed();
+    // 旧请求晚到时，保留当前猫的加载动画。
+    if (this.jsData.waitingList === waitingList && this.data.storyLoading) {
+      this.setData({ storyLoading: false });
+      // 等 .story-spinner 的 250ms 淡出走完再卸载流动环
+      const spinCatId = this.data.spinCatId;
+      setTimeout(() => {
+        if (!this.data.storyLoading && this.data.spinCatId === spinCatId) this.setData({ spinCatId: null });
+      }, 300);
+    }
   },
 
   closeThisCatFeed() {
-    const currentCatId = this.data.currentCatId;
-    // 更新猫猫头像状态
-    const followCatsList = this.data.followCatsList.map(cat => {
-      if (cat._id === currentCatId) {
-        return this.updateCatAvatarStatus(cat, cat);
-      }
-      return cat;
-    });
-
-    this.setData({
-      currentCatId: null,
-      currentCatName: '',
-      feed: [],
-      loadnomore: false,
-      followCatsList,
-    }, () => {
-      this.resetFeedData();
-    });
+    this.filterCatFeed(null);
   },
 
-  // 长按猫猫头像
+  // 长按沿用触觉反馈，头像保持原尺寸。
   onCatAvatarLongPress(e) {
     const selectedCat = e.currentTarget.dataset.cat;
-    // 触发动画
-    const followCatsList = this.data.followCatsList.map(cat => {
-      if (cat._id === selectedCat._id) {
-        cat.showAnimation = true;
-      }
-      return cat;
-    });
-    this.setData({ followCatsList });
-
     wx.vibrateShort({ type: 'medium' });
 
     this.setData({
       showMenu: true,
       selectedCat: selectedCat,
     });
-
-    // 一段时间后隐藏动画
-    setTimeout(() => {
-      const followCatsList = this.data.followCatsList.map(cat => {
-        if (cat._id === selectedCat._id) {
-          cat.showAnimation = false;
-        }
-        return cat;
-      });
-      this.setData({ followCatsList });
-    }, 350);  // 0.35s后隐藏动画
   },
   closeMenu() {
     this.setData({ showMenu: false });
@@ -1035,11 +1006,10 @@ Page({
 
     console.log('加载晚于以下时间的新动态:', new Date(latestTimestamp).toLocaleString());
 
-    // 防止重复加载
-    if (this.jsData.loadingLock) {
-      return;
-    }
-    this.jsData.loadingLock = true;
+    // 切换筛选时会替换等待队列，旧请求不能阻塞新队列或覆盖新结果。
+    const { waitingList } = this.jsData;
+    if (this.jsData.loadingList === waitingList) return;
+    this.jsData.loadingList = waitingList;
 
     try {
       // 准备数据库查询
@@ -1077,7 +1047,6 @@ Page({
 
       // 如果没有新内容，直接返回
       if (newPhotos.length === 0 && newComments.length === 0) {
-        this.jsData.loadingLock = false;
         return;
       }
 
@@ -1150,6 +1119,7 @@ Page({
           currentGroup.items.push(item);
         }
       });
+      if (this.jsData.waitingList !== waitingList) return;
       // 将新items添加到feed的前面
       this.setData({
         feed: [...newFeedItems, ...feed]
@@ -1157,7 +1127,7 @@ Page({
     } catch (error) {
       console.error('加载最新Feed数据失败:', error);
     } finally {
-      this.jsData.loadingLock = false;
+      if (this.jsData.loadingList === waitingList) this.jsData.loadingList = null;
     }
   },
 })
