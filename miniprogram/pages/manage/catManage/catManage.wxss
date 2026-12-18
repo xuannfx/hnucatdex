@@ -1,5 +1,6 @@
 @import "/pages/public/wxss/formControls.wxss";
 @import "/pages/public/wxss/avatar.wxss";
+@import "/pages/public/wxss/pressRow.wxss";
 
 /* pages/manage/catManage/catManage.wxss */
 .container {

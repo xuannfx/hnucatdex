@@ -120,6 +120,22 @@ function toSettings(tip) {
     url: `/${url}?tip=${encodeURIComponent(tip)}`,
   })
 }
+// tab 改名后，云端 tabBarCtrl 里存的还是旧 key，读出来时统一翻成新 key，
+// 免得线上配置和本地缓存都要手工改一遍。
+const LEGACY_TAB_KEY = {
+  news: "joy",
+};
+
+function normalizeTabOrder(value) {
+  if (value == undefined) {
+    return "";
+  }
+  return String(value)
+    .split(",")
+    .map(key => LEGACY_TAB_KEY[key.trim()] || key.trim())
+    .join(",");
+}
+
 module.exports = {
   loadFilter,
   getGlobalSettings,
@@ -129,4 +145,5 @@ module.exports = {
   navTitleOnScroll,
   getCurrentPath,
   toSettings,
+  normalizeTabOrder,
 }

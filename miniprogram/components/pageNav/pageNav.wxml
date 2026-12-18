@@ -3,7 +3,7 @@
 <view class="pn-bar {{scrolled || autoScrolled ? 'scrolled' : ''}}" style="height: {{navH}}px;">
   <view class="bar-material"><view class="bm-blur1"></view><view class="bm-blur2"></view><view class="bm-blur3"></view><view class="bm-tint"></view></view>
   <view class="pn-back" style="top: {{capTop}}px; left: {{sideGap}}px; width: {{capH}}px; height: {{capH}}px;" bindtap="back" aria-role="button" aria-label="返回">
-    <text class="icon-chevron-left pn-chevron"></text>
+    <text class="iconfont icon-chevron-left pn-chevron"></text>
   </view>
   <view class="pn-title {{titleMode === 'always' || scrolled || autoScrolled ? 'show' : ''}}" style="top: {{capTop}}px; height: {{capH}}px; left: {{sideW}}px; right: {{sideW}}px;" aria-role="heading">{{title}}</view>
 </view>

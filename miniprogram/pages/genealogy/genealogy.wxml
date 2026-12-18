@@ -24,7 +24,7 @@
   </search-bar>
 
   <view class='filter-btn {{filters_show ? "open" : ((filters_count || sort_key != "default") ? "active" : "")}}' hover-class='pressed' hover-stay-time='80' bind:tap='fToggle' aria-role="button" aria-label="排序与筛选，当前：{{sort_name}}{{filters_count ? '，已筛 ' + filters_count + ' 项' : ''}}">
-    <view class='iconfont icon-switch-horizontal'></view>
+    <view class='iconfont icon-arrows-sort'></view>
     <view class='filter-count' wx:if="{{filters_count}}">{{filters_count}}</view>
     <!-- 「点此进行筛选」提示挂在按钮里，跟着按钮定位（按钮位置随胶囊和搜索栏收起变化） -->
     <view class="adopt-filter-tip {{show_filter_tip? '': 'hide'}}" aria-hidden="true">
@@ -143,11 +143,11 @@
             </block>
             <view class='overlay-counts'>
               <view class='count'>
-                <view class='iconfont icon-fire'></view>
+                <view class='iconfont icon-flame'></view>
                 <text>{{item.popularity + (item.photo_count_total? item.photo_count_total * photoPopWeight: 0) }}</text>
               </view>
               <view class='count' wx:if="{{item.comment_count}}">
-                <view class='iconfont icon-chat'></view>
+                <view class='iconfont icon-message-dots'></view>
                 <text>{{item.comment_count}}</text>
               </view>
             </view>
@@ -170,11 +170,11 @@
 
       <view class='info'>
         <view class='line' wx:if="{{item.birthday}}">
-          <view class='iconfont icon-clock'></view>
+          <view class='iconfont icon-cake'></view>
           <text>{{item.birthday}}</text>
         </view>
         <view class='line' wx:if="{{item.traits_string}}">
-          <view class='iconfont icon-relation'></view>
+          <view class='iconfont icon-mood-smile'></view>
           <text>{{item.traits_string}}</text>
         </view>
         <view class='line' wx:if="{{item.habit}}">
@@ -200,7 +200,7 @@
         </view>
       </view>
     </view>
-    <view wx:if="{{adStep && (index+1)%adStep===0}}" class="card-ad {{ad_show['ad-'+(index+1)]? '': 'hidden'}}">
+    <view wx:if="{{adStep && canAds && (index+1)%adStep===0}}" class="card-ad {{ad_show['ad-'+(index+1)]? '': 'hidden'}}">
       <ad-custom class="card-ad-inner" unit-id="{{ad.banner}}" ad-intervals="120"
       bind:load="adLoad" bind:error="adError" data-ad_id='ad-{{(index+1)}}'></ad-custom>
     </view>
@@ -221,11 +221,6 @@
   <image class="logo shake" src="/pages/public/images/button/find_adopt.gif"></image>
   <view class="count">{{adopt_count}}{{text_cfg.genealogy.adopt_btn}}</view>
 </view>
-<!-- 返回首页 -->
-<view wx:if="{{!filters_empty}}" id="back-to-firstpage" bindtap="clickBackFirstPageBtn">
-  <image class="back-btn" src="/pages/public/images/button/back_to_first_page.png"></image>
-</view>
-
 <!-- 公告弹窗 -->
 <view class="news-container">
   <newsModal id='newsModal' 

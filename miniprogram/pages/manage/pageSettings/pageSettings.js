@@ -1,9 +1,13 @@
 // pages/manage/pageSettings/pageSettings.js
 import { checkAuth } from "../../../utils/user";
-import { getGlobalSettings } from "../../../utils/page";
+import { getGlobalSettings, normalizeTabOrder } from "../../../utils/page";
+import { removeCacheItem } from "../../../utils/cache";
 import api from "../../../utils/cloudApi";
 import desc from "./desc";
 
+// 审核模式开着时收起来的字段；tabBarCtrl 整组收。
+// ctrlVersion 留在外面：审核期还要靠它决定「这次收紧只作用于当前版本，还是所有版本」。
+const HIDDEN_FIELDS = ["ctrlUser", "limitedFunc", "disabledFunc"];
 
 Page({
   /**
@@ -12,6 +16,7 @@ Page({
   data: {
     settings: {},
     settingGroups: [],
+    auditOn: false,
     desc,
   },
 
@@ -32,6 +37,9 @@ Page({
   },
 
 
+  // 补齐缺失的默认值，返回「是否需要写回云端」。
+  // 写回必须等 setData 之后再调 uploadSetting：uploadSetting 读的是 this.data.settings，
+  // 在这里直接调会把上一次的（首次是空的）设置推上去。
   setDefaultValues(settings) {
     let shouldUpload = false;
     for (const i in desc) {
@@ -54,9 +62,7 @@ Page({
       }
     }
 
-    if (shouldUpload) {
-      this.uploadSetting();
-    }
+    return shouldUpload;
   },
 
   // 排序一下Map，target为需要排序的东西，example是参考的标准
@@ -88,7 +94,13 @@ Page({
     delete settings._id;
     delete settings.openid;
     delete settings.mdate;
-    this.setDefaultValues(settings);
+    // tab 的 key 改过名，旧配置里还是旧 key，这里翻成新 key 再渲染，
+    // 管理员一保存就会把新 key 写回云端。
+    if (settings.tabBarCtrl) {
+      settings.tabBarCtrl.fullTab = normalizeTabOrder(settings.tabBarCtrl.fullTab);
+      settings.tabBarCtrl.ctrlTab = normalizeTabOrder(settings.tabBarCtrl.ctrlTab);
+    }
+    const shouldUpload = this.setDefaultValues(settings);
     settings = this.sortMap(settings, desc);
     for (const i in settings) {
       if (desc[i] == undefined) {
@@ -107,11 +119,39 @@ Page({
         }
       }
     }
+    const auditRaw = settings.accessCtrl ? settings.accessCtrl.auditMode : false;
+    const auditOn = !(auditRaw === false || auditRaw === "false");
     this.setData({
       settings,
-      settingGroups: Object.keys(settings).map(key => ({ key, fields: Object.keys(settings[key]) })),
+      auditOn,
+      settingGroups: this.buildGroups(settings, auditOn),
       desc
     });
+
+    // 补过默认值就写回一次，免得每次进页面都补（auditMode 这类新字段靠这一步落库）
+    if (shouldUpload) {
+      await this.uploadSetting();
+    }
+  },
+
+  // 审核模式开着时只留受限版本和开关本身，其余人群/功能配置与整个 tabBarCtrl 都不渲染；
+  // 关掉审核模式，这些内容自然按原顺序平铺出来。
+  buildGroups(settings, auditOn) {
+    const groups = [];
+    for (const key in settings) {
+      if (auditOn && key === "tabBarCtrl") {
+        continue;
+      }
+      let fields = Object.keys(settings[key]);
+      if (auditOn && key === "accessCtrl") {
+        fields = fields.filter(f => !HIDDEN_FIELDS.includes(f));
+      }
+      if (!fields.length) {
+        continue;
+      }
+      groups.push({ key, fields });
+    }
+    return groups;
   },
 
   // 获取输入
@@ -136,6 +176,20 @@ Page({
   switchChange(e) {
     var { i, j } = e.currentTarget.dataset;
     var { value } = e.detail;
+    const settings = {
+      ...this.data.settings,
+      [i]: { ...this.data.settings[i], [j]: value }
+    };
+    // 审核模式一动，下面的人群/功能配置与 tabBarCtrl 跟着收起或平铺
+    if (i === "accessCtrl" && j === "auditMode") {
+      const on = value === true || value === "true";
+      this.setData({
+        settings,
+        auditOn: on,
+        settingGroups: this.buildGroups(settings, on),
+      });
+      return;
+    }
     this.setData({
       [`settings.${i}.${j}`]: value
     });
@@ -200,6 +254,9 @@ Page({
         data: settings
       })
       if (!res || res.ok === false) throw new Error((res && res.errMsg) || '保存失败');
+      // 页面设置缓存默认 7 天，不清掉的话本机还会按旧配置判断权限，
+      // 看起来就是「管理员已经放开了，却还看不到」。
+      removeCacheItem("setting-pages-cache");
       wx.showToast({
         title: '保存成功',
         icon: "success"

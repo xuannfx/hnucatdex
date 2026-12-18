@@ -29,6 +29,7 @@ page {
   letter-spacing: 2rpx;
 }
 
+/* 从猫谱跳进来的独立页面，没有底 tab 占位，地图铺满可视区 */
 .map-container {
   width: 100%;
   /* 从图鉴校区那排进来的二级页，没有底栏，地图铺满整屏 */

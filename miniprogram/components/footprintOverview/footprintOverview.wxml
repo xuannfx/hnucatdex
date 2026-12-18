@@ -37,7 +37,7 @@
 
   <view class="footprint-section">
     <view class="section-head">
-      <view class="section-title title-with-icon"><text class="iconfont icon-paw-print title-icon"></text>拍过的猫咪</view>
+      <view class="section-title title-with-icon"><text class="iconfont icon-paw title-icon"></text>拍过的猫咪</view>
       <button class="view-all" bindtap="openList" data-type="cats">查看全部</button>
     </view>
     <view class="page-state" wx:if="{{catsLoading && displayCats.length === 0}}">加载中...</view>

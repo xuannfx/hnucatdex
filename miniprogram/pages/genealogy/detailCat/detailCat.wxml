@@ -46,11 +46,11 @@
         <image mode='aspectFill' class='gender' wx:if='{{cat.gender === "母"}}' src="/pages/public/images/card/card/female.png"></image>
       </block>
       <view class='count first' bindtap="showPopTip" wx:if="{{cat.popularity != undefined}}" data-tip="{{text_cfg.detail_cat.popularity_tip}}">
-        <view class='iconfont icon-fire'></view>
+        <view class='iconfont icon-flame'></view>
         <text> {{cat.popularity + (cat.photo_count_total? cat.photo_count_total * photoPopWeight: 0)}}</text>
       </view>
       <view class='count comment' bindtap="showPopTip"  data-tip="便利贴数">
-        <view class='iconfont icon-chat'></view>
+        <view class='iconfont icon-message-dots'></view>
         <text> {{cat.comment_count || 0}}</text>
       </view>
       <view class='count comment' bindtap="showPopTip" data-tip="粉丝量">
@@ -73,7 +73,7 @@
     </view>
 
     <!-- 领养入口：寻找领养中时展示 -->
-    <button class="form-button with-icon adopt-banner" wx:if="{{cat.adopt === 2}}" bindtap="toApplyAdoption" aria-label="申请领养">
+    <button class="form-button with-icon adopt-banner" wx:if="{{cat.adopt === 2 && canAdopt}}" bindtap="toApplyAdoption" aria-label="申请领养">
       <text class="iconfont icon-home"></text>
       <text>我在等一个家，点我申请领养</text>
     </button>
@@ -193,7 +193,7 @@
       <view class="content-card card" wx:if="{{showBadge}}">
         <view class="card-header">
           <view class="card-title title-with-icon">
-            <text class="iconfont icon-diamond title-icon"></text>
+            <text class="iconfont icon-award title-icon"></text>
             徽章口袋
           </view>
           <view class="badge-btn">
@@ -227,7 +227,7 @@
       <view class="content-card card" wx:if="{{is_manager || (cat.relations && cat.relations.length)}}">
         <view class="card-header">
           <view class="card-title title-with-icon">
-            <text class="iconfont icon-relation title-icon"></text>
+            <text class="iconfont icon-chart-dots-3 title-icon"></text>
             猫际关系
           </view>
           <view class="badge-all" bindtap="toRelationGraph">查看图谱</view>
@@ -268,7 +268,7 @@
         <picker bindchange="bindphotoOrderChange" value="{{photoOrderSelected}}" range="{{photoOrderSelectorRange}}" range-key="{{photoOrderSelectorKey}}">
           <view class="picker">
             <text class='type'>{{photoOrderSelectorRange[photoOrderSelected][photoOrderSelectorKey]}}</text>
-            <view class="iconfont icon-adjust-horizontal"></view>
+            <view class="iconfont icon-adjustments-horizontal"></view>
           </view>
         </picker>
       </view>
@@ -278,7 +278,7 @@
     <view class='album'>
       <view wx:for="{{album}}" class='album-block' wx:key='date' wx:for-item="albumBlock">
         <view class='header'>
-          <view class='iconfont icon-clock'></view>
+          <view class='iconfont icon-calendar'></view>
           <view class='time'>{{albumBlock.date[0]}}年{{albumBlock.date[1]}}月</view>
           <view wx:if='{{albumBlock.age[0] >= 0 && albumBlock.age[1] >= 0}}' class='age'>{{albumBlock.age[0]}}岁{{albumBlock.age[1]}}个月</view>
         </view>
@@ -304,15 +304,15 @@
   </view>
   <popup show="{{showFunc}}" bind:close="closeFunction">
     <view class="buttons"> 
-      <view class="button" bindtap='toComment'>
+      <view class="button" bindtap='toComment' wx:if="{{canComment}}">
         <image class="icon" src='/pages/public/images/button/comment.svg'></image>
         <view class="button-text">{{text_cfg.detail_cat.label_comment_board}}</view>
       </view>
-      <view class="button" bindtap='bindAddPhoto' >
+      <view class="button" bindtap='bindAddPhoto' wx:if="{{canUpload}}">
         <image class="icon" src='/pages/public/images/button/addPhoto.svg'></image>
         <view class="button-text">上传喵照</view>
       </view>
-      <view class="button" bindtap='bindRating'>
+      <view class="button" bindtap='bindRating' wx:if="{{canRating}}">
         <image class="icon" src='/pages/public/images/button/score.svg'></image>
         <view class="button-text">我要评分</view>
       </view>
@@ -320,7 +320,7 @@
         <image class="icon {{followedCat ? 'gray' : ''}}" src='/pages/public/images/button/follow.svg'></image>
         <view class="button-text">{{followedCat ? "取消关注" : "关注动态"}}</view>
       </view>
-      <view class="button" bindtap='bindTapFeedback'>
+      <view class="button" bindtap='bindTapFeedback' wx:if="{{canFeedback}}">
         <image class="icon" src='/pages/public/images/button/flag.svg'></image>
         <view class="button-text">{{text_cfg.detail_cat.button_feedback}}</view>
       </view>

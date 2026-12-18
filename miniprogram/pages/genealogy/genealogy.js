@@ -20,7 +20,7 @@ import { getUserInfo } from "../../utils/user";
 import cache from "../../utils/cache";
 import config from "../../config";
 import { loadFilter, getGlobalSettings, showTab, setTabBarCollapsed } from "../../utils/page";
-import { isManagerAsync, checkCanShowNews, checkCanUpload, checkCanComment, checkCanUseMap } from "../../utils/user";
+import { isManagerAsync, checkCanShowNews, checkCanUpload, checkCanComment, checkCanUseMap, checkCanAds } from "../../utils/user";
 import { signCosUrl } from "../../utils/common";
 
 const tipInterval = 24; // 提示间隔时间 hours
@@ -56,7 +56,6 @@ Page({
     filters_search: '',
     // 每次重新加载列表时加 1，交给 collapseNav.wxs：列表回到顶部，搜索栏随之展开
     navReset: 0,
-    filters_empty: true,
     filters_count: 0,
     // 排序：sort_key 是生效项（'default' 即原来的排序），sort_pick 是面板里的待确认项
     sort_key: 'default',
@@ -67,8 +66,8 @@ Page({
     // 「推荐」即原来的默认排序（最近有照片的在前，每页打乱），已涵盖「照片更新」
     sorts: [
       { key: 'default', name: '推荐', icon: 'icon-star' },
-      { key: 'popularity', name: '热力值', icon: 'icon-fire' },
-      { key: 'notes', name: '留言数', icon: 'icon-message' },
+      { key: 'popularity', name: '热力值', icon: 'icon-flame' },
+      { key: 'notes', name: '留言数', icon: 'icon-note' },
       { key: 'photos', name: '照片数', icon: 'icon-photo' },
       { key: 'create_time', name: '入驻时间', icon: 'icon-clock' },
     ],
@@ -89,8 +88,11 @@ Page({
     // 是否管理员（控制展开卡片右上角"管理"按钮显示）
     isManager: false,
     // 功能开关：是否可上传照片 / 是否可使用便利贴墙（由 pageSettings 决定）
-    canUpload: true,
-    canComment: true
+    // 广告位是否展示：审核模式下全部隐藏，和上传/便利贴一样判定完再出现
+    canAds: false,
+    // 先按不可用渲染，判断回来再放出来，避免受限功能先闪一下
+    canUpload: false,
+    canComment: false
   },
 
   jsData: {
@@ -288,6 +290,9 @@ Page({
 
   onShow: function () {
     showTab(this);
+    checkCanAds()
+      .then(can => this.setData({ canAds: !!can }))
+      .catch(error => console.warn('读取广告位权限失败', error));
   },
 
   loadRecognize: async function () {
@@ -464,7 +469,6 @@ Page({
       navReset: this.data.navReset + 1,
       catsMax: cat_count,
       loadnomore: false,
-      filters_empty: Object.keys(query).length === 0,
     });
     
     await Promise.all([
@@ -1177,7 +1181,6 @@ Page({
     )).length;
     this.setData({ 
       filters_active: hasUserFilters,
-      filters_empty: !hasUserFilters,
       filters_count,
     });
     
@@ -1385,15 +1388,6 @@ Page({
     wx.setStorageSync(key, new Date());
   },
 
-  async clickBackFirstPageBtn() {
-    if (this.jsData.pageLoadingLock) return false;
-    this.lockBtn();
-    // 先清搜索词再重置筛选，只由 fReset 加载一次
-    this.setData({ filters_input: '', filters_search: '' });
-    await this.fReset();
-    this.unlockBtn();
-  },
-
   async loadNews() {
     if (!await checkCanShowNews()) return;
     
@@ -1463,7 +1457,7 @@ Page({
     this.newsModal.hideNewsModal();
     this.setNewsVisited();
     wx.navigateTo({
-      url: `/pages/news/detailNews/detailNews?news_id=${this.data.newsList[0]._id}`,
+      url: `/pages/joy/detailNews/detailNews?news_id=${this.data.newsList[0]._id}`,
     });
   },
   

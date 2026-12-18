@@ -60,13 +60,52 @@ maintenance/scripts/
 ├── deploy.mjs              # npm run deploy：部署 unionOp / timeTrigger + 灌初始数据
 ├── login.mjs               # npm run login：把 APPID/私钥交给 cpt
 ├── buildNpm.mjs            # npm run build:npm：命令行构建 npm
+├── scanSharePages.mjs      # npm run share:scan：扫描主包和分包，生成分享封面清单
 ├── typecheck.mjs           # 字段类型体检：查 date 与 string 混写（退出码 1 = 有问题）
+├── icons.mjs               # npm run icons：按代码里用到的图标生成 iconfont.wxss
 ├── preview.mjs             # npm run preview：出预览二维码
 └── upload.mjs              # npm run upload：传开发版（等价开发者工具「上传」）
 
 maintenance/migrate/        # 数据导入：dump → ndjson → 云端（用法见该目录 README）
 maintenance/test-cloud/     # 云函数测试（npm run test:cloud，用法见该目录 README）
 ```
+
+### 分享封面
+
+所有页面在 `app.js` 注册时由 `applyShareCovers` 统一补上 `onShareAppMessage` 和 `onShareTimeline`：新增页面只要在 `app.json` 注册就能分享给好友和朋友圈，不用写分享回调。需要自定义标题或参数时照常在 `Page({...})` 里写这两个回调，`app.js` 会沿用页面返回值、套上封面，并把好友分享 `path` 里的参数转成朋友圈的 `query`。
+
+管理页的页面清单 `miniprogram/pages/manage/shareCovers/sharePages.generated.js` 按 `app.json` 里的全部页面生成，由 `npm run share:scan` 输出；开发者工具编译时不会自动跑，靠下面几道保证不过期：
+- **提交钩子（主力）**：`npm install` 时 `prepare` 脚本把 git 钩子目录指到 `.githooks/`（已自己配过 `core.hooksPath` 的不改，需要的话手动把扫描接进自己的钩子）。提交里动到 `app.json`、页面 js/json、底栏配置或扫描脚本时，`pre-commit` 自动重新扫描，清单有变化就加进同一次提交。扫描失败只提示、不拦提交；
+- `npm run preview` / `npm run upload` 会先扫描；本地调试想实时看到新页面，开着 `npm run share:watch`；
+- 兜底：页面有增删而清单没更新时，分享封面页顶部会提示重新扫描。
+
+归组规则：按目录挂到对应底栏分组，其余归「其他」；父页是上级目录里的同名页或 index 页。packageA 这类分包内部又套一层 `pages/` 的，按去掉分包前缀后的路径归组（`pages/packageA/pages/info/badge` 挂在「关于」下）。页面名称优先取 `navigationBarTitleText`，只有需要备用名称或特殊图源说明时才编辑扫描脚本里的 `details`。
+### 图标
+
+图标来自 [Tabler Icons](https://tabler.io/icons)（版本见根目录 `package.json`）。`pages/public/wxss/iconfont.wxss` 由脚本生成，只含代码里用到的图标，**不要手改**。
+
+**新增或更换一个图标**
+
+1. 先在根目录 `npm install`（只需一次）。
+2. 找到图标的官方名，两种方式任选：
+   - **本地目录页**：运行 `npm run icons`，用浏览器打开生成的 `maintenance/icons/index.html`（不入库）。顶部搜索框按英文名或关键词搜（如 `close`、`fire`、`heart`），「已用」只看项目里用到的，「实心」只看实心款；点一下图标即复制类名，如 `icon-x`。
+   - **让 AI 编程助手找**：直接描述用途，如「给『清除定位』找个 Tabler 图标」。可以让它在 `node_modules/@tabler/icons/icons.json` 里按 `tags` 查，再用 `npm run icons` 校验名字。
+3. 写进代码：
+   ```html
+   <text class="iconfont icon-message-dots"></text>
+   <text class="iconfont {{liked ? 'icon-heart-filled' : 'icon-heart'}}"></text>
+   ```
+   - 元素必须带 `iconfont` 类，脚本只扫带这个类的 `class`。
+   - 实心款在名字后加 `-filled`；不是每个图标都有实心款，目录页「实心」里能看到的才有。
+   - JS 里给图标名要写完整字符串 `'icon-xxx'`，不要写 `'icon-' + name` 这样的拼接，否则脚本扫不到，图标会显示为空白。
+   - 要别的方向就换对应方向的图标（如 `chevron-down`、`dots-vertical`、`arrows-sort`），不要用 `transform: rotate()` 凑。
+4. 运行 `npm run icons`，把重新生成的 `iconfont.wxss` 和代码一起提交。不再用到的图标会自动去掉，不需要单独删。
+
+**出错时**
+
+- `✗ 未知图标 icon-xxx（文件:行号）。相近：…`：名字在当前 Tabler 版本里不存在，照提示换成相近名。
+- `✗ iconfont.wxss 已过期`（`npm run icons:check` 报出）：改了图标引用但没重新生成，运行 `npm run icons` 后再提交。
+- 页面上图标显示为空白：检查元素是否带了 `iconfont` 类、JS 里的名字是否是拼接出来的。
 
 ## 3. 集合清单
 

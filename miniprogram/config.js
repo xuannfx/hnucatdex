@@ -6,7 +6,7 @@
 
 module.exports = {
   // 版本号
-  app_version: "v2.2.0",
+  app_version: "v2.3.1",
   // 小程序appid
   app_id: "wxc91fb069737b7b84",
 
@@ -58,7 +58,7 @@ module.exports = {
     // 首页，pages/genealogy/genealogy
     genealogy: {
       share_tip: "发现身边校园猫咪",
-      search_tip: "搜索猫猫名字或昵称",
+      search_tip: "搜索名称/昵称",
       filter_tip: "点此可以排序及筛选",
       new_photo_tip: "新照片",
       no_photo_tip: "暂无封面照片...",
@@ -176,6 +176,17 @@ module.exports = {
     // 精选，pages/leaderboard/leaderboard
     leaderboard: {
       share_tip: "榜单",
+    },
+    // 猫乐园小游戏，pages/game/*
+    game: {
+      guess_sub: "看照片，认出这是哪只校园猫",
+      guess_tip: "这是哪只校园猫咪？",
+      share_cat_default: "校园猫猫",
+      // 猫乐园首页的小游戏卡片说明
+      desc_guess: "看照片认出校园猫",
+      desc_puzzle: "交换碎片拼回原样",
+      desc_memory: "翻牌找出同一只猫",
+      desc_merge: "同级相遇合成更高",
     },
     // 特邀用户，pages/inviteUser/inviteUser
     inviteUser: {

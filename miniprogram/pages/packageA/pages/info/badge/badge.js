@@ -1,5 +1,6 @@
 import {
-  getUser
+  getUser,
+  checkCanAds
 } from "../../../../../utils/user";
 import {
   deepcopy,
@@ -7,7 +8,8 @@ import {
 } from "../../../../../utils/utils";
 import {
   loadUserBadge,
-  loadBadgeDefMap
+  loadBadgeDefMap,
+  roundRate
 } from "../../../../../utils/badge";
 import {
   getGlobalSettings
@@ -16,20 +18,6 @@ import {
 import api from "../../../../../utils/cloudApi";
 import { navTitleOnScroll } from "../../../../../utils/page";
 const app = getApp();
-
-// 各等级的抽取权重，和云函数 unionOp/getBadge.js 的 _getProbs 保持一致。
-// 没有徽章的等级会被云函数跳过，剩下的按权重重新折算，所以招牌上的概率也要按实际存在的等级来算
-const LEVEL_WEIGHTS = { S: 1, A: 9, B: 30, C: 60 };
-
-// 招牌上的阵容：只列有徽章的等级，概率按权重折算成百分比（整数直接写，否则保留一位小数）
-function buildLineup(levels) {
-  const present = ['S', 'A', 'B', 'C'].filter(l => levels.includes(l));
-  const total = present.reduce((sum, l) => sum + LEVEL_WEIGHTS[l], 0);
-  return present.map(l => {
-    const pct = LEVEL_WEIGHTS[l] / total * 100;
-    return { level: l, rate: (Number.isInteger(pct) ? pct : pct.toFixed(1)) + '%' };
-  });
-}
 
 // 透明窗里的扭蛋：从下往上一排排交错堆满，最上面留一点空。等级按概率大致配比（C 最多、S 最少）；
 // 没有的等级换成相邻的等级（没有 S 就用 A），窗里不会出现抽不到的颜色
@@ -126,6 +114,7 @@ Page({
     showCode: false,
     // 弹窗属性给空串兜底，避免组件收到 null 报类型警告
     modal: { show: false, title: '', name: '', img: '', desc: '', tip: '', level: '' },
+    canAds: false,
   },
 
   jsData: {
@@ -137,6 +126,10 @@ Page({
    * 生命周期函数--监听页面加载
    */
   async onLoad() {
+    checkCanAds()
+      .then(can => this.setData({ canAds: !!can }))
+      .catch(error => console.warn('读取广告位权限失败', error));
+    this.loadBadgeProbs()
     await this.loadUser()
     await this.loadAD()
     await this.reloadUserBadge()
@@ -153,6 +146,23 @@ Page({
     this.setData({
       user: user
     });
+  },
+
+  // 招牌上的抽取概率以云函数为准（管理员可在徽章管理页调）；取不到就不显示
+  async loadBadgeProbs() {
+    let probs = [];
+    try {
+      const res = await api.getBadgeProbs();
+      if (res && res.ok && Array.isArray(res.probs)) {
+        probs = res.probs;
+      }
+    } catch (err) {
+      console.log('getBadgeProbs failed', err);
+    }
+    const lineup = probs
+      .filter(p => p.rate > 0)
+      .map(p => ({ level: p.level, rate: roundRate(p.rate) + '%' }));
+    this.setData({ lineup });
   },
 
   async loadAD() {
@@ -233,9 +243,9 @@ Page({
     if (!this.jsData.badgeDefMap) {
       this.jsData.badgeDefMap = await loadBadgeDefMap();
       await this.checkBadgeDefEmpty();
-      // 招牌和窗里的扭蛋按实际有的等级来
+      // 窗里的扭蛋按实际有的等级来
       const levels = [...new Set(Object.values(this.jsData.badgeDefMap).map(d => d.level))];
-      this.setData({ lineup: buildLineup(levels), windowCaps: buildWindowCaps(levels) });
+      this.setData({ windowCaps: buildWindowCaps(levels) });
     }
     const { result: lastesBadges } = await app.cloud.db.collection("badge").find({
       _openid: this.data.user.openid,

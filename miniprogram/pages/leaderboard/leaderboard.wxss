@@ -89,9 +89,10 @@ page {
 }
 
 .loading image {
-  width: 165.9rpx;
+  display: block;
+  width: 191rpx;
   height: 90.3rpx;
-  margin: var(--space-xs) 292rpx;
+  margin: var(--space-xs) auto;
 }
 .loadnomore image {
   width: 750rpx;

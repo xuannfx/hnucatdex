@@ -1,6 +1,6 @@
-import { getGlobalSettings, getCurrentPath, setTabBarCollapsed } from "../utils/page";
+import { getGlobalSettings, getCurrentPath, setTabBarCollapsed, normalizeTabOrder } from "../utils/page";
 import { sleep } from "../utils/utils";
-import { checkCanFullTabBar } from "../utils/user";
+import { checkCanFullTabBar, checkCanJoy } from "../utils/user";
 import tab from "./tab";
 
 function getTabBarList() {
@@ -101,14 +101,19 @@ Component({
       wx.setStorageSync('tabBarOrder', Object.keys(tab));
       return;
     }
-    const fullTab = settings.fullTab.split(',');
-    const ctrlTab = new Map(settings.ctrlTab.split(',').map(i => [i, true]));
+    const fullTab = normalizeTabOrder(settings.fullTab).split(',');
+    const ctrlTab = new Map(normalizeTabOrder(settings.ctrlTab).split(',').map(i => [i, true]));
     var minTab = fullTab.filter(x => ctrlTab.get(x) === undefined);
     // console.log("tabBar", ctrlTab, minTab, fullTab);
     // 根据用户类型来确定底Tab
     var order = minTab;
-    if (await checkCanFullTabBar() || !order) {
+    const [canFullTab, canJoy] = await Promise.all([checkCanFullTabBar(), checkCanJoy()]);
+    if (canFullTab || !order) {
       order = fullTab;
+    }
+    // 猫乐园单独判一次：审核模式下全部隐藏，不依赖 ctrlTab 有没有配 joy
+    if (!canJoy) {
+      order = order.filter(k => k !== "joy");
     }
 
     if (!order && isTabPath(currentPath)) {

@@ -15,6 +15,11 @@ Component({
     // 键盘确认键：搜索后可能新建的场景用 done
     confirmType: { type: String, value: 'search' },
     variant: { type: String, value: 'surface' },
+    // 只留一枚放大镜（首页顶栏常态）：输入框不渲染，点一下由页面展开再唤键盘
+    iconOnly: { type: Boolean, value: false },
+    // iconOnly 时放大镜右侧要不要露名字。尾部插槽为空（首页没开拍照识别）时装成
+    // 「图标 + 名字」的一枚胶囊，跟旁边几个入口同一个排法
+    label: { type: String, value: '' },
   },
 
   data: {
@@ -23,6 +28,11 @@ Component({
   },
 
   methods: {
+    // iconOnly 时整个框只有一枚放大镜，点它是「要开始搜了」，交给页面展开再唤键盘
+    onRootTap() {
+      if (this.data.iconOnly) this.triggerEvent('tapicon');
+    },
+
     onInput(e) {
       const value = e.detail.value;
       this.setData({ inputValue: value });

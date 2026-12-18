@@ -5,7 +5,7 @@
   <view class="summary" wx:if="{{loaded && totalCount}}">共收到 <text class="summary-num">{{totalCount}}</text> 枚 · 来自 <text class="summary-num">{{givers.length}}</text> 位喵友</view>
 
   <view class="content-card" wx:if="{{receivedGroups.length}}">
-    <view class="content-title title-with-icon received-title"><text class="iconfont icon-pocket title-icon"></text>收到的徽章</view>
+    <view class="content-title title-with-icon received-title"><text class="iconfont icon-backpack title-icon"></text>收到的徽章</view>
     <view class="level-group" wx:for="{{receivedGroups}}" wx:for-item="group" wx:for-index="gi" wx:key="level">
       <view class="level-title"><text class="level-tag level-{{group.level}}">{{group.level}}</text>{{group.level}} 级 · {{group.count}} 枚</view>
       <view class="badge-grid">
