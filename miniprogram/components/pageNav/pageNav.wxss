@@ -72,6 +72,13 @@
   transform: none;
 }
 
+.pn-accessory {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: auto;
+}
+
 .pn-spacer {
   position: relative;
   flex-shrink: 0;

@@ -1,0 +1,51 @@
+/* 分段控件（公共）：放在导航栏 accessory 插槽里（navTitle / pageNav 的 accessory-height 用 84），
+   墨色文字 + 白色滑块，滑块宽度和位移由页面按项数和当前项写在 style 上。
+   用法见榜单、公告、科普页。 */
+.seg-wrap {
+  box-sizing: border-box;
+  height: 100%;
+  /* 下边 16rpx + 筛选行自带 8rpx = 胶囊上方 24rpx，与胶囊到卡片的间距相等 */
+  padding: var(--space-xxs) var(--space-lg) var(--space-sm);
+}
+
+.seg {
+  position: relative;
+  display: flex;
+  height: 100%;
+  padding: var(--space-xxs);
+  box-sizing: border-box;
+  border-radius: var(--radius-pill);
+  /* 浮动栏材质（与 tabBar 同一档） */
+  background-color: var(--material-chrome);
+  -webkit-backdrop-filter: var(--material-blur);
+  backdrop-filter: var(--material-blur);
+  box-shadow: inset 0 0 0 1rpx var(--material-border), var(--shadow-hairline);
+}
+
+.seg-thumb {
+  position: absolute;
+  top: 4rpx;
+  bottom: 4rpx;
+  left: 4rpx;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-hairline), 0 0 0 1rpx var(--material-border);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.seg-item {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-subhead);
+  color: var(--color-black-light);
+  opacity: 0.62;
+  transition: opacity var(--duration-fast) ease;
+}
+
+.seg-item.active {
+  opacity: 1;
+  font-weight: 600;
+}

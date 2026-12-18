@@ -1,3 +1,4 @@
+@import "/pages/public/wxss/segmented.wxss";
 @import "/pages/public/wxss/hFilter.wxss";
 @import "/pages/public/wxss/card.wxss";
 @import "/pages/public/wxss/waterfall.wxss";
@@ -23,55 +24,6 @@ page {
 /* 频道切换：导航栏标题下方的分段控件（iOS segmented control）。
    它落在导航栏渐变的下半段，那里的材质已经很薄；所以轨道自带一层玻璃（模糊 + 半透明暖白 + 细描边），
    不管下面滚过什么都能读清，导航栏本身的渐变不用动。白色滑块随选中项平移，选中项墨色加粗 */
-.seg-wrap {
-  box-sizing: border-box;
-  height: 100%;
-  /* 下边 16rpx + 筛选行自带 8rpx = 胶囊上方 24rpx，与胶囊到卡片的间距相等 */
-  padding: var(--space-xxs) var(--space-lg) var(--space-sm);
-}
-
-.seg {
-  position: relative;
-  display: flex;
-  height: 100%;
-  padding: var(--space-xxs);
-  box-sizing: border-box;
-  border-radius: var(--radius-pill);
-  /* 浮动栏材质（与 tabBar 同一档） */
-  background-color: var(--material-chrome);
-  -webkit-backdrop-filter: var(--material-blur);
-  backdrop-filter: var(--material-blur);
-  box-shadow: inset 0 0 0 1rpx var(--material-border), var(--shadow-hairline);
-}
-
-.seg-thumb {
-  position: absolute;
-  top: 4rpx;
-  bottom: 4rpx;
-  left: 4rpx;
-  border-radius: var(--radius-pill);
-  background-color: var(--color-surface);
-  box-shadow: var(--shadow-hairline), 0 0 0 1rpx var(--material-border);
-  transition: transform var(--duration-base) var(--ease-out);
-}
-
-.seg-item {
-  position: relative;
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: var(--font-size-subhead);
-  color: var(--color-black-light);
-  opacity: 0.62;
-  transition: opacity var(--duration-fast) ease;
-}
-
-.seg-item.active {
-  opacity: 1;
-  font-weight: 600;
-}
-
 .nav-inset {
   width: 100%;
 }

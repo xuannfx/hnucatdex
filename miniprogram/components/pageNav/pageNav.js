@@ -3,14 +3,16 @@ const theme = require("../../utils/theme");
 // 页面整页滚动时组件自己感知（占位顶部的哨兵离开屏幕即视为已滚动），不用传 scrolled；
 // scrolled：内容在页内 scroll-view 里滚动、或 overlay 页面时，由页面传入（可用 utils/page.js 的 navTitleOnScroll）；
 // titleMode：'always' 一直显示标题；'scrolled' 只在滚动后显示（页面内容里已有大标题时用，避免重复）；
-// overlay：不占位，内容从屏幕顶部开始铺，导航栏浮在上面；bind:metrics 拿到导航栏高度 navH 自己留白。
+// overlay：不占位，内容从屏幕顶部开始铺，导航栏浮在上面；bind:metrics 拿到导航栏高度 navH（含附加栏 headerH）自己留白。
+// accessory 插槽 + accessoryHeight（rpx）：标题行下方的附加栏（如分段切换），和标题行共用一层材质，同 navTitle。
 Component({
-  options: { addGlobalClass: true },
+  options: { addGlobalClass: true, multipleSlots: true },
   properties: {
     title: { type: String, value: '' },
     scrolled: { type: Boolean, value: false },
     titleMode: { type: String, value: 'always' },
     overlay: { type: Boolean, value: false },
+    accessoryHeight: { type: Number, value: 0 },
   },
   data: {
     navH: 64,
@@ -19,6 +21,7 @@ Component({
     sideGap: 7,
     sideW: 96,
     autoScrolled: false,
+    accPx: 0,
   },
   lifetimes: {
     attached() {
@@ -32,9 +35,10 @@ Component({
       const sideGap = win.windowWidth - capsule.right;
       // 标题两侧对称让出胶囊宽度
       const sideW = win.windowWidth - capsule.left + 8;
-      this.setData({ navH, capTop: capsule.top, capH: capsule.height, sideGap, sideW });
+      const accPx = Math.round(this.data.accessoryHeight * win.windowWidth / 750);
+      this.setData({ navH, capTop: capsule.top, capH: capsule.height, sideGap, sideW, accPx });
       // overlay 页面需要自己在滚动内容顶部让出导航栏高度
-      this.triggerEvent('metrics', { navH });
+      this.triggerEvent('metrics', { navH, headerH: navH + accPx });
     },
     ready() {
       if (this.data.overlay) return;
