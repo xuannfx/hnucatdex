@@ -51,13 +51,30 @@ function isTabPath(path) {
 
 const initialList = cachedList();
 
+// 每个 tab 页各有一个 tabBar 实例，状态各存各的；切 tab 时新实例会直接以自己的状态出现，没有过渡。
+// 这里记下「屏幕上最后的样子」，新实例先摆成这个样子，再动画过渡到本页该有的状态（见 enter）
+const shared = { path: null, collapsed: false };
+
 Component({
   data: {
     list: initialList || getTabBarList(),
     // 有缓存的顺序就直接显示；只有第一次打开小程序（还没算过顺序）才等设置回来再淡入
     showTabBar: !!initialList,
     activePath: null,
-    collapsed: false, // 滚动时收成小胶囊，由页面通过 utils/page.js 的 tabBarOnScroll 控制
+    collapsed: false, // 滚动时收小、只留图标，由页面通过 utils/page.js 的 tabBarOnScroll 控制
+    activeIndex: -1,
+    instant: false, // 为 true 时关掉过渡：切 tab 时先无动画摆成上一页的样子
+  },
+  observers: {
+    'activePath, collapsed'(activePath, collapsed) {
+      if (activePath) shared.path = activePath;
+      shared.collapsed = collapsed;
+    },
+    // 选中底块的位置：当前项在第几格（不是 tab 页时为 -1，底块隐藏）
+    'activePath, list'(activePath, list) {
+      const activeIndex = (list || []).findIndex(item => item.pagePath === activePath);
+      if (activeIndex !== this.data.activeIndex) this.setData({ activeIndex });
+    },
   },
   lifetimes: {
     // 实例挂上时就标出当前页，不等页面 onShow 再改，避免图标从未选中闪到选中
@@ -69,20 +86,15 @@ Component({
         patch.list = list;
         patch.showTabBar = true;
       }
-      if (path && isTabPath(path)) {
-        patch.activePath = path;
-      }
       if (Object.keys(patch).length) {
         this.setData(patch);
       }
+      this.enter(path);
     },
   },
   pageLifetimes: {
     show() {
-      const path = getCurrentPath();
-      if (path && path !== this.data.activePath && isTabPath(path)) {
-        this.setData({ activePath: path });
-      }
+      this.enter(getCurrentPath());
     },
   },
   async created() {
@@ -137,10 +149,31 @@ Component({
     });
   },
   methods: {
+    // 本页显示时调用（实例挂上、回到本页、页面 onShow 里的 showTab 都会调，重复调用无害）：
+    // 先无动画摆成屏幕上最后的样子（上一页的选中项和收放），下一帧再过渡到本页：选中本页、展开
+    enter(path) {
+      if (!path || !isTabPath(path) || this._entering) return;
+      const page = getCurrentPages().pop();
+      // 切过来一律展开，本页的滚动收起从头计
+      if (page) page._tabCollapse = { last: Infinity, collapsed: false };
+      const from = { activePath: shared.path || path, collapsed: shared.collapsed };
+      if (from.activePath === path && !from.collapsed) {
+        if (this.data.activePath !== path || this.data.collapsed) this.setData({ activePath: path, collapsed: false });
+        return;
+      }
+      this._entering = true;
+      this.setData({ instant: true, ...from }, () => {
+        setTimeout(() => {
+          this._entering = false;
+          this.setData({ instant: false, activePath: path, collapsed: false });
+        }, 16);
+      });
+    },
+
     async switchTab(e) {
       const {path} = e.currentTarget.dataset;
       if (path == this.data.activePath) {
-        // 收起时只剩当前项，点它展开
+        // 收起时点当前项，展开回原样
         if (this.data.collapsed) {
           setTabBarCollapsed(getCurrentPages().pop(), false);
         }

@@ -13,29 +13,39 @@
   right: 40rpx;
   bottom: max(28rpx, calc(env(safe-area-inset-bottom) - 26rpx));
   height: 116rpx;
-  padding: 0 12rpx;
+  /* 左右内边距 = 选中底块的上下边距，底块走到两头时四边空隙一样 */
+  padding: 0 8rpx;
+  transform-origin: 50% 100%;
   box-sizing: border-box;
   border-radius: 999rpx;
   /* 与导航栏同一种材质（app.wxss --material-chrome / --material-blur） */
-  background: rgba(249, 248, 246, 0.82);
-  -webkit-backdrop-filter: blur(32rpx) saturate(1.8);
-  backdrop-filter: blur(32rpx) saturate(1.8);
-  border: 1rpx solid rgba(43, 33, 28, 0.06);
-  box-shadow: 0 20rpx 56rpx -24rpx rgba(40, 25, 10, 0.35), 0 2rpx 12rpx rgba(40, 25, 10, 0.06);
+  /* 底色 65%：后面照片的颜色能透上来；模糊加重一档，弥补底色变薄后细节变杂 */
+  background: rgba(249, 248, 246, 0.65);
+  -webkit-backdrop-filter: blur(40rpx) saturate(1.8);
+  backdrop-filter: blur(40rpx) saturate(1.8);
+  /* 边缘高光：一圈半透明白边 + 顶边更亮的一道，像光打在玻璃边上（苹果材质的做法），不用深色描边 */
+  border: 1rpx solid rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.9), inset 0 -1rpx 0 rgba(255, 255, 255, 0.25),
+    0 20rpx 56rpx -24rpx rgba(40, 25, 10, 0.35), 0 2rpx 12rpx rgba(40, 25, 10, 0.06);
   display: flex;
   align-items: center;
-  transition: right 400ms cubic-bezier(0.32, 0.72, 0, 1), opacity 200ms ease, transform 250ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition: opacity 200ms ease, transform 400ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-/* 往下滚时收成只剩当前项的小胶囊，靠左停着，把内容让出来 */
+/* 往下滚时整条收小：以底边中点为基准等比缩到 80%，名字淡掉、图标移到正中，五个入口仍然都能直接点；
+   往上滚或回到顶部附近再展开。只动 transform / opacity，不改宽高，动画不触发重新排版 */
 .tab-bar.collapsed {
-  right: calc(100% - 40rpx - 160rpx);
+  transform: scale(0.8);
 }
 
-.tab-bar.collapsed .tab-bar-item:not(.active) {
-  flex: 0 0 0;
-  opacity: 0;
-  pointer-events: none;
+/* 切 tab 时先无动画摆成上一页的样子，再过渡到本页 */
+.tab-bar.instant,
+.tab-bar.instant .tab-bar-pill,
+.tab-bar.instant .tab-bar-item,
+.tab-bar.instant .tab-bar-img,
+.tab-bar.instant .tab-bar-icon,
+.tab-bar.instant .tab-bar-title {
+  transition: none !important;
 }
 
 .tab-bar.hidden {
@@ -44,26 +54,39 @@
   pointer-events: none;
 }
 
+/* 选中底块：墨色 8% 的浅底（--color-press 同色系、略深一点），胶囊形，四边离 tabBar 边缘都是 8rpx；
+   宽度固定为一格，换 tab 只动位移，和收放同一条曲线；收起时随整条一起等比缩小 */
+.tab-bar-pill {
+  position: absolute;
+  top: 8rpx;
+  bottom: 8rpx;
+  left: 8rpx;
+  border-radius: 999rpx;
+  background: rgba(43, 33, 28, 0.08);
+  transition: transform 400ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
 /* 旧版顶部分隔线，悬浮样式下不需要 */
 .tab-bar-border {
   display: none;
 }
 
 .tab-bar-item {
+  position: relative;
   flex: 1 1 0;
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
-  height: 100rpx;
+  height: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
   flex-direction: column;
   color: #8a7d74;
-  transition: flex-grow 400ms cubic-bezier(0.32, 0.72, 0, 1), opacity 200ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-/* 当前页只靠图标和文字区分：未选中图标淡一些，选中的图标不透明、文字暖墨加粗 */
+/* 当前页靠图标颜色和文字区分：未选中是灰色版图标，选中换彩色版、文字暖墨加粗 */
 .tab-bar-item.active {
   color: #2b211c;
 }
@@ -80,6 +103,8 @@
 }
 
 .tab-bar-img {
+  /* 换选中项时两张图交叉淡入淡出 */
+  transition: opacity 200ms ease;
   position: absolute;
   top: 0;
   left: 0;
@@ -87,9 +112,9 @@
   height: 48rpx;
 }
 
-/* 未选中：默认图标淡一些；选中：换成选中图标，不透明 */
+/* 未选中：用灰色版图标（图本身已是灰的，不再叠透明度，否则淡两遍、线条在玻璃底上发虚）；选中：换成彩色版 */
 .tab-bar-img.default {
-  opacity: 0.6;
+  opacity: 1;
 }
 
 .tab-bar-img.selected {
@@ -108,6 +133,22 @@
   margin-top: 4rpx;
   font-size: 22rpx;
   line-height: 1.2;
+  /* 收起时名字先淡掉（快），图标再跟着缩放一起移到正中（慢） */
+  transition: opacity 150ms ease;
+}
+
+.tab-bar.collapsed .tab-bar-title {
+  opacity: 0;
+}
+
+/* 名字连同上边距约 30rpx，图标下移一半就落在正中 */
+.tab-bar-icon {
+  transition: transform 400ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.tab-bar.collapsed .tab-bar-icon {
+  /* 整条缩到 0.8，图标反向放大一点，收起后约 44rpx，不至于太小 */
+  transform: translateY(15rpx) scale(1.15);
 }
 
 .tab-bar-item.active .tab-bar-title {

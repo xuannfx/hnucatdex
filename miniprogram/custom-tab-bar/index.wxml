@@ -1,7 +1,9 @@
 <!--miniprogram/custom-tab-bar/index.wxml-->
 
-<view class="tab-bar {{showTabBar ? '' : 'hidden'}} {{collapsed ? 'collapsed' : ''}}">
+<view class="tab-bar {{showTabBar ? '' : 'hidden'}} {{collapsed ? 'collapsed' : ''}} {{instant ? 'instant' : ''}}">
   <view class="tab-bar-border"></view>
+  <!-- 选中底块：一块浅色圆角底垫在当前项后面，换 tab 时滑过去。选中态不靠图标里有多少颜色，收起后没有文字也认得出 -->
+  <view wx:if="{{activeIndex >= 0}}" class="tab-bar-pill" style="width: calc((100% - 16rpx) / {{list.length}}); transform: translateX({{activeIndex * 100}}%);"></view>
   <view wx:for="{{list}}" wx:key="index" class="tab-bar-item {{activePath === item.pagePath ? 'active' : ''}}" data-path="{{item.pagePath}}" bindtap="switchTab">
     <!-- 两张图标叠放、切透明度：换 src 会重新加载图片，切 tab 时图标会空一帧 -->
     <view class="tab-bar-icon">

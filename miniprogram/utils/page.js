@@ -55,12 +55,11 @@ function showTab(page) {
   }
   const path = getCurrentPath();
   console.log("current path:", path);
-  page.getTabBar().setData({
-    activePath: path,
-  });
+  // 交给 tabBar 自己处理：从上一页的样子过渡到本页（见 custom-tab-bar 的 enter）
+  page.getTabBar().enter(path);
 }
 
-// 滚动收起 tabBar：往下滑收成只剩当前项的小胶囊，往上滑或回到顶部附近展开。
+// 滚动收起 tabBar：往下滑整条收小、只留图标，往上滑或回到顶部附近展开。
 // 页面在滚动事件里调 tabBarOnScroll(this, scrollTop)；只在收起 / 展开切换时才 setData。
 const TAB_COLLAPSE_START = 80; // 离顶部不到这么远（px）时始终展开
 const TAB_COLLAPSE_DELTA = 8;  // 同一方向累计滑过这么多（px）才算换方向，过滤手指抖动
