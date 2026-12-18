@@ -1,4 +1,6 @@
 {
   "usingComponents": {},
-  "navigationBarTitleText": "猫咪科普"
+  "navigationBarTitleText": "科普",
+  "navigationStyle": "custom",
+  "disableScroll": true
 }

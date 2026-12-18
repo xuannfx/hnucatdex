@@ -1,51 +1,33 @@
-<!--miniprogram/pages/joy/sciDetail/sciDetail.wxml-->
-<mp-navigation-bar loading="{{loading}}" title="猫咪科普"></mp-navigation-bar>
-
-<view class="sci-page">
-  <!-- 分类横幅：左右滑动切换，分类名压在图上 -->
-  <view class="hero">
-    <swiper
-      class="hero-pager"
-      circular="1"
-      current="{{cate_current}}"
-      bindchange="changeCate"
-    >
-      <swiper-item wx:for="{{images}}" wx:key="*this">
-        <image class="hero-img" src="{{item}}" mode="aspectFill"></image>
-      </swiper-item>
-    </swiper>
-    <view class="hero-dots">
-      <view
-        wx:for="{{images}}"
-        wx:key="*this"
-        class="hero-dot {{index === cate_current ? 'hero-dot--on' : ''}}"
-      ></view>
+<!-- 分类切换在导航栏里（同榜单、公告页）；每类一页：题图 + 问答，题图上印着分类名 -->
+<page-nav title="科普" overlay="{{true}}" scrolled="{{navScrolled}}" accessory-height="{{84}}" bind:metrics="onNavMetrics">
+  <view slot="accessory" class="seg-wrap">
+    <view class="seg" aria-role="tablist">
+      <view class="seg-thumb" style="width: calc((100% - 8rpx) / {{tabs.length}}); transform: translateX({{active * 100}}%);"></view>
+      <view wx:for="{{tabs}}" wx:key="*this" class="seg-item {{active === index ? 'active' : ''}}" bindtap="tapTab" data-index="{{index}}"
+        aria-role="tab" aria-selected="{{active === index}}">{{item}}</view>
     </view>
   </view>
+</page-nav>
 
-  <view class="list-head">
-    <text class="list-title">问与答</text>
-    <text class="list-count">{{count}} 条</text>
-  </view>
+<swiper class="sci-swiper" current="{{active}}" bindchange="onSwiperChange">
+  <swiper-item wx:for="{{pages}}" wx:for-item="page" wx:for-index="pageIndex" wx:key="name">
+    <scroll-view scroll-y class="sci-scroll" bindscroll="onListScroll">
+      <view style="height: {{headerH}}px;"></view>
+      <view class="sci-page">
+        <image class="hero-img" src="{{page.img}}" mode="aspectFill" aria-label="{{page.name}}"></image>
 
-  <view wx:if="{{list.length}}" class="qna-list">
-    <view
-      wx:for="{{list}}"
-      wx:key="key"
-      class="qna {{item.open ? 'qna--open' : ''}}"
-      bindtap="toggleQna"
-      data-index="{{index}}"
-      style="animation-delay: {{index * 45}}ms"
-      aria-role="button"
-      aria-label="{{item.question}}"
-    >
-      <view class="qna-head">
-        <text class="qna-question">{{item.question}}</text>
-        <view class="qna-chevron iconfont icon-chevron-down"></view>
+        <view wx:if="{{page.list.length}}" class="qna-list">
+          <view wx:for="{{page.list}}" wx:key="key" class="qna {{item.open ? 'qna--open' : ''}}" bindtap="toggleQna"
+            data-page="{{pageIndex}}" data-index="{{index}}" aria-role="button" aria-label="{{item.question}}">
+            <view class="qna-head">
+              <text class="qna-question">{{item.question}}</text>
+              <view class="qna-chevron iconfont icon-chevron-down"></view>
+            </view>
+            <view wx:if="{{item.open}}" class="qna-answer">{{item.answer}}</view>
+          </view>
+        </view>
+        <view wx:elif="{{loaded}}" class="empty">这一类还没有内容</view>
       </view>
-      <view wx:if="{{item.open}}" class="qna-answer">{{item.answer}}</view>
-    </view>
-  </view>
-
-  <view wx:else class="empty">这一类还没有内容</view>
-</view>
+    </scroll-view>
+  </swiper-item>
+</swiper>

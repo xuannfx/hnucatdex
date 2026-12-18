@@ -1,31 +1,40 @@
-<page-nav title="公告" />
-
-<view class='loading' wx:if='{{updateRequest}}'>
-  <image src='/pages/public/images/system/loading.gif'></image>
-</view>
-
-<view class='button_container'>
-  <block wx:for="{{buttons}}" wx:key="buttons">
-    <view class='{{item.checked?"normal_button checked_button":"normal_button"}}' data-id='{{item.id}}' bindtap='radioButtonTap'>
-      <image class="tab-logo" mode='heightFix' src="{{item.logo}}"></image>
-      <view class="tab-text">{{item.name}}</view>
+<!-- 分类切换是导航栏的一部分：标题下方一条分段控件，和标题行共用一层材质浮在列表上方（同榜单页） -->
+<page-nav title="公告" overlay="{{true}}" scrolled="{{navScrolled}}" accessory-height="{{84}}" bind:metrics="onNavMetrics">
+  <view slot="accessory" class="seg-wrap">
+    <view class="seg" aria-role="tablist">
+      <view class="seg-thumb" style="width: calc((100% - 8rpx) / {{tabs.length}}); transform: translateX({{active * 100}}%);"></view>
+      <view wx:for="{{tabs}}" wx:key="*this" class="seg-item {{active === index ? 'active' : ''}}" bindtap="tapTab" data-index="{{index}}"
+        aria-role="tab" aria-selected="{{active === index}}">{{item}}</view>
     </view>
-  </block>
-</view>
-
-<view wx:if="{{newsList_show.length === 0}}">
-  <image class="emptyImg" src='/pages/public/images/system/nomore.png'></image>
-</view>
-<!-- 左：标题 → 分类 · 时间 → 摘要 → 关联猫；右：封面，顶部对齐。卡片高度随文字走 -->
-<view wx:for='{{newsList_show}}' wx:key="_id" class='content-card news-box' bindtap='clickNews' data-news_id='{{item._id}}'>
-  <view class='news infoBox'>
-    <view class='news title'>{{item.title}}</view>
-    <!-- 元信息一行：关联猫 · 分类 · 时间。猫只展示不可点，整张卡片点进详情再看；分类只在「全部」页签显示 -->
-    <view class="meta-line news-meta">
-      <block wx:if="{{item.cats.length}}"><view class="news-meta-cats"><cat-chip cats="{{item.cats}}" link="{{false}}" variant="inline" /></view><text class="meta-dot">·</text></block>
-      <block wx:if="{{showClassTag && item.class}}"><text class="meta-accent">{{item.class}}</text><text class="meta-dot">·</text></block><text>{{item.sdate}}</text>
-    </view>
-    <view class="news content" wx:if="{{item.mainContent}}">{{item.mainContent}}</view>
   </view>
-  <image mode='aspectFill' class='cover-image' wx:if='{{item.coverPath}}' src='{{item.coverPath}}'></image>
-</view>
+</page-nav>
+
+<swiper class="news-swiper" current="{{active}}" bindchange="onSwiperChange">
+  <swiper-item wx:for="{{lists}}" wx:for-item="list" wx:for-index="tabIndex" wx:key="tabIndex">
+    <scroll-view scroll-y class="news-scroll" bindscroll="onListScroll"
+      refresher-enabled refresher-triggered="{{refreshing}}" bindrefresherrefresh="onRefresh">
+      <view style="height: {{headerH}}px;"></view>
+      <view class="news-list">
+        <view wx:if="{{loaded && !list.length}}" class="news-empty">暂无公告</view>
+        <!-- 左：标题 → 元信息 → 摘要；右：封面，顶部对齐。卡片高度随文字走 -->
+        <view wx:for="{{list}}" wx:key="_id" class="content-card news-box pressable" hover-class="pressed" hover-stay-time="0"
+          bindtap="clickNews" data-news_id="{{item._id}}">
+          <view class="news-info">
+            <view class="news-title">{{item.title}}</view>
+            <!-- 元信息一行：关联猫 · 分类 · 时间。分类只在「全部」里显示，带它原来的小图标 -->
+            <view class="meta-line news-meta">
+              <block wx:if="{{item.cats.length}}"><view class="news-meta-cats"><cat-chip cats="{{item.cats}}" link="{{false}}" variant="inline" /></view><text class="meta-dot">·</text></block>
+              <block wx:if="{{tabIndex === 0 && item.class}}">
+                <view class="news-class"><image wx:if="{{item.logo}}" class="news-class-logo" src="{{item.logo}}" mode="aspectFit" /><text class="meta-accent">{{item.class}}</text></view>
+                <text class="meta-dot">·</text>
+              </block>
+              <text>{{item.sdate}}</text>
+            </view>
+            <view class="news-content" wx:if="{{item.mainContent}}">{{item.mainContent}}</view>
+          </view>
+          <image mode="aspectFill" class="cover-image" wx:if="{{item.coverPath}}" src="{{item.coverPath}}"></image>
+        </view>
+      </view>
+    </scroll-view>
+  </swiper-item>
+</swiper>

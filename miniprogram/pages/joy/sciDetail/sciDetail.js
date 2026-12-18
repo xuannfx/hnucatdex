@@ -1,93 +1,80 @@
-import {
-  text as text_cfg,
-  science_imgs
-} from "../../../config";
+// 科普：顶部分段切换分类（同榜单、公告页），左右滑也能切；每个分类一页：题图 + 问答
+import { text as text_cfg, science_imgs } from "../../../config";
 import api from "../../../utils/cloudApi";
 import { signCosUrl } from "../../../utils/common";
+import { navTitleOnScroll } from "../../../utils/page";
+
+// 数据里的分类名（问答的 cate 字段），顺序与 config.science_imgs 一一对应
 const cates = ['猫咪救助', '撸猫指南', '猫咪领养', '猫咪喂养', '猫咪健康'];
+// 分段控件上的短名：页面标题已是「科普」，五格放两个字更好认
+const tabs = ['救助', '撸猫', '领养', '喂养', '健康'];
 const share_text = text_cfg.app_name + ' - ' + text_cfg.science.share_tip;
 
 Page({
-  /**
-   * 页面的初始数据
-   */
   data: {
-    cate_current: 0,
-    cate_active: cates[0],
-    list: [],
-    count: 0,
+    tabs,
+    active: 0,
+    // pages[i]：第 i 类的题图和问答
+    pages: cates.map(name => ({ name, img: '', list: [] })),
+    loaded: false,
+    headerH: 100,
+    navScrolled: false,
   },
 
-  /**
-   * 生命周期函数--监听页面加载
-   */
-  onLoad: async function (options) {
-    this.jsData = { qnas: [] };
+  async onLoad(options) {
+    const active = Math.min(Math.max(Number(options.cate) || 0, 0), cates.length - 1);
+    this.setData({ active });
 
-    const cate_current = Number(options.cate) || 0;
-    this.setData({
-      cate_current: cate_current,
-      cate_active: cates[cate_current] || cates[0]
-    });
-
-    let images = await Promise.all(science_imgs.map(val => signCosUrl(val)));
-    this.setData({
-      images: images
-    })
-
-    await this.getSci();
-  },
-
-  /**
-   * 用户点击右上角分享
-   */
-  onShareAppMessage: function () {
-    return {
-      title: share_text
-    }
-  },
-
-  async getSci() {
-    wx.showLoading({
-      title: '加载中...'
-    })
-
-    const res = await api.getAllSci({});
-    wx.hideLoading();
-
-    this.jsData.qnas = Array.isArray(res) ? res : [];
-    this.buildList();
-  },
-
-  // 只把当前分类的问答铺到界面上，切分类时整体换一批
-  buildList() {
-    const cate = this.data.cate_active;
-    const list = this.jsData.qnas
-      .filter(item => item.cate === cate)
-      .map((item, i) => ({
-        key: item._id || `q${i}`,
+    const [images, res] = await Promise.all([
+      Promise.all(science_imgs.map(url => signCosUrl(url).catch(() => ''))),
+      api.getAllSci({}).catch(() => []),
+    ]);
+    const qnas = Array.isArray(res) ? res : [];
+    const pages = cates.map((name, i) => ({
+      name,
+      img: images[i] || '',
+      list: qnas.filter(item => item.cate === name).map((item, j) => ({
+        key: item._id || `q${j}`,
         question: item.question,
         answer: item.answer,
         open: false,
-      }));
-    this.setData({ list, count: list.length });
+      })),
+    }));
+    this.setData({ pages, loaded: true });
   },
 
-  changeCate(e) {
-    // 这个cate是0~n范围内的
-    const cate = e.detail.current;
-    this.setData({
-      cate_current: cate,
-      cate_active: cates[cate] || cates[0]
-    });
-    this.buildList();
+  onShareAppMessage() {
+    return {
+      title: share_text,
+      path: `/pages/joy/sciDetail/sciDetail?cate=${this.data.active}`,
+    };
+  },
+
+  onNavMetrics(e) {
+    this.setData({ headerH: e.detail.headerH });
+  },
+
+  onListScroll(e) {
+    navTitleOnScroll(this, e.detail.scrollTop);
+  },
+
+  tapTab(e) {
+    this.switchTab(Number(e.currentTarget.dataset.index));
+  },
+
+  onSwiperChange(e) {
+    if (this.data.navScrolled) this.setData({ navScrolled: false });
+    this.switchTab(e.detail.current);
+  },
+
+  switchTab(index) {
+    if (index === this.data.active) return;
+    this.setData({ active: index });
   },
 
   toggleQna(e) {
-    const index = e.currentTarget.dataset.index;
-    const open = this.data.list[index].open;
-    this.setData({
-      [`list[${index}].open`]: !open
-    })
-  }
-})
+    const { page, index } = e.currentTarget.dataset;
+    const open = this.data.pages[page].list[index].open;
+    this.setData({ [`pages[${page}].list[${index}].open`]: !open });
+  },
+});
