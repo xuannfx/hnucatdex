@@ -13,8 +13,8 @@ module.exports = {
   },
   joy: {
     "pagePath": "pages/joy/joy",
-    "iconPath": "/pages/public/images/tabs/default/sci.png",
-    "selectedIconPath": "/pages/public/images/tabs/active/sci.png",
+    "iconPath": "/pages/public/images/tabs/default/joy.png",
+    "selectedIconPath": "/pages/public/images/tabs/active/joy.png",
     "text": "猫乐园"
   },
   leaderboard: {

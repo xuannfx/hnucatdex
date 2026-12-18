@@ -1,4 +1,7 @@
 {
-  "usingComponents": {},
-  "navigationBarTitleText": "猫乐园"
+  "usingComponents": {
+    "nav-title": "/components/navTitle/navTitle"
+  },
+  "navigationBarTitleText": "猫乐园",
+  "navigationStyle": "custom"
 }

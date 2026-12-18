@@ -1,8 +1,16 @@
-// miniprogram/pages/joy/joy.js —— 猫乐园：公告 / 科普入口 + 小游戏
-import { text as text_cfg } from "../../config";
-import { showTab } from "../../utils/page";
+// miniprogram/pages/joy/joy.js —— 猫乐园：小游戏 → 科普 → 公告
+import { text as text_cfg, science_imgs } from "../../config";
+import { signCosUrl } from "../../utils/common";
+import { formatShortDate } from "../../utils/utils";
+import { showTab, tabBarOnScroll, navTitleOnScroll } from "../../utils/page";
 import { checkCanJoy } from "../../utils/user";
 import { gameOp } from "../../utils/cloudApi";
+
+const app = getApp();
+// 科普分类，顺序与 sciDetail 的 cates、config.science_imgs 一一对应
+const SCI_CATES = ["猫咪救助", "撸猫指南", "猫咪领养", "猫咪喂养", "猫咪健康"];
+// 这么多天内发的公告算「新」，在页面最上面露一条
+const FRESH_NEWS_DAYS = 14;
 
 // 四个小游戏都在 pages/game 分包里，成绩存在云端 game_record。
 // modes 列出该游戏的全部难度档，取其中最高的一局展示。
@@ -14,7 +22,6 @@ const GAMES = [
     icon: "/pages/public/images/info/btn/guess.svg",
     path: "/pages/game/guess/guess",
     modes: ["sprint", "challenge"],
-    statLabel: "最高分",
   },
   {
     id: "puzzle",
@@ -23,7 +30,6 @@ const GAMES = [
     icon: "/pages/public/images/info/btn/puzzle.svg",
     path: "/pages/game/puzzle/puzzle",
     modes: ["puzzle3", "puzzle4", "puzzle5"],
-    statLabel: "最高分",
   },
   {
     id: "memory",
@@ -32,7 +38,6 @@ const GAMES = [
     icon: "/pages/public/images/info/btn/memory.svg",
     path: "/pages/game/memory/memory",
     modes: ["memory6", "memory8", "memory12"],
-    statLabel: "最高分",
   },
   {
     id: "merge",
@@ -41,29 +46,66 @@ const GAMES = [
     icon: "/pages/public/images/info/btn/merge.svg",
     path: "/pages/game/merge/merge",
     modes: ["merge5", "merge8", "merge10"],
-    statLabel: "最高分",
   },
 ];
 
 const share_text = text_cfg.app_name + " · 猫乐园";
 
 // 从「各模式最好一局」里挑出这个游戏最高的一条
-function bestText(modes, list) {
+function bestScore(modes, list) {
   let best = 0;
   (list || []).forEach((mode) => {
     const row = modes[mode];
     if (row && row.score > best) best = row.score;
   });
-  return best > 0 ? best + " 分" : "还没玩过";
+  return best;
 }
 
 Page({
   data: {
     games: [],
+    sciCates: SCI_CATES.map(name => ({ name, img: "" })),
+    sciCurrent: 0,
+    freshNews: null,
+    pinnedNews: null,
+    latestDate: "",
   },
 
   onLoad() {
-    this.setData({ games: GAMES.map(game => ({ ...game, statValue: "还没玩过" })) });
+    this.setData({ games: GAMES.map(game => ({ ...game, best: 0 })) });
+    this.loadSciCovers();
+    this.loadLatestNews();
+  },
+
+  async loadSciCovers() {
+    const imgs = await Promise.all(science_imgs.map(url => signCosUrl(url).catch(() => "")));
+    this.setData({ sciCates: SCI_CATES.map((name, i) => ({ name, img: imgs[i] || "" })) });
+  },
+
+  // 最新一条：14 天内发的才在顶部露横幅，底部入口显示它的日期。
+  // 弹窗公告（管理员勾了「首页弹窗」的那条）：长期有效的说明，常驻在底部公告区；
+  // 它本身就是新发的、已经在顶部横幅里时，底部不再重复
+  async loadLatestNews() {
+    const db = app.cloud.db.collection("news");
+    const opts = { sort: { date: -1 }, limit: 1, projection: { title: 1, date: 1 } };
+    try {
+      const [latestRes, pinnedRes] = await Promise.all([
+        db.find({}, opts),
+        db.find({ setNewsModal: true }, opts),
+      ]);
+      const brief = n => n && { _id: n._id, title: n.title, sdate: formatShortDate(n.date) };
+      const latest = latestRes.result && latestRes.result[0];
+      const pinned = pinnedRes.result && pinnedRes.result[0];
+      const fresh = latest && Date.now() - new Date(latest.date).getTime() < FRESH_NEWS_DAYS * 86400000;
+      const freshNews = fresh ? brief(latest) : null;
+      this.setData({
+        latestDate: latest ? formatShortDate(latest.date) : "",
+        freshNews,
+        pinnedNews: pinned && !(freshNews && freshNews._id === pinned._id) ? brief(pinned) : null,
+      });
+    } catch (e) {
+      console.warn("[joy] 读取公告失败", e);
+    }
   },
 
   async onShow() {
@@ -92,7 +134,7 @@ Page({
       this.setData({
         games: this.data.games.map(game => ({
           ...game,
-          statValue: bestText(modes, game.modes),
+          best: bestScore(modes, game.modes),
         })),
       });
     } catch (e) {
@@ -106,8 +148,19 @@ Page({
     wx.navigateTo({ url: "/pages/joy/newsList/newsList" });
   },
 
-  goScience() {
-    wx.navigateTo({ url: "/pages/joy/sciDetail/sciDetail?cate=0" });
+  goNewsDetail(e) {
+    const id = e.currentTarget.dataset.id;
+    if (!id) return;
+    wx.navigateTo({ url: `/pages/joy/detailNews/detailNews?news_id=${id}` });
+  },
+
+  onSciChange(e) {
+    this.setData({ sciCurrent: e.detail.current });
+  },
+
+  goScience(e) {
+    const index = Number(e.currentTarget.dataset.index) || 0;
+    wx.navigateTo({ url: `/pages/joy/sciDetail/sciDetail?cate=${index}` });
   },
 
   openGame(e) {
@@ -120,6 +173,11 @@ Page({
         wx.showToast({ title: "暂时进不去，稍后再试", icon: "none" });
       },
     });
+  },
+
+  onPageScroll(e) {
+    tabBarOnScroll(this, e.scrollTop);
+    navTitleOnScroll(this, e.scrollTop);
   },
 
   onShareAppMessage() {
