@@ -1,204 +1,136 @@
-// 猫友圈的「推荐关注」
-// 纯前端实现：数据全部来自 cat / comment 集合现成字段，不依赖云函数。
-// 打分维度：新照片(mphoto) / 新猫(create_time) / 人气(popularity+照片数) / 便利贴(comment 计数) / 亲和(同校区、关系猫)
+// 猫友圈「推荐关注」。近期照片更新和公开便利贴优先，建档和历史人气只做补充。
 import { getAvatar } from "./cat";
-import { gte } from "./dateQuery";
-import { getCatCommentCounts } from "./comment";
+import { gte, toTime } from "./dateQuery";
 
 const app = getApp();
-
-const DAY = 24 * 60 * 60 * 1000;
-// 超过一年没有新过审照片的猫视为「长期没人打理的旧档案」，不再进入推荐
-const DORMANT_DAYS = 365;
-// 池子结构变过（整池补便利贴数）时换个 key，避免旧缓存里未计数的猫被复用
-const POOL_KEY = "cat-recommend-pool-v3";
+const DAY = 86400000;
+const POOL_KEY = "cat-recommend-pool-v4";
 const POOL_TTL = 10 * 60 * 1000;
 const SHOWN_KEY = "cat-recommend-shown";
-const SHOWN_TTL = 24 * 60 * 60 * 1000;
-
-// 只取打分需要的字段，减少一次查询的返回体积
+const SHOWN_TTL = DAY;
 const PROJECTION = {
-  name: 1,
-  campus: 1,
-  area: 1,
-  popularity: 1,
-  photo_count_total: 1,
-  mphoto: 1,
-  create_time: 1,
-  to_star: 1,
+  name: 1, campus: 1, area: 1, popularity: 1, mphoto: 1, create_time: 1,
+  to_star: 1, adopt: 1, missing: 1, deleted: 1,
 };
 
-// 冷启动（还没关注任何猫）：没有任何亲和信息，权重全给公开信号
-const WEIGHTS_COLD = { newCat: 0.35, fresh: 0.30, pop: 0.25, notes: 0.10, affinity: 0 };
-// 已有关注：同校区 / 关系猫开始起作用
-const WEIGHTS_WARM = { newCat: 0.20, fresh: 0.28, pop: 0.16, notes: 0.14, affinity: 0.22 };
-
-function clamp01(v) {
-  if (!Number.isFinite(v)) return 0;
-  return v < 0 ? 0 : v > 1 ? 1 : v;
-}
-
-// 距今天数，字段缺失返回 null
-function daysSince(value) {
-  if (!value) return null;
-  const t = new Date(value).getTime();
-  if (!Number.isFinite(t)) return null;
-  return (Date.now() - t) / DAY;
-}
+// 照片是更直接的活动信号。已有关注时给关系和校区共 24 分，两项可以叠加。
+const WEIGHTS_COLD = { fresh: 50, notes: 30, newCat: 15, pop: 5, relation: 0, campus: 0 };
+const WEIGHTS_WARM = { fresh: 40, notes: 22, newCat: 10, pop: 4, relation: 14, campus: 10 };
 
 function normalizeIds(ids) {
   if (!ids) return [];
   return Array.isArray(ids) ? ids : [ids];
 }
 
-// 是否属于「超一年没有新照片」的休眠档案
-// - 已去喵星的猫不适用：它们不再会有新照片，但用户仍然惦记，按原方案留 1 个置底位
-// - 没有 mphoto 时退回 create_time：老档案且从无过审照片 → 同样算休眠；
-//   一年内新建的猫以「新来的猫」身份保留（这正是冷启动的主要信号）
-function isDormant(cat) {
-  if (!cat || cat.to_star) return false;
-  const dPhoto = daysSince(cat.mphoto);
-  if (dPhoto !== null) return dPhoto > DORMANT_DAYS;
-  const dCreate = daysSince(cat.create_time);
-  if (dCreate !== null) return dCreate > DORMANT_DAYS;
-  return true;
+function daysSince(value) {
+  const t = toTime(value);
+  return t ? Math.max(0, (Date.now() - t) / DAY) : Infinity;
 }
 
-// 四个入口各查一次，合并去重；同一只猫可能同时命中多个入口
-// 人气榜单独加「一年内有新照片」的限制，否则前 24 名可能全是没人打理的旧档案；
-// 喵星猫不参与该限制，单独取一小批，保证置底那 1 个位置一直有猫
+function isDormant(cat) {
+  // adopt=2 是寻找领养中，仍在校园。便利贴只能证明有人留言，不能单独唤醒多年旧档。
+  return [cat.deleted, cat.adopt, cat.missing, cat.to_star].some(v => Number(v) === 1) ||
+    Math.min(daysSince(cat.mphoto), daysSince(cat.create_time)) > 365;
+}
+
+async function recentNotes() {
+  const notes = new Map();
+  try {
+    // 与留言板口径一致，排除带图评论。每只猫仅保留最近一次，避免刷量。
+    const { result } = await app.cloud.db.collection("comment").find({
+      deleted: { $ne: true }, needVerify: { $ne: true }, create_date: gte(Date.now() - 30 * DAY),
+    }, { sort: { _id: -1 }, projection: { cat_id: 1, photo_id: 1, create_date: 1 }, limit: 200 });
+    for (const c of result) {
+      if (!c.photo_id && c.cat_id) {
+        notes.set(c.cat_id, Math.max(notes.get(c.cat_id) || 0, toTime(c.create_date)));
+      }
+    }
+  } catch (err) {
+    console.warn("[recommend] 近期便利贴查询失败:", err);
+  }
+  return notes;
+}
+
+const BASE = {
+  deleted: { $ne: 1 }, adopt: { $ne: 1 }, missing: { $ne: true }, to_star: { $ne: true },
+};
+
 async function fetchPool() {
   const db = app.cloud.db.collection("cat");
-  const base = { deleted: { $ne: 1 } };
-  const newSince = new Date(Date.now() - 60 * DAY);
-  const freshSince = new Date(Date.now() - 21 * DAY);
-  const activeSince = new Date(Date.now() - DORMANT_DAYS * DAY);
-
-  const [created, photographed, popular, star] = await Promise.all([
-    db.find({ ...base, create_time: gte(newSince) }, {
+  const [created, photographed, notes] = await Promise.all([
+    db.find({ ...BASE, create_time: gte(Date.now() - 60 * DAY) }, {
       sort: { create_time: -1 }, projection: PROJECTION, limit: 24,
     }),
-    db.find({ ...base, mphoto: gte(freshSince) }, {
-      sort: { mphoto: -1 }, projection: PROJECTION, limit: 24,
+    db.find({ ...BASE, mphoto: gte(Date.now() - 365 * DAY) }, {
+      sort: { mphoto: -1 }, projection: PROJECTION, limit: 60,
     }),
-    db.find({ ...base, mphoto: gte(activeSince) }, {
-      sort: { popularity: -1 }, projection: PROJECTION, limit: 24,
-    }),
-    // to_star 历史上存过 0/1，也可能有布尔值，两种都收
-    db.find({ ...base, to_star: { $in: [1, true] } }, {
-      sort: { popularity: -1 }, projection: PROJECTION, limit: 8,
-    }),
+    recentNotes(),
   ]);
-
   const map = new Map();
-  [created, photographed, popular, star].forEach(res => {
-    const list = (res && res.result) || [];
-    list.forEach(cat => {
-      if (!cat || !cat._id || !cat.name) return;
-      map.set(cat._id, cat);
-    });
-  });
-  return Array.from(map.values());
-}
-
-// 便利贴计数：整池批量统计，口径见 utils/comment.js
-async function fillNotes(cats) {
-  if (!cats.length) return cats;
-  let tally = new Map();
-  try {
-    tally = await getCatCommentCounts(cats.map(c => c._id));
-  } catch (err) {
-    console.warn("[recommend] 便利贴计数失败:", err);
+  for (const cat of created.result.concat(photographed.result)) map.set(cat._id, cat);
+  // 只有新便利贴、未进入照片榜的猫也有机会入池。
+  const ids = Array.from(notes.keys()).filter(id => !map.has(id));
+  for (let i = 0; i < ids.length; i += 100) {
+    const { result } = await db.find({ ...BASE, _id: { $in: ids.slice(i, i + 100) } },
+      { projection: PROJECTION, limit: 100 });
+    for (const cat of result) map.set(cat._id, cat);
   }
-  cats.forEach(c => { c.notes = tally.get(c._id) || 0; });
-  return cats;
+  return Array.from(map.values()).map(cat => ({ ...cat, lastNote: notes.get(cat._id) || 0 }));
 }
 
 function scoreOf(cat, ctx) {
-  const w = ctx.weights;
-  const dFresh = daysSince(cat.mphoto);
-  const dNew = daysSince(cat.create_time);
-
-  // 新照片：3 天内满分，21 天线性归零
-  const fresh = dFresh === null ? 0 : clamp01(1 - Math.max(0, dFresh - 3) / 18);
-  // 新来的猫：45 天归零
-  const newCat = dNew === null ? 0 : clamp01(1 - dNew / 45);
-  // 人气：人气值 + 照片数×10，与猫谱一致，800 封顶做归一化
-  const pop = clamp01(((cat.popularity || 0) + (cat.photo_count_total || 0) * 10) / 800);
-  // 便利贴：15 张封顶
-  const notes = clamp01((cat.notes || 0) / 15);
-  // 亲和：同校区 > 已关注猫的关系猫 > 基础值
-  const affinity = ctx.campus && cat.campus === ctx.campus
-    ? 1
-    : ctx.relationIds.has(cat._id) ? 0.9 : 0.3;
-
-  const parts = { fresh, newCat, pop, notes, affinity };
+  const photoDays = daysSince(cat.mphoto);
+  const age = Math.min(photoDays, daysSince(cat.create_time));
+  // 照片每 30 天减半，便利贴每周减半。建档 60 天后不再加分，人气 800 封顶。
+  const parts = {
+    fresh: 2 ** (-photoDays / 30),
+    notes: 2 ** (-daysSince(cat.lastNote) / 7),
+    newCat: Math.max(0, 1 - daysSince(cat.create_time) / 60),
+    pop: Math.min(1, Math.max(0, Number(cat.popularity) || 0) / 800),
+    relation: ctx.relationIds.has(cat._id) ? 1 : 0,
+    campus: ctx.campus && cat.campus === ctx.campus ? 1 : 0,
+  };
   let score = 0;
-  Object.keys(parts).forEach(key => { score += (w[key] || 0) * parts[key]; });
-  // 轻微随机：同样好的一批猫每次刷新顺序略有不同
-  score *= 1 + (Math.random() * 0.12 - 0.06);
-
-  return { score, parts, dFresh, dNew };
+  let best = "";
+  for (const key of Object.keys(parts)) {
+    parts[key] *= ctx.weights[key];
+    score += parts[key];
+    if (!best || parts[key] > parts[best]) best = key;
+  }
+  // 三个月后整体衰减，避免仅靠亲缘或留言把长期无照片的旧档推到前排。
+  return { cat, best, photoDays, score: score * 2 ** (-Math.max(0, age - 90) / 90) };
 }
 
-const REASON_ORDER = ["fresh", "newCat", "notes", "pop", "affinity"];
-
-// 取加权贡献最大的维度作为推荐理由，让用户知道「为什么推荐它」。
-// 卡片很窄，理由写成「图标 + 短词」：相机=新照片，星=新来的，便签=便利贴数，火=人气，定位=所在校区。
-function reasonOf(cat, scored, ctx) {
-  if (cat.to_star) {
-    return { text: "已去喵星 · 记得它" };
-  }
-  let best = null;
-  REASON_ORDER.forEach(key => {
-    const weighted = (ctx.weights[key] || 0) * (scored.parts[key] || 0);
-    if (!best || weighted > best.weighted + 1e-6) best = { key, weighted };
-  });
-  if (!best || best.weighted <= 0.01) {
-    return campusReason(cat);
-  }
-  switch (best.key) {
-    case "fresh": {
-      // 按整天向下取，与动态里的「x 天前」（formatShortDate）同一口径
-      const d = Math.max(0, Math.floor(scored.dFresh || 0));
-      return { icon: "icon-camera", text: d <= 0 ? "今天" : `${d} 天前` };
-    }
-    case "newCat": {
-      const d = Math.max(0, Math.round(scored.dNew || 0));
-      return { icon: "icon-calendar-plus", text: d <= 7 ? "新来的" : `建档 ${d} 天` };
-    }
+function reasonOf(item) {
+  switch (item.best) {
+    case "fresh":
+      // 照片图标 + 时间就是「这天有新照片」，卡片窄，不写成整句。图标同全站「照片」用 photo（camera 是拍照识猫）
+      return { icon: "icon-photo", text: item.photoDays < 1 ? "今天" : `${Math.floor(item.photoDays)} 天前` };
     case "notes":
-      return { icon: "icon-note", text: `${cat.notes || 0}` };
+      return { icon: "icon-note", text: "近期留言" };
+    case "newCat":
+      return { icon: "icon-calendar-plus", text: "近期建档" };
     case "pop":
-      return { icon: "icon-flame", text: `${Math.round((cat.popularity || 0) + (cat.photo_count_total || 0) * 10)}` };
+      return { icon: "icon-flame", text: `人气 ${Math.round(item.cat.popularity)}` };
+    case "relation":
+      // 同猫详情页「猫际关系」的图标
+      return { icon: "icon-chart-dots-3", text: "关联猫咪" };
     default:
-      return campusReason(cat);
+      return { icon: "icon-map-pin", text: item.cat.campus };
   }
 }
 
-// 校区理由：定位图标 + 猫所在的校区名，只陈述猫在哪，不说「同校」（冷启动用户没有主校区）。
-// 猫没填校区时不出图标，只写「推荐」
-function campusReason(cat) {
-  return cat.campus ? { icon: "icon-map-pin", text: cat.campus } : { icon: "", text: "推荐" };
-}
-
-// 多样性：同一校区先按 2 只上限选；凑不满再放宽到 3 只，仍不够才完全不限。
-// 分档放宽是为了「既不被单一校区刷屏，也不至于一屏只有两三张卡」。
+// 同校区每多选一只，后续候选再乘 0.8。分数接近时穿插校区，不给低活跃猫硬留位置。
 function pickWithDiversity(items, limit) {
   const picked = [];
-  const campusCount = {};
-  const capPasses = [2, 3, Infinity];
-
-  for (const cap of capPasses) {
-    if (picked.length >= limit) break;
-    for (const item of items) {
-      if (picked.length >= limit) break;
-      if (picked.indexOf(item) >= 0) continue;
-      const key = item.cat.campus || "未知校区";
-      if ((campusCount[key] || 0) >= cap) continue;
-      campusCount[key] = (campusCount[key] || 0) + 1;
-      picked.push(item);
-    }
+  const counts = new Map();
+  const adjusted = item => item.score * 0.8 ** (counts.get(item.cat.campus) || 0);
+  while (items.length && picked.length < limit) {
+    const best = items.reduce((a, b) => adjusted(a) >= adjusted(b) ? a : b);
+    items.splice(items.indexOf(best), 1);
+    picked.push(best);
+    const campus = best.cat.campus;
+    counts.set(campus, (counts.get(campus) || 0) + 1);
   }
   return picked;
 }
@@ -223,8 +155,6 @@ function clearShown() {
   wx.removeStorageSync(SHOWN_KEY);
 }
 
-// 候选池缓存 10 分钟：进去一次查 4 次 cat + 若干批 comment，
-// 「换一批」只是换选法，不再打库
 async function loadPool(force) {
   if (!force) {
     const cached = wx.getStorageSync(POOL_KEY);
@@ -234,9 +164,6 @@ async function loadPool(force) {
   }
 
   const pool = await fetchPool();
-  // 整池都补便利贴数，缓存复用时「换一批」也不会出现该维度恒为 0 的猫
-  await fillNotes(pool);
-
   try {
     wx.setStorageSync(POOL_KEY, { t: Date.now(), list: pool });
   } catch (err) {
@@ -267,45 +194,48 @@ async function getRecommendedCats(options = {}) {
   };
 
   const pool = await loadPool(!!options.force);
+  // 关系猫按本次关注列表补查，不污染公共缓存。
+  const known = new Set(pool.map(cat => cat._id));
+  const missing = Array.from(relationIds).filter(id => !known.has(id) && !followedIds.has(id));
+  let candidates = pool;
+  if (missing.length) {
+    const { result } = await app.cloud.db.collection("cat").find(
+      { ...BASE, _id: { $in: missing } }, { projection: PROJECTION, limit: 100 });
+    candidates = pool.concat(result);
+  }
+  let scored = candidates
+    .filter(cat => cat._id && cat.name && !followedIds.has(cat._id) && !isDormant(cat))
+    .map(cat => scoreOf(cat, ctx));
 
-  let scored = pool
-    // 兜底再过滤一次：旧缓存或边界数据里可能还留着超一年没新照片的猫
-    .filter(cat => !followedIds.has(cat._id) && !isDormant(cat))
-    .map(cat => ({ cat, ...scoreOf(cat, ctx) }))
-    .sort((a, b) => b.score - a.score);
-
+  let fallback = [];
   if (options.rotate) {
     const shown = readShown();
     if (shown.size) {
       const left = scored.filter(item => !shown.has(item.cat._id));
-      // 剩下的不够凑一屏就重置曝光记录，避免「换一批」变空白
-      if (left.length >= limit) {
-        scored = left;
-      } else {
+      // 本轮末尾先展示剩余的猫，再从上一轮补齐。
+      if (left.length < limit) {
+        fallback = scored.filter(item => shown.has(item.cat._id));
         clearShown();
       }
+      scored = left;
     }
   }
 
-  const normal = scored.filter(item => !item.cat.to_star);
-  const star = scored.filter(item => item.cat.to_star);
-  // 已去喵星的猫给 1 个位置、永远排在最后
-  const starSlot = star.length ? 1 : 0;
-  const picked = pickWithDiversity(normal, Math.max(0, limit - starSlot))
-    .concat(star.slice(0, starSlot));
+  const picked = pickWithDiversity(scored, limit);
 
+  picked.push(...pickWithDiversity(fallback, limit - picked.length));
   if (!picked.length) return [];
 
   const avatars = await getAvatar(picked.map(item => item.cat._id));
   const list = picked.map((item, index) => {
     const cat = item.cat;
-    const reason = reasonOf(cat, item, ctx);
+    const reason = reasonOf(item);
     return {
       _id: cat._id,
       name: cat.name || "未知猫猫",
       campus: cat.campus || "",
       area: cat.area || "",
-      to_star: !!cat.to_star,
+      to_star: false,
       avatar: avatars[index] || null,
       reasonIcon: reason.icon,
       reasonText: reason.text,
