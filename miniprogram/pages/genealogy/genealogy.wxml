@@ -98,14 +98,15 @@
 <scroll-view enable-flex='1' class='cards' scroll-y='true' enable-back-to-top='true' bindscrolltolower='onReachBottom' bindscroll='{{nav.onScroll}}' bindscrolltoupper='{{nav.onTop}}' upper-threshold='{{navM.off}}' data-m='{{navM}}' lower-threshold='{{main_lower_threshold}}' scroll-top='{{targetScrollTop}}' scroll-with-animation='true'>
   <!-- 给浮动搜索栏让出位置 -->
   <view class='search-spacer'></view>
-  <!-- 校区外显筛选 -->
-  <scroll-view class="h-filter-list h-filter-scroll" scroll-x="1" wx:if="{{filters[0].category.length > 1}}">
+  <!-- 校区外显筛选：喵地图是这一排的第一项，一道细竖线把它和校区筛选分开；整排一起横滑、在屏幕边缘自然裁切，不做固定和渐隐 -->
+  <scroll-view class="h-filter-list h-filter-scroll campus-scroll" scroll-x="1" enhanced="1" show-scrollbar="{{false}}" wx:if="{{filters[0].category.length > 1}}">
     <view class="h-filter-content">
-      <!-- 地图：按地点看猫，和校区筛选是同一件事的另一种看法，所以放在这排最前面；带上当前选中的校区 -->
-      <view class='h-filter-item h-filter-map' bindtap='goMap' aria-role="button" aria-label="在地图上看猫">
-        <view class='iconfont icon-map'></view>
+      <!-- 按地点看猫，和校区筛选是同一件事的另一种看法；带上当前选中的校区 -->
+      <view class="map-entry pressable" bindtap="goMap" aria-role="button" aria-label="喵地图">
+        <view class="map-entry-icon"><view class="iconfont icon-map"></view></view>
+        <text>喵地图</text>
       </view>
-      <view class='h-filter-sep' aria-hidden="true"></view>
+      <view class="h-filter-sep" aria-hidden="true"></view>
       <view class='h-filter-item {{item.all_active? "active": ""}}'  bindtap='fClickCampus' data-index='{{index}}' data-filters_sub="0"
             wx:for="{{filters[0].category}}" wx:key="name">
             <view class="iconfont icon-map-pin"></view>

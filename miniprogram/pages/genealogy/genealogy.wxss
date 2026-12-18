@@ -34,7 +34,7 @@ scroll-view {
 }
 
 /* 校区行自带 8rpx 内边距，再加 16rpx，胶囊到卡片的可见间距为 24rpx */
-.cards .h-filter-list {
+.cards .campus-scroll {
   margin-bottom: var(--space-sm);
 }
 
@@ -938,7 +938,6 @@ scroll-view {
   }
 }
 
-
 .news-container {
   z-index: 99;
 }
@@ -975,30 +974,57 @@ scroll-view {
   font-weight: bold;
 }
 
-/* 校区行最前面的地图按钮：和校区胶囊同高的圆钮，一道细竖线把它和筛选项隔开 */
-.h-filter-list .h-filter-item.h-filter-map {
-  width: 64rpx;
-  padding: 0;
+/* 喵地图是「去另一个页面」的按钮，不是筛选项：
+   用和搜索框、排序钮同一种玻璃材质并带投影浮起来；
+   校区胶囊是平的描边/实底，表示选中状态，两者一眼分开 */
+.map-entry {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  height: 64rpx;
+  padding: 0 var(--space-md) 0 var(--space-xs);
+  border-radius: var(--radius-pill);
+  border: 1rpx solid var(--glass-border);
+  background-color: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-card);
+  color: var(--color-text-main);
+  font-size: var(--font-size-footnote);
+  box-sizing: border-box;
 }
 
-.h-filter-map .iconfont {
-  /* 只有图标没有文字：去掉 hFilter 给选项图标留的右间距，图标才居中 */
-  margin: 0;
-  font-size: 34rpx;
+/* 墨色小圆底 + 反白地图图标：入口的分量落在这一点上，按钮本身仍是玻璃底，不和选中的实底胶囊混淆 */
+.map-entry-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44rpx;
+  height: 44rpx;
+  margin-right: var(--space-xs);
+  border-radius: 50%;
+  background: var(--color-selected-bg);
+  color: var(--color-selected-text);
+}
+
+.map-entry-icon .iconfont {
+  font-size: 26rpx;
   line-height: 1;
 }
 
+/* 和搜索栏对齐：首尾项距屏幕边缘 32rpx（胶囊自带 8rpx 外边距） */
+.campus-scroll .h-filter-content {
+  padding-left: var(--space-lg);
+  padding-right: calc(var(--space-lg) - var(--space-xs));
+}
+
+/* 喵地图和校区筛选之间的细竖线：表示它们不是一组；两侧可见间距都是 16rpx（胶囊自带 8rpx 外边距） */
 .h-filter-sep {
   flex-shrink: 0;
   align-self: center;
   width: 2rpx;
   height: 32rpx;
-  margin: 0 var(--space-xs);
+  margin: 0 var(--space-xs) 0 var(--space-sm);
   background: var(--color-gray-normal);
 }
 
-/* 校区胶囊行与搜索栏对齐：首尾胶囊距屏幕边缘 32rpx（页面通用边距 --space-lg），扣掉胶囊自带的 8rpx 外边距 */
-.h-filter-scroll .h-filter-content {
-  padding-left: calc(var(--space-lg) - var(--space-xs));
-  padding-right: calc(var(--space-lg) - var(--space-xs));
-}
