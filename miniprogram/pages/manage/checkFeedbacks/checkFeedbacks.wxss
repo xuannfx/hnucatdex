@@ -69,3 +69,13 @@ page {
   color: var(--color-gray-max);
   font-size: var(--font-size-callout);
 }
+
+/* 反馈针对的照片，点开看大图 */
+.feedback-photo {
+  display: block;
+  width: 200rpx;
+  height: 200rpx;
+  margin-top: var(--space-md);
+  border-radius: var(--radius-md);
+  background-color: var(--color-gray-normal);
+}

@@ -11,3 +11,12 @@
   display: inline;
   color: var(--color-primary-text);
 }
+
+/* 反馈针对的照片：放在反馈内容上面，点开看大图 */
+.feedback-photo {
+  display: block;
+  width: 200rpx;
+  height: 200rpx;
+  border-radius: var(--radius-md);
+  background-color: var(--color-gray-normal);
+}

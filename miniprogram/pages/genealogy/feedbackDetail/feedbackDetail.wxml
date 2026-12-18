@@ -12,12 +12,17 @@
         <view wx:else class="context-avatar user-avatar-silhouette"></view>
         <view class="context-copy">
           <view>{{user.userInfo.nickName}}</view>
-          <view class="field-hint">正在为「{{cat ? cat.name : text_cfg.app_name}}」反馈信息</view>
+          <view class="field-hint">正在为「{{cat ? cat.name : text_cfg.app_name}}」{{photo ? '的这张照片' : ''}}反馈信息</view>
         </view>
         <button class="profile-edit-button" bindtap="getUInfo" aria-label="修改个人信息"><text class="iconfont icon-edit"></text></button>
       </view>
       <view class="form-section">
-        <view class="field-label field-required">{{text_cfg.feedback_detail.feedback_title}}</view>
+        <!-- 从喵影「反馈照片问题」进来：反馈针对的照片，和反馈内容放在一起 -->
+        <block wx:if="{{photo.thumb}}">
+          <view class="field-label">反馈的照片</view>
+          <image class="feedback-photo" src="{{photo.thumb}}" mode="aspectFill" bindtap="previewPhoto" aria-label="查看这张照片" />
+        </block>
+        <view class="field-label field-required {{photo.thumb ? 'spaced-label' : ''}}">{{text_cfg.feedback_detail.feedback_title}}</view>
         <textarea class="description-input long-input" placeholder="{{text_cfg.feedback_detail.feedback_tip}}" name="feedbackInfo" maxlength="{{maxlength}}" bindinput="bindInput" data-name="feedbackInfo"></textarea>
         <view class="field-counter">{{text_cfg.feedback_detail.input_length_tip}}：{{feedbackLength}}/{{maxlength}}</view>
         <view class="field-label spaced-label">{{text_cfg.feedback_detail.contract_title}}</view>

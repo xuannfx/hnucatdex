@@ -25,6 +25,7 @@
       <text>{{item.openDateStr}}</text>
     </view>
     <view class="review-bubble user-bubble"><text class="feedback-content" selectable="{{true}}">{{item.feedbackInfo}}</text></view>
+    <image wx:if="{{item.photo_thumb}}" class="feedback-photo" src="{{item.photo_thumb}}" mode="aspectFill" bindtap="previewFeedbackPhoto" data-url="{{item.photo_full || item.photo_thumb}}" aria-label="查看反馈的照片" />
     <view class="feedback-contact" wx:if="{{item.contactInfo}}">
       <text class="contact-label">联系方式</text>
       <text selectable="{{true}}">{{item.contactInfo}}</text>

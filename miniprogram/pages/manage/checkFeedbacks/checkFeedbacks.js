@@ -4,6 +4,7 @@ import { formatDate } from "../../../utils/utils";
 import { requestNotice, getMsgTplId } from "../../../utils/msg";
 import { checkAuth, fillUserInfo } from "../../../utils/user";
 import api from "../../../utils/cloudApi";
+import { signCosUrl } from "../../../utils/common";
 
 const step = 6;
 const app = getApp();
@@ -54,6 +55,11 @@ Page({
 
 
 
+  previewFeedbackPhoto(e) {
+    const url = e.currentTarget.dataset.url;
+    if (url) wx.previewImage({ urls: [url], current: url });
+  },
+
   async loadFeedbacks() {
     const nowLoaded = this.data.feedbacks.length;
     var { result: feedbacks } = await app.cloud.db.collection('feedback').find({ dealed: this.data.checkHistory }, { sort: { openDate: -1 }, skip: nowLoaded, limit: step })
@@ -72,6 +78,18 @@ Page({
           feedbacks[i].cat_avatar = avatar?.photo_compressed || avatar?.photo_id || '';
         } catch (error) {
           feedbacks[i].cat_avatar = '';
+        }
+      }
+      // 从喵影「反馈照片问题」来的反馈带着照片
+      if (feedbacks[i].photo_id) {
+        try {
+          const { result: p } = await app.cloud.db.collection('photo').findOne({ _id: feedbacks[i].photo_id }, { projection: { photo_compressed: 1, photo_id: 1 } });
+          if (p) {
+            feedbacks[i].photo_thumb = await signCosUrl(p.photo_compressed || p.photo_id);
+            feedbacks[i].photo_full = await signCosUrl(p.photo_id);
+          }
+        } catch (error) {
+          console.warn('[checkFeedbacks] 照片加载失败', error);
         }
       }
       feedbacks[i].openDateStr = formatDate(feedbacks[i].openDate, "yyyy-MM-dd hh:mm:ss");
