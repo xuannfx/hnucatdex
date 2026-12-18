@@ -124,7 +124,7 @@ page {
   padding: var(--space-sm) var(--space-lg);
   display: flex;
   align-items: center;
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--glass-specular), var(--shadow-card);
   transition: opacity var(--duration-base) ease;
   align-self: flex-end;
 }
@@ -153,7 +153,7 @@ page {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--glass-specular), var(--shadow-card);
   -webkit-backdrop-filter: var(--material-blur);
   backdrop-filter: var(--material-blur);
   font-size: var(--font-size-title3);
@@ -388,7 +388,7 @@ page {
   font-weight: 600;
   padding: var(--space-sm) var(--space-lg);
   border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--glass-specular), var(--shadow-card);
 }
 
 .restore-btn:active {
@@ -408,7 +408,7 @@ page {
   background: var(--material-chrome);
   border: 1rpx solid var(--material-border);
   border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--glass-specular), var(--shadow-card);
   -webkit-backdrop-filter: var(--material-blur);
   backdrop-filter: var(--material-blur);
   pointer-events: none;

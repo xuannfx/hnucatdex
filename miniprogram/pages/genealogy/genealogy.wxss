@@ -140,6 +140,7 @@ scroll-view {
   font-size: var(--font-size-caption1);
   font-weight: 600;
   box-sizing: border-box;
+  box-shadow: var(--glass-dark-specular);
 }
 
 .photo-chip.new-photo {
@@ -253,6 +254,7 @@ scroll-view {
   color: inherit;
   font-size: var(--font-size-caption1);
   line-height: 1.4;
+  box-shadow: var(--glass-dark-specular);
 }
 
 .overlay-chip .iconfont {
@@ -476,6 +478,7 @@ scroll-view {
   box-sizing: border-box;
   /* 状态切换与筛选卡片弹出同时长、同曲线；宽高由 collapseNav.wxs 逐帧写，不加过渡 */
   transition: background-color var(--duration-base) var(--ease-out), border-color var(--duration-base) var(--ease-out), border-width var(--duration-base) var(--ease-out), color var(--duration-base) var(--ease-out), transform var(--duration-press) var(--ease-out);
+  box-shadow: var(--glass-specular), var(--shadow-hairline);
 }
 
 /* 按下：轻微缩小，松手回弹 */
@@ -988,7 +991,7 @@ scroll-view {
   background-color: var(--glass-bg);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--glass-specular), var(--shadow-card);
   color: var(--color-text-main);
   font-size: var(--font-size-footnote);
   box-sizing: border-box;

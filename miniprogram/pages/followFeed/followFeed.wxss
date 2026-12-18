@@ -309,6 +309,7 @@ image {
   background-color: var(--glass-dark-bg);
   color: var(--color-white-dark);
   line-height: 1.5;
+  box-shadow: var(--glass-dark-specular);
 }
 
 .photo-like-num {

@@ -104,9 +104,15 @@ page {
    * ② 浮动栏材质 --material-*：tabBar、分段控件、地图上的浮动按钮这类常驻浮层；
    * ③ 小控件玻璃 --glass-*：搜索框、筛选按钮、返回按钮这类浮在内容上的小控件；
    *    压在照片上时换深色底（--glass-dark-*），模糊相同，保证白字可读。 */
-  /* ③ 小控件玻璃：暖白半透明 + 背景模糊 + 墨色细描边 */
+  /* 玻璃的边不用深色描边，用高光（苹果材质的做法）：一圈半透明白边（--glass-border / --material-border），
+   * 再用 box-shadow 叠 --glass-specular：顶边一道亮线、底边一道弱亮线，像光打在玻璃边上。
+   * 浅色玻璃压在浅色页面上时白边看不出，靠 --shadow-hairline / --shadow-card 的投影和页面分开。
+   * 深色玻璃（压在照片上）用 --glass-dark-specular，只留顶边一道弱亮线。 */
+  --glass-specular: inset 0 1rpx 0 rgba(255, 255, 255, 0.9), inset 0 -1rpx 0 rgba(255, 255, 255, 0.25);
+  --glass-dark-specular: inset 0 1rpx 0 rgba(255, 255, 255, 0.3);
+  /* ③ 小控件玻璃：暖白半透明 + 背景模糊 + 高光边 */
   --glass-bg: rgba(var(--rgb-glass), 0.72);
-  --glass-border: rgba(var(--rgb-ink), 0.08);
+  --glass-border: rgba(255, 255, 255, 0.6);
   /* 深色磨砂：压在照片上的小控件（新照片、管理等），配白字；active 为按压态 */
   --glass-dark-bg: rgba(var(--rgb-glass-dark), 0.36);
   --glass-dark-bg-active: rgba(var(--rgb-glass-dark), 0.56);
@@ -183,7 +189,7 @@ page {
    * chrome：tabBar、分段控件、地图浮动按钮这类常驻浮层（tabBar 读不到页面变量，在 custom-tab-bar 里写了同值）；
    * thick：弹层、菜单这类大面；不要在玻璃上再叠玻璃。 */
   --material-chrome: rgba(var(--rgb-material), 0.82);
-  --material-border: rgba(var(--rgb-ink), 0.06);
+  --material-border: rgba(255, 255, 255, 0.6);
   --material-thick: rgba(var(--rgb-material), 0.94);
   /* 弹层遮罩：压暗背景、聚焦前景。 */
   --color-scrim: rgba(var(--rgb-scrim), 0.42);
