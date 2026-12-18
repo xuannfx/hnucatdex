@@ -1,7 +1,7 @@
 {
   "usingComponents": {
     "nav-title": "/components/navTitle/navTitle",
-    "heart": "/packages/heart-button/heart",
+    "like-heart": "/components/likeHeart/likeHeart",
     "photoRank": "/components/photoRank/photoRank",
     "badgeRank": "/components/badgeRank/badgeRank",
     "achievementRank": "/components/achievementRank/achievementRank",

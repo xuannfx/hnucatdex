@@ -2,7 +2,7 @@
   "usingComponents": {
     "nav-title": "/components/navTitle/navTitle",
     "popup": "/components/popup/popup",
-    "heart": "/packages/heart-button/heart",
+    "like-heart": "/components/likeHeart/likeHeart",
     "achievement-unlock": "/components/achievementUnlock/achievementUnlock",
     "comment-paper": "/components/commentPaper/commentPaper",
     "popup-header": "/components/popupHeader/popupHeader"

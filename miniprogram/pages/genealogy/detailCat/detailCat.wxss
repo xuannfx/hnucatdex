@@ -588,9 +588,8 @@ swiper-item image {
   font-weight: 600;
 }
 
+/* 只展示赞数，用点赞组件的实心心（大小由 size 给），和数字之间留一点空 */
 .like-logo {
-  width: 30rpx;
-  height: 30rpx;
   margin-right: var(--space-xxs);
 }
 
@@ -604,11 +603,6 @@ swiper-item image {
   font-size: var(--font-size-caption1);
 }
 
-.like-logo.small {
-  width: 20rpx;
-  height: 20rpx;
-  margin-right: var(--space-xxs);
-}
 
 /* 猫猫关系 */
 .relations,

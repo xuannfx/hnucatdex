@@ -53,8 +53,8 @@
 
               </view>
               <view class="wf-like" bindtap="clickLike" data-col="{{col}}" data-i="{{index}}">
-                <heart size="80" liked="{{pics.liked}}"></heart>
-                <text class="wf-like-num">{{pics.like_count || 0}}</text>
+                <like-heart liked="{{pics.liked}}" size="36" />
+                <text class="wf-like-num">{{pics.like_count || '赞'}}</text>
               </view>
             </view>
           </view>

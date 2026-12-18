@@ -25,7 +25,7 @@
       <swiper-item class="best-photo" wx:for='{{cat.photo}}' wx:key="_id" bindtap='bindTapPhoto' data-index="{{item.index}}" data-kind='best'>
         <image bindload='bindImageLoaded' mode='aspectFill' src='{{item.photo_compressed || item.photo_id}}'></image>
         <item class="like-count" wx:if="{{item.like_count}}">
-          <image class="like-logo" mode='aspectFill' src="/pages/public/images/button/heart.png"></image>
+          <like-heart class="like-logo" liked="{{true}}" size="30" />
           <text>{{item.like_count}}</text>
         </item>
       </swiper-item>
@@ -285,7 +285,7 @@
         <view class="album-image" wx:for="{{albumBlock.photos}}" wx:key="_id" bindtap='bindTapPhoto' data-index="{{item.index}}" data-kind='album'>
           <image mode='aspectFill' class="alb-image" lazy-load='true' src='{{item.photo_compressed || item.photo_id}}'></image>
           <item class="like-count" wx:if="{{item.like_count}}">
-            <image class="like-logo small" mode='aspectFill' src="/pages/public/images/button/heart.png"></image>
+            <like-heart class="like-logo" liked="{{true}}" size="20" />
             <text>{{item.like_count}}</text>
           </item>
         </view>

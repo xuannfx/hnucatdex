@@ -46,12 +46,9 @@
     display: inline-block;
 }
 
-.weui-gallery__opr.like_button {
+.like-row {
     display: flex;
-    flex-direction: column;
     align-items: center;
-}
-
-.weui-gallery__opr.like_button .weui-gallery__tip {
-    margin-top: -25rpx;
+    justify-content: center;
+    gap: var(--space-xs);
 }

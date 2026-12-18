@@ -5,7 +5,8 @@
     "popup": "/components/popup/popup",
     "poster": "/components/poster/poster",
     "achievement-unlock": "/components/achievementUnlock/achievementUnlock",
-    "popup-header": "/components/popupHeader/popupHeader"
+    "popup-header": "/components/popupHeader/popupHeader",
+    "like-heart": "/components/likeHeart/likeHeart"
   },
   "navigationBarTitleText": "猫猫详情",
   "navigationStyle": "custom",

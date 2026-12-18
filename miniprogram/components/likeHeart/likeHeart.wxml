@@ -1,0 +1,2 @@
+<!-- 点赞的心：未赞是线条心（跟随外层文字颜色），已赞是实心心（--color-like），从未赞变成已赞时弹一下 -->
+<text class="iconfont {{liked ? 'icon-heart-filled' : 'icon-heart'}} like-heart {{liked ? 'on' : ''}} {{pop ? 'pop' : ''}}" style="font-size: {{size}}rpx;"></text>

@@ -21,8 +21,8 @@
               <view class="wf-sub"><view class="wf-date">{{item.create_date_short}}</view></view>
             </view>
             <view class="wf-like" catchtap="likePhoto" data-item-id="{{item._id}}" aria-role="button" aria-label="{{item.liked ? '已点赞' : '点赞照片'}}">
-              <heart size="80" liked="{{item.liked}}"></heart>
-              <text class="wf-like-num">{{item.like_count || 0}}</text>
+              <like-heart liked="{{item.liked}}" size="36" />
+              <text class="wf-like-num">{{item.like_count || '赞'}}</text>
             </view>
           </view>
         </view>

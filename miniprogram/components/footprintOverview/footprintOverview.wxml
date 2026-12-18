@@ -13,10 +13,8 @@
       <view class="mosaic-item {{index === 0 ? 'featured' : ''}}" wx:for="{{displayPhotos}}" wx:key="_id" bindtap="previewPhoto" data-url="{{item.url}}">
         <image class="mosaic-photo" src="{{item.url}}" mode="aspectFill" />
         <view class="mosaic-likes" catchtap="likePhoto" data-item-id="{{item._id}}" aria-role="button" aria-label="{{item.liked ? '已点赞' : '点赞照片'}}">
-          <view class="overview-heart-viewport">
-            <view class="overview-heart-sprite"><heart size="80" liked="{{item.liked}}"></heart></view>
-          </view>
-          <text>{{item.like_count || 0}}</text>
+          <like-heart liked="{{item.liked}}" size="28" />
+          <text>{{item.like_count || '赞'}}</text>
         </view>
       </view>
     </view>

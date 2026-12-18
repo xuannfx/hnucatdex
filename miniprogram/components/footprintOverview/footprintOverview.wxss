@@ -20,17 +20,3 @@
   font-size: var(--font-size-footnote);
 }
 
-.overview-heart-viewport {
-  position: relative;
-  width: 44rpx;
-  height: 44rpx;
-  flex-shrink: 0;
-}
-
-.overview-heart-sprite {
-  position: absolute;
-  left: -18rpx;
-  top: -18rpx;
-  width: 80rpx;
-  height: 80rpx;
-}

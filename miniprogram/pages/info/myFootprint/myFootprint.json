@@ -3,7 +3,7 @@
   "usingComponents": {
     "footprintOverview": "/components/footprintOverview/footprintOverview",
     "achievement-unlock": "/components/achievementUnlock/achievementUnlock",
-    "heart": "/packages/heart-button/heart",
+    "like-heart": "/components/likeHeart/likeHeart",
     "comment-paper": "/components/commentPaper/commentPaper"
   },
   "backgroundColor": "#f6f5f3"

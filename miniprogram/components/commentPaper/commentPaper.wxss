@@ -59,7 +59,6 @@
   font-size: var(--font-size-caption1);
 }
 
-
 .note-status {
   margin-left: var(--space-xs);
   font-size: var(--font-size-tag);
@@ -177,21 +176,6 @@
   min-height: 44rpx;
   gap: var(--space-xs);
   color: var(--color-gray-max);
-}
-
-.note-heart-viewport {
-  position: relative;
-  width: 44rpx;
-  height: 44rpx;
-  flex-shrink: 0;
-}
-
-.note-heart-sprite {
-  position: absolute;
-  left: -18rpx;
-  top: -18rpx;
-  width: 80rpx;
-  height: 80rpx;
 }
 
 .note-like-count {

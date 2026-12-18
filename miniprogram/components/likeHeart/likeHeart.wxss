@@ -1,0 +1,26 @@
+@import "/pages/public/wxss/iconfont.wxss";
+
+:host {
+  display: inline-flex;
+  line-height: 1;
+}
+
+.like-heart {
+  line-height: 1;
+}
+
+/* 已赞的颜色是独立的语义色 --color-like，不跟品牌色走 */
+.like-heart.on {
+  color: var(--color-like);
+}
+
+/* 从小一点弹到略大再回到原大，只动 transform */
+.like-heart.pop {
+  animation: likeHeartPop 400ms var(--ease-out);
+}
+
+@keyframes likeHeartPop {
+  0% { transform: scale(0.6); }
+  50% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}

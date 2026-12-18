@@ -23,8 +23,8 @@
     <view class="note-footer">
       <view class="note-time">{{note.datetime}}<text class="note-status" wx:if="{{note.needVerify && !maskPending}}">待审核</text></view>
       <view class="note-like" wx:if="{{!note.needVerify && note._id}}" catchtap="like" aria-role="button" aria-label="{{note.liked ? '已点赞' : '点赞便利贴'}}">
-        <view class="note-heart-viewport"><view class="note-heart-sprite"><heart size="80" liked="{{note.liked}}"></heart></view></view>
-        <text class="note-like-count">{{note.like_count || 0}}</text>
+        <like-heart liked="{{note.liked}}" size="36" />
+        <text class="note-like-count">{{note.like_count || '赞'}}</text>
       </view>
     </view>
   </view>

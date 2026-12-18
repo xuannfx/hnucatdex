@@ -223,21 +223,6 @@
   white-space: nowrap;
 }
 
-.footprint-heart-viewport {
-  position: relative;
-  width: 44rpx;
-  height: 44rpx;
-  flex-shrink: 0;
-}
-
-.footprint-heart-sprite {
-  position: absolute;
-  left: -18rpx;
-  top: -18rpx;
-  width: 80rpx;
-  height: 80rpx;
-}
-
 .photo-status {
   flex-shrink: 0;
   color: var(--color-gray-max);

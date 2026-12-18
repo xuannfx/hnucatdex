@@ -1,6 +1,6 @@
 {
   "component": true,
   "usingComponents": {
-    "heart": "/packages/heart-button/heart"
+    "like-heart": "/components/likeHeart/likeHeart"
   }
 }

@@ -86,9 +86,7 @@
             <image src="{{item.pic}}" mode='aspectFill' lazy-load="true" loading="eager" webp="true"></image>
             <!-- 单张照片的点赞按钮（右下角） -->
             <view class="photo-like" catchtap="likeFeedItem" data-feed-index="{{outerIndex}}" data-item-id="{{item._id}}" data-item-type="photo">
-              <view class="feed-heart-viewport">
-                <view class="feed-heart-sprite"><heart size="80" liked="{{item.liked}}"></heart></view>
-              </view>
+              <like-heart liked="{{item.liked}}" size="36" />
               <text class="photo-like-num" wx:if="{{item.like_count > 0}}">{{item.like_count}}</text>
             </view>
           </view>
