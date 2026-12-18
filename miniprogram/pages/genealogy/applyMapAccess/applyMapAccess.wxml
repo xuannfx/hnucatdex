@@ -64,7 +64,7 @@
 
       <!-- 自动通过规则 -->
       <view class="form-section auto-pass-box {{autoPass ? 'active' : ''}}" wx:if="{{autoPass}}">
-        <view class="section-title title-with-icon"><text class="iconfont icon-circle-check title-icon"></text>自动通过</view>
+        <view class="section-title title-with-icon"><text class="iconfont icon-check title-icon"></text>自动通过</view>
         <view class="auto-pass-desc">
           你已发布 {{photoCount + commentCount}} 条内容（≥ {{autoPassCount}} 条），提交申请后将自动通过，无需等待审核！
         </view>

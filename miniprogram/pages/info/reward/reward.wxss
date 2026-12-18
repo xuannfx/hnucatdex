@@ -35,6 +35,5 @@ page { background: var(--color-gray-light); }
   gap: var(--space-xs);
 }
 .month-disclosure .iconfont { font-size: 28rpx; }
-.month-disclosure .expanded { transform: rotate(180deg); }
 .month-body { margin-top: var(--space-lg); }
 .record-paragraph + .record-paragraph { margin-top: var(--space-sm); }

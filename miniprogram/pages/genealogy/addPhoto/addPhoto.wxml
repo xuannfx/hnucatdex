@@ -36,7 +36,7 @@ module.exports = {
       </view>
       <view class="form-section" wx:if="{{!photos.length}}">
         <view class="image-upload" bindtap="chooseImg" aria-role="button" aria-label="选择照片">
-          <text class="iconfont icon-photo-up upload-icon"></text>
+          <text class="iconfont icon-photo-plus upload-icon"></text>
           <view class="upload-label">选择照片</view>
         </view>
       </view>
@@ -77,7 +77,7 @@ module.exports = {
         </view>
       </view>
       <view class="save-bar" wx:if="{{photos.length && !picker.show}}">
-        <button class="form-button photo-add-button" bindtap="chooseImg" disabled="{{uploading}}" aria-label="添加照片"><text class="iconfont icon-photo-plus"></text></button>
+        <button class="form-button photo-add-button" bindtap="chooseImg" disabled="{{uploading}}" aria-label="添加照片"><text class="iconfont icon-upload"></text></button>
         <button class="form-button primary save-button" bindtap="uploadAllClick" disabled="{{uploading}}" loading="{{uploading}}">全部上传</button>
       </view>
     </block>

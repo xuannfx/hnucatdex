@@ -47,15 +47,8 @@
   border-color: var(--color-selected-bg);
 }
 
-.h-filter-item .location-logo {
-  width: 24rpx;
-  height: 24rpx;
-  margin-right: var(--space-xxs);
-}
-
-
-.h-filter-item .icon-clock {
-  font-family: 'iconfont';
+/* 选项前的小图标（校区前的定位、时间段前的日历），颜色跟文字走 */
+.h-filter-item .iconfont {
   font-size: 28rpx;
   margin-right: var(--space-xxs);
 }

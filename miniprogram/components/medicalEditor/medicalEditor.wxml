@@ -46,7 +46,7 @@
           </view>
         </view>
         <view class="image-upload image-upload-tile" wx:if="{{form.photos.length < maxPhotos}}" bindtap="chooseRecordPhotos" aria-role="button" aria-label="添加照片">
-          <text class="iconfont icon-photo-up upload-icon"></text>
+          <text class="iconfont icon-photo-plus upload-icon"></text>
           <view class="upload-label">添加照片</view>
         </view>
       </view>

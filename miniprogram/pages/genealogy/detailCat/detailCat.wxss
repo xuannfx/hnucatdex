@@ -415,7 +415,7 @@ swiper-item image {
   grid-column: 1 / -1; /* 让header横跨所有列 */
 }
 
-.album-block .header .icon-clock {
+.album-block .header .icon-calendar {
   font-size: 35rpx;
   margin-right: var(--space-xs);
   color: var(--color-primary);

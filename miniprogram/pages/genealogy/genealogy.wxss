@@ -982,6 +982,8 @@ scroll-view {
 }
 
 .h-filter-map .iconfont {
+  /* 只有图标没有文字：去掉 hFilter 给选项图标留的右间距，图标才居中 */
+  margin: 0;
   font-size: 34rpx;
   line-height: 1;
 }

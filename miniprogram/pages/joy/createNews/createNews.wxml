@@ -38,7 +38,7 @@
         <view class="image-remove" catchtap="deleteCover" aria-role="button" aria-label="删除封面"><text class="iconfont icon-x"></text></view>
       </view>
       <view class="image-upload" wx:else bindtap="chooseCover" aria-role="button" aria-label="添加封面">
-        <text class="iconfont icon-photo-up upload-icon"></text>
+        <text class="iconfont icon-photo-plus upload-icon"></text>
         <view class="upload-label">添加封面</view>
       </view>
       <view class="field-label spaced-label">图片</view>
@@ -48,7 +48,7 @@
           <view class="image-remove" catchtap="deleteImg" data-index="{{index}}" aria-role="button" aria-label="删除这张图片"><text class="iconfont icon-x"></text></view>
         </view>
         <view class="image-upload image-upload-tile" wx:if="{{photos.length < 9}}" bindtap="chooseImg" aria-role="button" aria-label="添加图片">
-          <text class="iconfont icon-photo-up upload-icon"></text>
+          <text class="iconfont icon-photo-plus upload-icon"></text>
           <view class="upload-label">添加图片</view>
         </view>
       </view>

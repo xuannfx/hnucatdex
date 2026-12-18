@@ -27,8 +27,8 @@
       <!-- 外显筛选 -->
       <view class="h-filter-list" wx:if="{{filters.length > 1}}">
         <view class='h-filter-item long {{item.active? "active": ""}}' bindtap='fClickTime' data-index='{{index}}' wx:for="{{filters}}" wx:key="name">
-          <view class="iconfont icon-clock" wx:if="{{!item.active}}"></view>
-          <view class="iconfont icon-clock" wx:else></view>
+          <view class="iconfont icon-calendar" wx:if="{{!item.active}}"></view>
+          <view class="iconfont icon-calendar" wx:else></view>
           {{item.name}}
         </view>
       </view>

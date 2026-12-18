@@ -98,12 +98,12 @@
 <!-- 看广告再抽：有可用广告时才出现 -->
 <view class="ad-row" wx:if="{{canAds && (picAdAvailable || videoAdAvailable)}}">
   <view class="ad-btn pressable" wx:if="{{picAdAvailable}}" bindtap="watchADForGetBadge" data-type="picture">
-    <text class="iconfont icon-photo ad-icon"></text>
+    <text class="iconfont icon-ad ad-icon"></text>
     <text>看广告再抽 1 次</text>
     <text class="ad-count">{{todayPicCount}}/{{todayPicLimit}}</text>
   </view>
   <view class="ad-btn pressable" wx:if="{{videoAdAvailable}}" bindtap="watchADForGetBadge" data-type="video">
-    <text class="iconfont icon-player-play-filled ad-icon"></text>
+    <text class="iconfont icon-player-play ad-icon"></text>
     <text>看视频再抽 2 次</text>
     <text class="ad-count">{{todayVideoCount}}/{{todayVideoLimit}}</text>
   </view>
@@ -112,7 +112,7 @@
 <!-- 徽章口袋：按等级分组的三列网格，跟着页面滚动 -->
 <view class="pocket">
   <view class="pocket-head">
-    <view class="pocket-title title-with-icon"><text class="iconfont icon-backpack title-icon"></text>徽章口袋</view>
+    <view class="pocket-title title-with-icon"><text class="iconfont icon-award title-icon"></text>徽章口袋</view>
     <view class="pocket-link" bindtap="toHistory">赠予记录<text class="iconfont icon-chevron-right"></text></view>
   </view>
 
@@ -139,7 +139,7 @@
 <view class="more">
   <view class="more-row pressable" bindtap="toggleCode">
     <text>有兑换码？</text>
-    <text class="iconfont icon-chevron-right more-chevron {{showCode ? 'open' : ''}}"></text>
+    <text class="iconfont {{showCode ? 'icon-chevron-up' : 'icon-chevron-down'}} more-chevron"></text>
   </view>
   <view class="code-block" wx:if="{{showCode}}">
     <input class="input-code" placeholder="输入兑换码" value="{{inputBadgeCode}}" maxlength="100" focus="{{showCode}}" bindinput="bindInputCode" bindconfirm="useBadgeCode" confirm-type="done"></input>

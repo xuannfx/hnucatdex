@@ -37,7 +37,7 @@
     <view class="review-log" wx:if="{{item.timeline && item.timeline.length}}">
       <button class="form-button compact with-icon log-toggle" bindtap="toggleTimeline" data-index="{{index}}" aria-label="{{item.showTimeline ? '收起审核记录' : '展开审核记录'}}">
         <text>审核记录 {{item.timeline.length}}</text>
-        <text class="iconfont {{item.showTimeline ? 'icon-arrow-up' : 'icon-arrow-down'}}"></text>
+        <text class="iconfont {{item.showTimeline ? 'icon-chevron-up' : 'icon-chevron-down'}}"></text>
       </button>
       <view wx:if="{{item.showTimeline}}">
         <view class="review-log-item" wx:for="{{item.timeline}}" wx:for-item="t" wx:key="index">
@@ -64,7 +64,7 @@
   <popup-header slot="header" title="{{reviewAction === 'approve' ? '通过申请' : reviewAction === 'reject' ? '拒绝申请' : reviewAction === 'processing' ? '开始审核' : '记录进度'}}" close-position="left" confirm="{{true}}" disabled="{{!canConfirm}}" busy="{{submitting}}" bind:close="closeReview" bind:confirm="confirmReview" />
   <view class="adoption-editor" wx:if="{{reviewTarget}}">
     <view class="editor-body">
-      <view class="content-title editor-parties"><text>{{reviewTarget.applicant_name}}</text><text class="iconfont icon-chevrons-right"></text><text>{{reviewTarget.cat_name}}</text></view>
+      <view class="content-title editor-parties"><text>{{reviewTarget.applicant_name}}</text><text class="iconfont icon-arrow-right"></text><text>{{reviewTarget.cat_name}}</text></view>
       <view class="field-label {{reviewAction === 'note' ? 'field-required' : ''}}">{{reviewAction === 'note' ? '进度说明' : '审核说明（选填）'}}</view>
       <textarea class="description-input" placeholder="{{reviewAction === 'note' ? '例如：已电话沟通，等待补充居住环境照片' : '填写本次审核说明'}}" value="{{reviewNote}}" bindinput="onNoteInput" disabled="{{submitting}}" maxlength="200" />
       <view class="field-hint">申请人可见</view>

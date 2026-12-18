@@ -142,7 +142,7 @@
               <image wx:if="{{qrSrc}}" class="image-thumb hub-shot-img is-qr" mode="aspectFit" src="{{qrSrc}}"
                      data-kind="qr" bindtap="chooseImage" />
               <view wx:else class="image-upload image-upload-tile" data-kind="qr" bindtap="chooseImage">
-                <text class="iconfont icon-photo-up upload-icon"></text>
+                <text class="iconfont icon-photo-plus upload-icon"></text>
                 <view class="upload-label">上传</view>
               </view>
               <view class="field-hint hub-shot-tip">小程序码</view>
@@ -343,7 +343,7 @@
         <view class="hub-shot" bindtap="chooseManualLogo">
           <image wx:if="{{manual.logoSrc}}" class="image-thumb hub-shot-img is-logo" mode="aspectFill" src="{{manual.logoSrc}}" />
           <view wx:else class="image-upload image-upload-tile">
-            <text class="iconfont icon-photo-up upload-icon"></text>
+            <text class="iconfont icon-photo-plus upload-icon"></text>
             <view class="upload-label">选择图标</view>
           </view>
           <view class="hub-logo-busy {{manual.logoSrc ? 'is-round' : ''}}" wx:if="{{manualLogoSaving}}">上传中</view>

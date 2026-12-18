@@ -25,7 +25,7 @@
       <view class="section-title field-required">徽章图像</view>
       <view class="image-upload cat-image-upload" bindtap="chooseImage" aria-role="button" aria-label="{{imagePreview ? '更换徽章图片' : '上传徽章图片'}}">
         <image class="cat-editor-image" wx:if="{{imagePreview}}" src="{{imagePreview}}" mode="aspectFit" />
-        <text class="iconfont icon-photo-up upload-icon" wx:else></text>
+        <text class="iconfont icon-photo-plus upload-icon" wx:else></text>
         <view class="upload-label">{{imagePreview ? '更换图片' : '上传徽章图片'}}</view>
       </view>
     </view>

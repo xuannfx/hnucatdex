@@ -241,8 +241,7 @@ page {
 }
 
 .location-icon {
-  width: 22rpx;
-  height: 22rpx;
+  font-size: 24rpx;
   margin-right: var(--space-xs);
   flex-shrink: 0;
 }

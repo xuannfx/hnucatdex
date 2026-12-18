@@ -1,7 +1,7 @@
 <page-nav title="开发团队" />
 <view class="content-page">
   <view class="content-card">
-    <view class="content-title title-with-icon"><text class="iconfont icon-users-plus title-icon"></text>开发团队</view>
+    <view class="content-title title-with-icon"><text class="iconfont icon-users title-icon"></text>开发团队</view>
     <view class="content-text"><text selectable="{{true}}">{{text_cfg.dev_team.team}}</text></view>
   </view>
 

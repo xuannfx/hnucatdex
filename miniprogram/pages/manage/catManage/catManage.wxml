@@ -24,7 +24,7 @@
   <!-- 选项卡切换 -->
   <view class="tabs">
     <view class="tab {{activeTab === 'info' ? 'active' : ''}}" bindtap="switchTab" data-tab="info">
-      <text class="iconfont icon-edit"></text>
+      <text class="iconfont icon-id"></text>
       <text class="tab-text">信息</text>
     </view>
     <view class="tab {{activeTab === 'relation' ? 'active' : ''}}" bindtap="switchTab" data-tab="relation">
@@ -36,7 +36,7 @@
       <text class="tab-text">医疗</text>
     </view>
     <view class="tab {{activeTab === 'haunt' ? 'active' : ''}}" bindtap="switchTab" data-tab="haunt">
-      <text class="iconfont icon-current-location"></text>
+      <text class="iconfont icon-map-pin"></text>
       <text class="tab-text">地点</text>
     </view>
   </view>

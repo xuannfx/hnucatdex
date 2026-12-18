@@ -61,7 +61,7 @@
           <view class="type">
             {{campusList[campusIndex]}}
           </view>
-          <text class="iconfont icon-arrow-down" aria-hidden="true"></text>
+          <text class="iconfont icon-chevron-down" aria-hidden="true"></text>
         </view>
       </picker>
       <picker bindchange="catFilter" data-type="colour" value="{{index}}" range="{{colourList}}">
@@ -69,7 +69,7 @@
           <view class="type">
             {{colourList[colourIndex]}}
           </view>
-          <text class="iconfont icon-arrow-down" aria-hidden="true"></text>
+          <text class="iconfont icon-chevron-down" aria-hidden="true"></text>
         </view>
       </picker>
     </view>

@@ -657,11 +657,6 @@ page {
 .more-chevron {
   color: var(--color-text-muted);
   font-size: var(--font-size-callout);
-  transition: transform var(--duration-base) var(--ease-out);
-}
-
-.more-chevron.open {
-  transform: rotate(90deg);
 }
 
 .code-block {

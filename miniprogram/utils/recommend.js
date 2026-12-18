@@ -165,7 +165,7 @@ function reasonOf(cat, scored, ctx) {
     }
     case "newCat": {
       const d = Math.max(0, Math.round(scored.dNew || 0));
-      return { icon: "icon-star", text: d <= 7 ? "新来的" : `建档 ${d} 天` };
+      return { icon: "icon-calendar-plus", text: d <= 7 ? "新来的" : `建档 ${d} 天` };
     }
     case "notes":
       return { icon: "icon-note", text: `${cat.notes || 0}` };

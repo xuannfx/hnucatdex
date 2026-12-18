@@ -132,7 +132,7 @@ Page({
           create_date_formatted: (d && !isNaN(d.getTime())) ? formatDate(d, 'yyyy-MM-dd hh:mm') : '',
           create_date_short: (d && !isNaN(d.getTime())) ? formatDate(d, 'yyyy-MM-dd') : '',
           status_desc: p.verified ? (p.best ? '精选' : '已通过') : '待审核',
-          status_icon: p.verified ? (p.best ? 'icon-star' : 'icon-check') : 'icon-clock',
+          status_icon: p.verified ? (p.best ? 'icon-star' : 'icon-check') : 'icon-hourglass',
           status_type: p.verified ? (p.best ? 'best' : 'passed') : 'pending',
         };
       }));

@@ -239,7 +239,7 @@ Page({
             name: "反馈处理",
             path: "/pages/manage/checkFeedbacks/checkFeedbacks",
             num: "numFeedbacks",
-            icon: "icon-mail"
+            icon: "icon-message-dots"
           },
           {
             name: "人员管理",
