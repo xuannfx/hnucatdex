@@ -1,300 +1,304 @@
-import { getCatItemMulti } from "../../utils/cat";
+import { getCatItemMulti, getAvatar } from "../../utils/cat";
 import { likeCheck, likeAdd } from "../../utils/inter";
-import { signCosUrl } from "../../utils/common";
+import { signCosUrl, downloadFile } from "../../utils/common";
 import config from "../../config";
+import { formatShortDate } from "../../utils/utils";
+import { getUser, fillUserInfo } from "../../utils/user";
+import api from "../../utils/cloudApi";
+import { refreshAchievements } from "../../utils/achievement";
+import { createGalleryFeed } from "../../utils/galleryFeed";
 
 const app = getApp();
 
-// 8 行，按 4 行一个循环做三档行高：hero / tall / wide / tall
-const ROWS = 8;
-// 每行取多少张（复制一份后节点数翻倍）
-// PER_ROW 直接决定常驻 <image> 节点数：8 行 × (PER_ROW×2) 张。
-// 从 12 降到 8，墙的节点数从 192 降到 128（-33%），低端机掉帧明显缓解；
-// 因为拼了一份副本做无缝循环，PER_ROW 只影响“循环前展示多少张不同照片”，
-// 不影响铺满屏幕，观感几乎不变。
-const PER_ROW = 8;
-// 首屏一次拉多少张：从全量的随机位置取一段，抽取量大于上墙张数，
-// 洗牌后再丢掉一部分，观感上才真的像随手抽的，不是每次都是同一批
-const FETCH_LIMIT = 100;
-// 洗牌后真正铺到墙上的张数：8 行 × 8 张，正好一屏不重样
-const WALL_SIZE = 64;
+// 一次取多少张（选图规则在 utils/galleryFeed.js：新图多、老图穿插、同一只猫不挨着）
+const BATCH = 40;
+// 关注上限，同猫详情页、喵友圈
+const MAX_FOLLOW_CATS = 30;
+// 离末尾还剩几张时预先抽下一批，翻到底之前就接上
+const PRELOAD_AHEAD = 6;
+// 第一次进来时提示可以上滑：停多久出现、动完多久自己消失、记在本地的键
+const HINT_DELAY = 500;
+const HINT_STAY = 2400; // 和全站 toast 一样停 2.4 秒；手指拨两轮（200ms 延迟 + 2 × 1100ms）刚好做完
+const HINT_KEY = 'gallery-swipe-hint-seen';
+// 双击点赞的判定间隔（ms）
+const DOUBLE_TAP_MS = 280;
 
-// 行高与格宽三档：hero 行最高，wide 次之，tall 最矮。
-// 三档拉开才有节奏，四行等高会像四根带子。格宽由 wxss 的 .cell--* 决定。
-const LEVELS = [
-  { level: 'hero', grow: 200 },
-  { level: 'tall', grow: 108 },
-  { level: 'wide', grow: 150 },
-  { level: 'tall', grow: 108 },
-];
-// 每行漂流时长各不相同：同一速度会像一整块在平移，不像各自漂流
-const DURS = [58, 42, 52, 46, 62, 40, 56, 44];
-
-function shuffle(arr) {
-  const a = arr.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    const t = a[i];
-    a[i] = a[j];
-    a[j] = t;
-  }
-  return a;
-}
-
-// 从抽到的那批里挑上墙的照片：先洗牌，再把同一只猫的照片错开。
-// 同一只猫的连拍本来就像，单靠随机顺序仍会两三张挨着，观感上像「一张图重复了」；
-// 这里按「和上一张不是同一只猫」优先取，实在只剩同猫的才允许相邻
-function pickWall(pool, size) {
-  const rest = shuffle(pool);
-  const out = [];
-  while (out.length < size && rest.length) {
-    const prev = out[out.length - 1];
-    let pick = 0;
-    if (prev && prev.cat_id) {
-      const i = rest.findIndex((x) => x.cat_id !== prev.cat_id);
-      if (i >= 0) pick = i;
-    }
-    out.push(rest.splice(pick, 1)[0]);
-  }
-  return out;
-}
-
-// 把猫档案压成浮层要展示的几行字；状态胶囊由 wxml 里的 catStatus.wxs 统一产出
-function buildBrief(cat, cat_id) {
-  if (!cat) {
-    return { cat: null, cat_id: cat_id || '', name: '', where: '', colour: '', gender: '', score: '0.0', photos: 0 };
-  }
-  return {
-    cat,
-    cat_id: cat_id || cat._id || '',
-    name: cat.name || '',
-    where: cat.area ? cat.campus + ' ' + cat.area : (cat.campus || ''),
-    colour: cat.colour || '',
-    gender: cat.gender || '',
-    score: (cat.rating && cat.rating.avgScoreDisp) || '0.0',
-    photos: cat.photo_count_total || 0,
-  };
-}
-
+// 喵影：一屏一张、上下刷的随机照片流（同 Reels 的形态）。
+// 和榜单的分工：榜单一屏很多张、按赞数挑着看；这里每张独占一屏、随机顺序，冷门的猫和照片也有完整的注意力。
 Page({
   jsData: {
-    pool: [],
-    // 抽到但没上墙的那部分，换一批时从整批里重新抽
-    all: [],
-    briefMap: {},
+    items: [],      // 已加载的全部照片，下标就是 swiper 的第几屏
+    feed: null,     // 选图器，见 utils/galleryFeed.js
+    cats: {},       // cat_id → 猫档案
+    avatars: {},    // cat_id → 头像缩略图
+    fetching: false,
     liking: false,
+    lastTap: 0,
   },
   data: {
     loading: true,
-    rows: [],
-    total: 0,
-    text_cfg: config.text,
-    adopt_desc: config.cat_status_adopt,
-    viewer: { show: false, url: '', brief: null, credit: '', id: '', likes: 0, liked: false },
+    // swiper 的每一屏：照片 + 这张的猫和点赞信息。信息跟着照片放在同一屏里，上下刷时整屏一起走
+    slides: [],
+    current: 0,
+    hint: '',       // 上滑提示：'' 不显示 / 'show' 出现 / 'hide' 淡出
+    poster: { cat: null, img: null }, // 「分享喵ID」卡片用的猫和照片
+    follows: null,  // 已关注的猫 { cat_id: true }；没拿到时为 null，关注按钮先不出来，免得「关注」闪成「已关注」
+    noMore: false,
+    chrome: { top: 24, size: 32, left: 7, safeBottom: 0 },
   },
-  onLoad: function () {
-    this.load();
+
+  onLoad() {
+    const cap = wx.getMenuButtonBoundingClientRect();
+    const win = wx.getWindowInfo();
+    const safeBottom = win.safeArea ? Math.max(0, win.windowHeight - win.safeArea.bottom) : 0;
+    // 返回按钮和胶囊同一行、同样大小，到屏幕边的距离对称
+    this.setData({ chrome: { top: cap.top, size: cap.height, left: win.windowWidth - cap.right, safeBottom } });
+    this.reload();
   },
-  onShareAppMessage: function () {
-    const first = (this.jsData.pool[0] || {});
+
+  onShareAppMessage() {
+    const it = this.jsData.items[this.data.current] || this.jsData.items[0] || {};
     return {
-      title: this.data.total ? config.text.app_name + ' · 猫图 ' + this.data.total + ' 张' : config.text.app_name + ' · 猫图',
+      title: config.text.app_name + ' · 喵影',
       path: '/pages/gallery/gallery',
-      ...(first.thumb ? { imageUrl: first.thumb } : {})
+      ...(it.thumb ? { imageUrl: it.thumb } : {})
     };
   },
-  onShareTimeline: function () {
+  onShareTimeline() {
     const shared = this.onShareAppMessage();
-    return {
-      title: shared.title,
-      query: '',
-      ...(shared.imageUrl ? { imageUrl: shared.imageUrl } : {})
-    };
+    return { title: shared.title, query: '', ...(shared.imageUrl ? { imageUrl: shared.imageUrl } : {}) };
   },
 
-  load: async function () {
-    this.setData({ loading: true });
+  goBack() {
+    // 从分享卡片直接打开时没有上一页，回喵友圈
+    wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/followFeed/followFeed' }) });
+  },
 
-    // 先数总数：随机起点要从全量里挑。只取最近的一段，不管怎么洗牌，
-    // 每次进来看到的都是同一批照片，「换一批」也只是换个顺序
-    let total = 0;
+  async reload() {
+    this.jsData.items = [];
+    if (!this.jsData.feed) this.jsData.feed = createGalleryFeed();
+    else this.jsData.feed.reset();
+    this.setData({ loading: true, slides: [], current: 0, noMore: false });
+    await this.loadMore();
+    this.setData({ loading: false });
+    this.onSlide(0);
+    this.maybeShowHint();
+  },
+
+  async loadMore() {
+    const js = this.jsData;
+    if (js.fetching || this.data.noMore) return;
+    js.fetching = true;
     try {
-      const { result } = await app.cloud.db.collection('photo').count({ verified: true });
-      if (typeof result === 'number') total = result;
-    } catch (e) {
-      console.warn('[gallery] 照片计数失败', e);
+      let fresh;
+      try {
+        fresh = await js.feed.next(BATCH);
+      } catch (e) {
+        // 网络失败不算看完，下次滑到底再试
+        console.warn('[gallery] 照片加载失败', e);
+        return;
+      }
+      if (!fresh.length) {
+        this.setData({ noMore: true });
+        return;
+      }
+      const items = await this.buildItems(fresh);
+      const updates = {};
+      let n = js.items.length;
+      for (const it of items) {
+        js.items.push(it);
+        const cat = js.cats[it.cat_id];
+        updates[`slides[${n}]`] = {
+          k: n,
+          thumb: it.thumb,
+          full: it.full,
+          cat_id: cat ? it.cat_id : '',
+          name: cat ? cat.name : '',
+          avatar: js.avatars[it.cat_id] || '',
+          place: cat ? `${cat.campus || ''}${cat.area || ''}` : '',
+          time: it.time,
+          by: it.by,
+          likes: it.likes,
+          liked: false,
+        };
+        n++;
+      }
+      this.setData(updates);
+    } finally {
+      js.fetching = false;
     }
+  },
 
-    let photos = [];
-    try {
-      const skip = total > FETCH_LIMIT ? Math.floor(Math.random() * (total - FETCH_LIMIT)) : 0;
-      const { result } = await app.cloud.db.collection('photo').find(
-        { verified: true },
-        // 按 _id 倒序，不能按 mdate：mdate 是 date 类型，控制台建不了对应的索引，
-        // 十万条照片全表排序会撑爆数据库 32MB 的排序内存（code 100104）。
-        // _id 是 ObjectId，前段就是写入时间，倒序≈按时间倒序，且走默认索引。
-        { sort: { _id: -1 }, skip, limit: FETCH_LIMIT }
-      );
-      photos = result || [];
-    } catch (e) {
-      console.warn('[gallery] 照片加载失败', e);
-    }
-
-    if (!photos.length) {
-      this.setData({ loading: false, rows: [], total: 0 });
-      return;
-    }
-
-    // 照片本身不带 cat 对象，按 cat_id 批量取一次猫档案（按 $in 分批 + 缓存）
-    const catIds = [];
+  async buildItems(photos) {
+    const js = this.jsData;
+    const newCatIds = [];
     for (const p of photos) {
-      if (p.cat_id && catIds.indexOf(p.cat_id) < 0) catIds.push(p.cat_id);
+      if (p.cat_id && !js.cats[p.cat_id] && newCatIds.indexOf(p.cat_id) < 0) newCatIds.push(p.cat_id);
     }
-    const catMap = {};
+    if (newCatIds.length) {
+      try {
+        const [cats, avatars] = await Promise.all([getCatItemMulti(newCatIds), getAvatar(newCatIds)]);
+        newCatIds.forEach((id, i) => {
+          if (cats && cats[i]) js.cats[id] = cats[i];
+          const a = avatars && avatars[i];
+          if (a) js.avatars[id] = a.photo_compressed || a.photo_id || '';
+        });
+      } catch (e) {
+        console.warn('[gallery] 猫档案加载失败', e);
+      }
+    }
+
+    // 拍摄者：同榜单，优先照片上填的署名，没有就用上传者的昵称
     try {
-      const cats = (await getCatItemMulti(catIds)) || [];
-      catIds.forEach((id, i) => { if (cats[i]) catMap[id] = cats[i]; });
+      await fillUserInfo(photos, '_openid', 'userInfo');
     } catch (e) {
-      console.warn('[gallery] 猫档案加载失败', e);
+      console.warn('[gallery] 拍摄者加载失败', e);
     }
 
-    if (!total) total = photos.length;
-
-    // COS 公开读，signCosUrl 直接透传
-    const pool = [];
-    const briefMap = {};
+    const items = [];
     for (const p of photos) {
       const thumb = await signCosUrl(p.photo_compressed || p.photo_id);
       if (!thumb) continue;
-      const cat = catMap[p.cat_id] || null;
-      if (cat && !briefMap[p.cat_id]) {
-        briefMap[p.cat_id] = buildBrief(cat, p.cat_id);
-      }
-      pool.push({
+      items.push({
         id: p._id,
         thumb,
+        // 一屏一张看得清，用原图；压缩图先垫着，原图到了盖上去
         full: (await signCosUrl(p.photo_id)) || thumb,
         cat_id: p.cat_id || '',
-        // 点赞数直接读记录上的计数字段，打开大图不必再查一次
         likes: Number(p.like_count) || 0,
-        // 卡片上署名用；两个字段都可能为空，没有就不显示这一行
-        credit: p.photographer || (p.userInfo && p.userInfo.nickName) || '',
+        liked: false,
+        // 时间和喵友圈一样用上传时间的相对格式（刚刚 / N 天前 / M月d日）
+        time: formatShortDate(p.create_date),
+        // 有些照片的署名是空格，要先去掉空白再判断
+        by: (p.photographer || '').trim() || (p.userInfo && p.userInfo.nickName) || '',
+        // 带水印的原图，查看原图和保存都用它（同喵友圈、榜单的大图），用到时再签名
+        mark: p.photo_watermark || p.photo_id || '',
+        // 原始照片记录，生成喵ID卡片要用
+        photo: p,
       });
     }
-
-    // 一张图都签不出来时按空态处理，别让 HUD 显示「N 张」而墙上什么都没有
-    if (!pool.length) {
-      this.setData({ loading: false, rows: [], total: 0 });
-      return;
-    }
-
-    // 顺序即 pool 的下标，行内只带下标，点开时按下标回取大图。
-    // 抽到的那批里只挑一屏的量上墙，剩下的留给「换一批」；挑的时候把同一只猫错开
-    const all = shuffle(pool);
-    this.jsData.all = all;
-    this.jsData.pool = pickWall(all, WALL_SIZE);
-    this.jsData.briefMap = briefMap;
-    this.buildRows(this.jsData.pool);
-    this.setData({ loading: false, total });
+    return items;
   },
 
-  // 铺成 N 行：每行取几张再复制一份，靠 translateX(-50%) 无缝循环。
-  // 大图地址留在 jsData，wxml 只拿 pool 下标，省掉几十条长 URL 的 setData 体积。
-  // 行数 × 每行张数不超过池子大小：以前固定 8 × 8 = 64 槽，池子只有 60 张时最后几槽会绕回开头，
-  // 同一屏里同一张照片出现两次。宁可每行少排几张，也不重样。
-  buildRows: function (pool) {
-    if (!pool || !pool.length) {
-      this.setData({ rows: [] });
-      return;
-    }
-    const rowCount = Math.min(ROWS, Math.max(1, Math.floor(pool.length / 4)));
-    const perRow = Math.max(1, Math.min(PER_ROW, Math.floor(pool.length / rowCount)));
-    const rows = [];
-    for (let r = 0; r < rowCount; r++) {
-      const L = LEVELS[r % LEVELS.length];
-      const base = [];
-      for (let i = 0; i < perRow; i++) {
-        const idx = (r * perRow + i) % pool.length;
-        base.push({ thumb: pool[idx].thumb, i: idx });
-      }
-      // 副本：x + x，动画走 -50% 正好回到起点，看不出接缝
-      const items = base
-        .map((x, i) => ({ thumb: x.thumb, i: x.i, key: 'a' + r + '-' + i }))
-        .concat(base.map((x, i) => ({ thumb: x.thumb, i: x.i, key: 'b' + r + '-' + i })));
-      rows.push({
-        id: r,
-        level: L.level,
-        grow: L.grow,
-        duration: DURS[r % DURS.length],
-        // wxml 取负后作为 animation-delay，让每一行开局就在不同位置
-        delay: Math.round(((r * 7.3) % DURS[r % DURS.length]) * 10) / 10,
-        items,
-      });
-    }
-    this.setData({ rows });
+  // 只提示一次：出现就记下，不管用户滑没滑
+  maybeShowHint() {
+    if (this.data.slides.length < 2 || wx.getStorageSync(HINT_KEY)) return;
+    wx.setStorageSync(HINT_KEY, 1);
+    this.jsData.hintTimer = setTimeout(() => {
+      if (this.data.current !== 0) return;
+      this.setData({ hint: 'show' });
+      this.jsData.hintTimer = setTimeout(() => this.hideHint(), HINT_STAY);
+    }, HINT_DELAY);
   },
 
-  // 换一批：从抽到的那批里重新挑一屏，每次看到的墙都不一样
-  reshuffle: function () {
-    const all = this.jsData.all || [];
-    if (all.length < 2) {
-      wx.showToast({ title: '照片还不够，等等再来', icon: 'none' });
-      return;
-    }
-    this.jsData.pool = pickWall(all, WALL_SIZE);
-    this.buildRows(this.jsData.pool);
+  hideHint() {
+    clearTimeout(this.jsData.hintTimer);
+    if (this.data.hint !== 'show') return;
+    this.setData({ hint: 'hide' });
+    this.jsData.hintTimer = setTimeout(() => this.setData({ hint: '' }), 300);
   },
 
-  preview: function (e) {
-    const item = (this.jsData.pool || [])[Number(e.currentTarget.dataset.i)];
-    if (!item || !item.full) return;
-    const brief = (this.jsData.briefMap || {})[item.cat_id] || buildBrief(null, item.cat_id);
-    this.setData({
-      viewer: {
-        show: true,
-        url: item.full,
-        brief,
-        credit: item.credit ? config.text.genealogy.photo_by_tip + item.credit : '',
-        id: item.id,
-        likes: item.likes || 0,
-        liked: !!item.liked,
-      },
-    });
-    this.checkLiked(item);
+  onUnload() {
+    clearTimeout(this.jsData.hintTimer);
   },
 
-  // 是否已赞只在打开大图时查这一张。喵影墙是公开页，首屏一次批量查 64 个 id 会把
-  // 没登录过的访客直接拉进登录流程，代价比多一次单条查询大
-  checkLiked: async function (item) {
-    if (!item.id || item.liked) return;
+  onSwipe(e) {
+    this.hideHint();
+    const i = e.detail.current;
+    this.setData({ current: i });
+    this.onSlide(i);
+    if (i >= this.jsData.items.length - PRELOAD_AHEAD) this.loadMore();
+  },
+
+  onSlide(i) {
+    this.checkLiked(i);
+    this.loadFollows();
+  },
+
+  // 关注列表只拿一次（和是否已赞一样，看到第一张时才查）
+  async loadFollows() {
+    if (this.data.follows || this.jsData.loadingFollows) return;
+    this.jsData.loadingFollows = true;
     try {
-      const liked = (await likeCheck([item.id]))[0];
-      // 查询期间可能已经关掉或换了另一张
-      if (liked && this.data.viewer.id === item.id) this.setData({ 'viewer.liked': true });
+      const user = await getUser({ nocache: true });
+      const follows = {};
+      ((user && user.followCats) || []).forEach((id) => { follows[id] = true; });
+      this.setData({ follows });
+    } catch (e) {
+      // 拿不到就不显示关注按钮
+    } finally {
+      this.jsData.loadingFollows = false;
+    }
+  },
+
+  // 关注 / 取关这只猫，写法同喵友圈推荐卡：先切按钮，失败再切回来。同一只猫的其他照片跟着变
+  async toggleFollow(e) {
+    const catId = e.currentTarget.dataset.catId;
+    const follows = this.data.follows;
+    if (!catId || !follows || this.jsData.following) return;
+    const unfollow = !!follows[catId];
+    if (!unfollow && Object.keys(follows).filter((k) => follows[k]).length >= MAX_FOLLOW_CATS) {
+      wx.showModal({
+        title: '关注已满',
+        content: `最多关注 ${MAX_FOLLOW_CATS} 只猫猫，请到关于页-个人中心管理已关注的猫猫。`,
+      });
+      return;
+    }
+    this.jsData.following = true;
+    // 猫 id 以数字开头，不能拼进 setData 的路径，整个对象换掉
+    const set = (v) => this.setData({ follows: { ...this.data.follows, [catId]: v } });
+    set(!unfollow);
+    try {
+      const res = await api.updateFollowCats({ updateCmd: unfollow ? 'del' : 'add', catId });
+      if (!res) throw new Error('updateFollowCats 返回空');
+      if (!unfollow) refreshAchievements();
+    } catch (err) {
+      console.error('[gallery] 关注失败', err);
+      set(unfollow);
+      wx.showToast({ title: unfollow ? '取消失败，稍后再试' : '关注失败，稍后再试', icon: 'none' });
+    } finally {
+      this.jsData.following = false;
+    }
+  },
+
+  // 双击照片点赞（同 Reels），右下角的点赞组件会播放动画。单击不做别的事，所以不用等双击判定，没有延迟代价
+  onPhotoTap() {
+    const now = Date.now();
+    if (now - this.jsData.lastTap < DOUBLE_TAP_MS) {
+      this.jsData.lastTap = 0;
+      this.likePhoto();
+    } else {
+      this.jsData.lastTap = now;
+    }
+  },
+
+  // 是否已赞只在看到这张时查：喵影是公开页，批量查会把没登录的访客拉进登录流程
+  async checkLiked(i) {
+    const it = this.jsData.items[i];
+    if (!it || !it.id || it.liked || it.likeChecked) return;
+    it.likeChecked = true;
+    try {
+      const liked = (await likeCheck([it.id]))[0];
+      if (liked) {
+        it.liked = true;
+        this.setData({ [`slides[${i}].liked`]: true });
+      }
     } catch (e) {
       // 查不到就按未赞显示，点的时候后端还会再判一次
     }
   },
 
-  likePhoto: async function () {
-    const v = this.data.viewer;
-    if (!v.id || v.liked || this.jsData.liking) return;
+  async likePhoto() {
+    const i = this.data.current;
+    const it = this.jsData.items[i];
+    if (!it || it.liked || this.jsData.liking) return;
     this.jsData.liking = true;
     try {
-      const ok = await likeAdd(v.id, 'photo');
-      if (!ok) {
-        this.setData({ 'viewer.liked': true });
-        wx.showToast({ title: '已经赞过啦', icon: 'none' });
-        return;
-      }
-      const likes = (v.likes || 0) + 1;
-      this.setData({ 'viewer.liked': true, 'viewer.likes': likes });
-      // 墙里那张也记下，下次点开不必重查
-      const item = (this.jsData.pool || []).find(x => x.id === v.id);
-      if (item) {
-        item.liked = true;
-        item.likes = likes;
-      }
+      const ok = await likeAdd(it.id, 'photo');
+      it.liked = true;
+      if (ok) it.likes = (it.likes || 0) + 1;
+      this.setData({ [`slides[${i}].liked`]: true, [`slides[${i}].likes`]: it.likes });
+      if (!ok) wx.showToast({ title: '已经赞过啦', icon: 'none' });
     } catch (err) {
       console.error('[gallery] 点赞失败', err);
       wx.showToast({ title: '点赞失败，稍后再试', icon: 'none' });
@@ -303,14 +307,89 @@ Page({
     }
   },
 
-  closeViewer: function () {
-    this.setData({ viewer: { show: false, url: '', brief: null, credit: '', id: '', likes: 0, liked: false } });
+  // 右下角「更多」：查看原图、保存到相册。都用带水印的原图（同喵友圈、榜单）；
+  // 查看原图用系统的图片预览，可以缩放，长按自带转发和收藏
+  openMore() {
+    const it = this.jsData.items[this.data.current];
+    if (!it) return;
+    wx.showActionSheet({
+      // 顺序和名字同猫详情页看大图的底栏：查看原图、分享喵ID，再加保存
+      itemList: ['查看原图', '分享喵ID', '保存到相册', '反馈照片问题'],
+      success: async (res) => {
+        if (res.tapIndex === 1) {
+          this.showPoster(it);
+          return;
+        }
+        if (res.tapIndex === 3) {
+          // 带上猫和这张照片去信息反馈页，管理员处理时能看到是哪张
+          const q = [it.cat_id ? 'cat_id=' + it.cat_id : '', 'photo_id=' + it.id].filter(Boolean).join('&');
+          wx.navigateTo({ url: '/pages/genealogy/feedbackDetail/feedbackDetail?' + q });
+          return;
+        }
+        const url = await this.markUrl(it);
+        if (res.tapIndex === 0) wx.previewImage({ urls: [url], current: url });
+        else if (res.tapIndex === 2) this.saveToAlbum(url);
+      },
+    });
   },
 
-  toCatDetail: function () {
-    const cat_id = this.data.viewer.brief && this.data.viewer.brief.cat_id;
+  // 生成这只猫的喵ID卡片，封面用这张照片（同猫详情页看大图的「分享喵ID」）
+  showPoster(it) {
+    const cat = this.jsData.cats[it.cat_id];
+    if (!cat || !it.photo) {
+      wx.showToast({ title: '这张照片没有对应的猫', icon: 'none' });
+      return;
+    }
+    // 卡片直接画照片地址，给它已经签过名的地址
+    const img = { ...it.photo, photo_compressed: it.thumb, photo_id: it.full, photographer: it.by };
+    this.setData({ poster: { cat, img } }, () => {
+      const poster = this.selectComponent('#posterComponent');
+      if (poster) poster.startDrawing();
+    });
+  },
+
+  async markUrl(it) {
+    if (!it.markSigned) {
+      it.markSigned = (it.mark && (await signCosUrl(it.mark))) || it.full;
+    }
+    return it.markSigned;
+  },
+
+  async saveToAlbum(url) {
+    wx.showLoading({ title: '正在保存', mask: true });
+    let res = null;
+    try {
+      res = await downloadFile(url);
+    } catch (e) {
+      console.warn('[gallery] 下载原图失败', e);
+    }
+    wx.hideLoading();
+    if (!res || !res.tempFilePath) {
+      wx.showToast({ title: '保存失败，稍后再试', icon: 'none' });
+      return;
+    }
+    wx.saveImageToPhotosAlbum({
+      filePath: res.tempFilePath,
+      success: () => wx.showToast({ title: '已保存到相册', icon: 'success' }),
+      fail: (err) => {
+        // 用户之前拒绝过相册权限：引导去设置里打开
+        if (/auth/.test(err.errMsg || '')) {
+          wx.showModal({
+            title: '需要相册权限',
+            content: '去设置里允许保存到相册',
+            confirmText: '去设置',
+            success: (r) => { if (r.confirm) wx.openSetting(); },
+          });
+        } else if (!/cancel/.test(err.errMsg || '')) {
+          wx.showToast({ title: '保存失败，稍后再试', icon: 'none' });
+        }
+      },
+    });
+  },
+
+  toCatDetail(e) {
+    const cat_id = e.currentTarget.dataset.catId;
     if (!cat_id) return;
-    this.closeViewer();
     wx.navigateTo({ url: '/pages/genealogy/detailCat/detailCat?cat_id=' + cat_id });
   },
 });

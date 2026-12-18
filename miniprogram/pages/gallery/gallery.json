@@ -1,8 +1,11 @@
 {
   "navigationBarTitleText": "喵影",
-  "backgroundColor": "#f5f5f5",
-  "backgroundTextStyle": "dark",
+  "navigationStyle": "custom",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#1c140e",
+  "disableScroll": true,
   "usingComponents": {
-    "popup": "/components/popup/popup"
+    "like-heart": "/components/likeHeart/likeHeart",
+    "poster": "/components/poster/poster"
   }
 }

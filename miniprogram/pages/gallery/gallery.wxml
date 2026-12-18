@@ -1,133 +1,90 @@
 <!--miniprogram/pages/gallery/gallery.wxml-->
+<!-- 喵影：一屏一张、上下刷。照片按原比例完整显示，四周空出来的地方铺同一张图的模糊放大版，不留死黑边 -->
+<wxs module="av" src="../../utils/avatar.wxs" />
 
-<!-- 猫猫状态胶囊：文案与色调统一由 catStatus.wxs 产出，和首页/详情页同一套 -->
-<wxs src="/utils/catStatus.wxs" module="cs" />
-
-<view class="page">
-  <!-- 漂流墙：铺满整个页面，图片横向缓慢漂移 -->
-  <view class="stage" wx:if="{{!loading && rows.length}}">
-    <view class="bands">
-      <view
-        class="band"
-        wx:for="{{rows}}"
-        wx:for-item="row"
-        wx:for-index="ri"
-        wx:key="ri"
-        style="flex-grow: {{row.grow}};"
-      >
-        <view
-          class="track {{ri % 2 === 0 ? 'dir-l' : 'dir-r'}}"
-          style="animation-duration: {{row.duration}}s; animation-delay: -{{row.delay}}s;"
-        >
-          <view
-            class="cell cell--{{row.level}}"
-            wx:for="{{row.items}}"
-            wx:for-item="pic"
-            wx:for-index="ci"
-            wx:key="key"
-            bindtap="preview"
-            data-i="{{pic.i}}"
-            style="animation-delay: {{(ci % 12) * 45}}ms;"
-          >
-            <image class="cell-img" src="{{pic.thumb}}" mode="aspectFill"></image>
-            <view class="cell-veil"></view>
-          </view>
-        </view>
-      </view>
-    </view>
-
-    <!-- 四面渐隐：让图淡进淡出，不留硬边 -->
-    <view class="fade top"></view>
-    <view class="fade bottom"></view>
-    <view class="fade left"></view>
-    <view class="fade right"></view>
-  </view>
-
-  <!-- HUD：不占布局，只贴一行极轻的标识 -->
-  <view class="hud">
-    <view class="hud-row">
-      <view class="hud-dot"></view>
-      <text class="hud-kicker">CAT GALLERY</text>
-      <text class="hud-sep">/</text>
-      <text class="hud-count">{{loading ? '···' : total + ' 张'}}</text>
-    </view>
-    <view class="hud-line"></view>
-  </view>
-
-  <!-- 墙的注解 -->
-  <text class="wall-tip" wx:if="{{!loading && rows.length}}">点任意一张看大图</text>
-
-  <!-- 底部独立入口 -->
-  <view class="dock" wx:if="{{!loading && rows.length}}">
-    <view class="all-btn" hover-class="all-btn-hover" bindtap="reshuffle">
-      <text class="all-text">换一批</text>
-      <text class="all-arrow">›</text>
-    </view>
-  </view>
-
-  <view class="loading" wx:if="{{loading}}">
-    <text class="hint-text">加载中...</text>
-  </view>
-
-  <view class="empty-box" wx:elif="{{!rows.length}}">
-    <text class="empty-icon">🐾</text>
-    <text class="empty-text">还没有照片</text>
-    <text class="empty-sub">等猫友们上传之后，这里会变成一面猫猫墙</text>
-  </view>
-
-  <!-- 点开一张：复用首页卡片的排布（照片 + 压在图上的猫信息 + 图下底栏），弹层不铺满屏 -->
-  <popup show="{{viewer.show}}" position="center" max-height="82vh" footer="{{true}}" bind:close="closeViewer" style="--popup-background: var(--color-surface);">
-    <view class="pc">
-      <view class="pc-photo">
-        <image class="pc-img" src="{{viewer.url}}" mode="aspectFill"></image>
-        <!-- 右上角磨砂胶囊，同首页照片上的「新照片 / 管理」 -->
-        <view class="pc-close" hover-class="pc-hover" hover-stay-time="80" bindtap="closeViewer" aria-role="button" aria-label="关闭">
-          <text class="iconfont icon-x"></text>
-        </view>
-
-        <!-- 照片底部渐隐层：名字、状态、花色与位置、署名，和首页卡片同一套排布 -->
-        <view class="pc-overlay" wx:if="{{viewer.brief.name}}">
-          <view class="pc-head">
-            <text class="pc-name">{{viewer.brief.name}}</text>
-            <image class="pc-gender" mode="aspectFill" wx:if="{{viewer.brief.gender === '公'}}" src="/pages/public/images/card/card/male.png"></image>
-            <image class="pc-gender" mode="aspectFill" wx:if="{{viewer.brief.gender === '母'}}" src="/pages/public/images/card/card/female.png"></image>
-          </view>
-          <view class="pc-chips">
-            <view class="cat-status-rows" wx:if="{{cs.list(viewer.brief.cat, 'list', text_cfg, adopt_desc).length}}">
-              <view wx:for="{{cs.rows(viewer.brief.cat, 'list', text_cfg, adopt_desc)}}" wx:for-item="row" wx:key="key"
-                    class="cat-status-list cat-status-joined">
-                <view wx:for="{{row.items}}" wx:for-item="st" wx:key="key"
-                      class="tag cat-status-tag status-{{st.tone}}"><text>{{st.text}}</text></view>
+<view class="reels">
+  <swiper class="reels-swiper" vertical="{{true}}" duration="{{280}}" easing-function="easeOutCubic" current="{{current}}" bindchange="onSwipe" wx:if="{{slides.length}}">
+    <swiper-item wx:for="{{slides}}" wx:key="k" catchtap="onPhotoTap">
+      <!-- 只渲染当前和上下相邻的一屏，刷过的几百张不常驻 -->
+      <block wx:if="{{item.k >= current - 1 && item.k <= current + 1}}">
+        <image class="slide-bg" src="{{item.thumb}}" mode="aspectFill" />
+        <image class="slide-img" src="{{item.thumb}}" mode="aspectFit" />
+        <image class="slide-img" src="{{item.full}}" mode="aspectFit" />
+        <!-- 底栏跟着这一屏走，分两行，左右各自对齐：
+             第一行左边是头像 + 名字和位置 + 关注，右边是赞；第二行左边顶格是拍摄者和时间，右边是更多（保存、查看原图） -->
+        <view class="reels-bar" style="padding-bottom: calc({{chrome.safeBottom}}px + var(--space-md));">
+          <view class="bar-row">
+            <view class="cat-info">
+              <view class="cat-who" catchtap="toCatDetail" data-cat-id="{{item.cat_id}}" aria-role="button" aria-label="{{item.name ? '进' + item.name + '的主页' : ''}}">
+                <view class="cat-avatar" wx:if="{{item.name}}">
+                  <image wx:if="{{item.avatar}}" class="avatar" src="{{item.avatar}}" mode="aspectFill" />
+                  <view wx:else class="avatar cat-avatar-initial">{{av.cat(item.name)}}</view>
+                </view>
+                <view class="cat-text">
+                  <text class="cat-name" wx:if="{{item.name}}">{{item.name}}</text>
+                  <view class="cat-line" wx:if="{{item.place}}">
+                    <text class="iconfont icon-map-pin"></text>
+                    <text class="cat-line-text">{{item.place}}</text>
+                  </view>
+                </view>
+              </view>
+              <!-- 关注：同喵友圈推荐卡的「+ 关注 / 已关注」，深底上换成描边样式 -->
+              <view wx:if="{{item.cat_id && follows}}" class="form-button compact follow-btn {{follows[item.cat_id] ? 'done' : ''}}"
+                catchtap="toggleFollow" data-cat-id="{{item.cat_id}}" aria-role="button" aria-label="{{follows[item.cat_id] ? '已关注' + item.name + '，点按取消关注' : '关注' + item.name}}">
+                <text wx:if="{{!follows[item.cat_id]}}" class="iconfont icon-plus"></text>{{follows[item.cat_id] ? '已关注' : '关注'}}
               </view>
             </view>
-            <view class="tag pc-chip" wx:if="{{viewer.brief.colour}}">{{viewer.brief.colour}}</view>
-            <view class="tag pc-chip" wx:if="{{viewer.brief.where}}"><text class="iconfont icon-map-pin"></text>{{viewer.brief.where}}</view>
-          </view>
-          <view class="pc-credit" wx:if="{{viewer.credit}}">{{viewer.credit}}</view>
-        </view>
-      </view>
-
-      <view class="pc-info">
-        <view class="pc-foot" wx:if="{{viewer.brief.name}}">
-          <view class="pc-stars">
-            <view class="pc-star {{viewer.brief.cat.rating.avgScore >= j + 1 ? '' : 'gray'}}" wx:for="{{[1,2,3,4,5]}}" wx:for-item="y" wx:for-index="j" wx:key="*this">
-              <image src="/pages/public/images/button/rating_star.svg" mode="aspectFill" />
+            <view class="bar-action" catchtap="likePhoto" aria-role="button" aria-label="{{item.liked ? '已赞' : '点赞这张照片'}}">
+              <like-heart liked="{{item.liked}}" size="48" />
+              <!-- 还没人赞时显示「赞」，不显示 0 -->
+              <text class="bar-action-num">{{item.likes > 0 ? item.likes : '赞'}}</text>
             </view>
-            <text class="pc-score">{{viewer.brief.score}}</text>
           </view>
-          <text class="pc-count" wx:if="{{viewer.brief.photos}}">共 {{viewer.brief.photos}} 张</text>
+          <view class="bar-row">
+            <!-- 拍摄者和时间，同榜单卡片的「署名 日期」 -->
+            <view class="cat-line">
+              <text class="cat-by" wx:if="{{item.by}}">{{item.by}}</text>
+              <text class="cat-time" wx:if="{{item.time}}">{{item.time}}</text>
+            </view>
+            <view class="bar-action" catchtap="openMore" aria-role="button" aria-label="更多">
+              <text class="iconfont icon-dots"></text>
+            </view>
+          </view>
         </view>
-        <text class="pc-note" wx:else>这张照片还没挂到猫咪档案上</text>
+      </block>
+    </swiper-item>
+    <swiper-item wx:if="{{noMore}}">
+      <view class="reels-end">
+        <text>都在这里了</text>
+        <view class="reels-again" bindtap="reload" aria-role="button">再刷一遍</view>
       </view>
-    </view>
+    </swiper-item>
+  </swiper>
 
-    <view slot="footer" class="pc-actions">
-      <view class="pc-like {{viewer.liked ? 'on' : ''}}" hover-class="pc-hover" hover-stay-time="80" bindtap="likePhoto" aria-role="button" aria-label="{{viewer.liked ? '已赞' : '点赞这张照片'}}">
-        <text class="iconfont {{viewer.liked ? 'icon-thumb-up-filled' : 'icon-thumb-up'}}"></text>
-        <text class="pc-like-num" wx:if="{{viewer.likes > 0}}">{{viewer.likes}}</text>
-      </view>
-      <view class="pc-go" hover-class="pc-hover" hover-stay-time="80" wx:if="{{viewer.brief.cat_id}}" bindtap="toCatDetail">进猫咪主页</view>
-      <view class="pc-go ghost" hover-class="pc-hover" hover-stay-time="80" wx:else bindtap="closeViewer">关闭</view>
+  <!-- 第一次进来提示一次可以上下滑：屏幕中间一只手往上推两下、上箭头跟着亮，一滑就收起 -->
+  <view wx:if="{{hint}}" class="swipe-hint {{hint}}" aria-hidden="true">
+    <text class="iconfont icon-chevrons-up swipe-hint-up"></text>
+    <text class="iconfont icon-hand-finger swipe-hint-hand"></text>
+    <text class="iconfont icon-chevrons-down swipe-hint-down"></text>
+  </view>
+
+  <view class="reels-state" wx:if="{{loading && !slides.length}}">加载中…</view>
+  <view class="reels-state" wx:elif="{{!slides.length}}">
+    <text class="iconfont icon-photo reels-state-icon"></text>
+    <text>还没有照片</text>
+  </view>
+
+  <!-- 顶栏：返回 + 标题，和右边胶囊同一行 -->
+  <view class="reels-top" style="top: {{chrome.top}}px; height: {{chrome.size}}px;">
+    <view class="reels-back" style="left: {{chrome.left}}px; width: {{chrome.size}}px; height: {{chrome.size}}px;" bindtap="goBack" aria-role="button" aria-label="返回">
+      <text class="iconfont icon-chevron-left"></text>
     </view>
-  </popup>
+    <text class="reels-title">喵影</text>
+  </view>
+
+</view>
+
+<!-- 「分享喵ID」卡片，同猫详情页看大图。画布只用来画图，放到屏幕外，画好后弹系统的分享面板 -->
+<view class="poster-host" aria-hidden="true">
+  <poster id="posterComponent" cat="{{poster.cat}}" coverImg="{{poster.img}}"></poster>
 </view>
