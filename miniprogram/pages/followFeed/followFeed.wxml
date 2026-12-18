@@ -11,7 +11,7 @@
     <view class="form-button compact rec-btn {{item.followed ? 'done' : 'primary'}}"
       catchtap="followFromRecommend" data-catid="{{item._id}}" data-index="{{index}}"
       aria-role="button" aria-label="{{item.followed ? '已关注' + item.name + '，点按取消关注' : '关注' + item.name}}">
-      <text wx:if="{{!item.followed}}" class="iconfont icon-heart"></text>{{item.followed ? '已关注' : '关注'}}
+      <text wx:if="{{!item.followed}}" class="iconfont icon-plus"></text>{{item.followed ? '已关注' : '关注'}}
     </view>
   </view>
 </template>

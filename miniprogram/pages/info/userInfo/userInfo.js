@@ -50,7 +50,7 @@ Page({
             btnAble: false,
           }, {
             label:"信息反馈",
-            icon:"icon-message-dots",
+            icon:"icon-message-report",
             action:"/pages/info/feedback/feedback",
             btnAble: false,
           },

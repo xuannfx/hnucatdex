@@ -54,7 +54,7 @@
         <text> {{cat.comment_count || 0}}</text>
       </view>
       <view class='count comment' bindtap="showPopTip" data-tip="粉丝量">
-        <view class='iconfont icon-heart'></view>
+        <view class='iconfont icon-user-heart'></view>
         <text> {{cat.follow_count || 0}}</text>
       </view>
     </view>
