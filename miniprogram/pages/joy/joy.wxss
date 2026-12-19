@@ -1,5 +1,6 @@
 @import "/pages/public/wxss/iconfont.wxss";
 @import "/pages/public/wxss/card.wxss";
+@import "/pages/public/wxss/pressRow.wxss";
 
 .park-page {
   box-sizing: border-box;
@@ -154,28 +155,18 @@
   background-color: var(--color-text-inverse);
 }
 
-/* 公告：一张卡片，一到两行；按下只换底色（宽行缩放会晃） */
-.news-group {
-  padding: 0;
-  overflow: hidden;
-}
-
+/* 公告：一张卡片，一到两行；按下态和卡片上下边距用公共 press-row / press-list */
 .news-row {
   display: flex;
   align-items: center;
   gap: var(--space-md);
-  padding: var(--space-md) var(--space-lg);
-  transition: background-color var(--duration-fast) ease;
-}
-
-.news-row-hover {
-  background-color: var(--color-press);
-  transition-duration: 0ms;
+  padding-top: var(--space-md);
+  padding-bottom: var(--space-md);
 }
 
 /* 第二行：文字和上一行的标题对齐（让出铃铛的宽度），分隔线也从文字处开始 */
 .news-row-sub {
-  padding-left: calc(var(--space-lg) + 40rpx + var(--space-md));
+  padding-left: calc(var(--space-sm) + 40rpx + var(--space-md));
   position: relative;
 }
 
@@ -183,8 +174,8 @@
   content: "";
   position: absolute;
   top: 0;
-  right: 0;
-  left: calc(var(--space-lg) + 40rpx + var(--space-md));
+  right: var(--space-sm);
+  left: calc(var(--space-sm) + 40rpx + var(--space-md));
   border-top: 1rpx solid var(--color-gray-normal);
 }
 

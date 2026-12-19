@@ -12,3 +12,17 @@
   background-color: var(--color-press);
   transition-duration: 0ms;
 }
+
+/* 卡片里的 press-row 列表：卡片上/下内边距 = 左右内边距 − 行多出的那圈，最上/最下一行按下的浅底离卡片边才和左右一样远。
+   整张卡片都是行用 press-list；行上方有标题、只有底边贴着行时用 press-list-end。
+   类名叠在卡片类上是为了压过卡片自身的 padding，不依赖 import 顺序。 */
+.content-card.press-list,
+.form-section.press-list {
+  padding-top: var(--space-sm);
+  padding-bottom: var(--space-sm);
+}
+
+.content-card.press-list-end,
+.form-section.press-list-end {
+  padding-bottom: var(--space-sm);
+}

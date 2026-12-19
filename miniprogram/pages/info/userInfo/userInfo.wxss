@@ -1,6 +1,7 @@
 @import "/pages/public/wxss/card.wxss";
 @import "/pages/public/wxss/button.wxss";
 @import "/pages/public/wxss/avatar.wxss";
+@import "/pages/public/wxss/pressRow.wxss";
 
 page {
   display: flex;
@@ -139,10 +140,6 @@ page {
 /* 一些菜单 */
 .menu-container {
   width: 100%;
-
-  overflow: hidden;
-  padding: 0;
-
 }
 .type-separator {
   height: 1rpx;
@@ -154,7 +151,6 @@ page {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-sm) var(--space-lg);
   position: relative;
   min-height: 88rpx;
   box-sizing: border-box;
@@ -333,24 +329,6 @@ page {
   text-align: center;
 }
 
-.menu-item { z-index: 0; }
-/* 按下：行内缩进一圈的圆角浅底，不贴卡片边，避免整行变成页面底色、像卡片被切开 */
-.menu-item::before {
-  content: "";
-  position: absolute;
-  top: 4rpx;
-  bottom: 4rpx;
-  left: var(--space-sm);
-  right: var(--space-sm);
-  z-index: -1;
-  border-radius: var(--radius-lg);
-  background-color: transparent;
-  transition: background-color var(--duration-fast) ease;
-}
-.menu-item:active::before {
-  background-color: var(--color-press);
-  transition-duration: 0ms;
-}
 .right-arrow .iconfont { font-size: 28rpx; color: var(--color-gray-max); }
 
 /* 没有头像的人：昵称字头，没有昵称是人形剪影（颜色见 public/wxss/avatar.wxss） */

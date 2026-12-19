@@ -44,8 +44,8 @@
   <view class="section-title park-heading">公告</view>
   <!-- 公告区是一张卡片：有弹窗公告时它占第一行（首页弹窗关掉后从这里还能找回），下面一行进全部公告。
        两行同属一组，铃铛只出现在第一行，避免两行长得一模一样 -->
-  <view class="content-card news-group">
-    <view wx:if="{{pinnedNews}}" class="news-row" hover-class="news-row-hover" hover-stay-time="0"
+  <view class="content-card press-list">
+    <view wx:if="{{pinnedNews}}" class="news-row press-row" hover-class="press-row-hover" hover-stay-time="0"
       bindtap="goNewsDetail" data-id="{{pinnedNews._id}}" aria-role="button" aria-label="公告：{{pinnedNews.title}}">
       <text class="iconfont icon-bell news-entry-icon"></text>
       <view class="news-entry-text">
@@ -54,7 +54,7 @@
       </view>
       <text class="iconfont icon-chevron-right row-chevron"></text>
     </view>
-    <view class="news-row {{pinnedNews ? 'news-row-sub' : ''}}" hover-class="news-row-hover" hover-stay-time="0"
+    <view class="news-row press-row {{pinnedNews ? 'news-row-sub' : ''}}" hover-class="press-row-hover" hover-stay-time="0"
       bindtap="goNewsList" aria-role="button" aria-label="全部公告">
       <text wx:if="{{!pinnedNews}}" class="iconfont icon-bell news-entry-icon"></text>
       <view class="news-entry-text">
