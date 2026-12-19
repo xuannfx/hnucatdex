@@ -1,0 +1,48 @@
+// 排行、准备页和结算共用相同的精度和单位。
+// 一分钟以内精确到百分秒（排名按百分秒比）；超过一分钟写 m:ss，和对局时顶部的用时一致
+function time(ms) {
+  var cs = Math.round(ms / 10);
+  if (cs < 6000) return Math.floor(cs / 100) + '.' + (cs % 100 < 10 ? '0' : '') + (cs % 100) + ' 秒';
+  var s = Math.floor(cs / 100);
+  var sec = s % 60;
+  return Math.floor(s / 60) + ':' + (sec < 10 ? '0' : '') + sec;
+}
+
+function value(mode, row, final) {
+  if (!row || !row.ms) return '';
+  if (mode === 'sprint') return row.correct + '/10';
+  if (mode === 'challenge') return row.correct + ' 题';
+  if (row.failed) return 'Lv.' + row.top;
+  return row.moves + (mode.indexOf('memory') === 0 ? ' 轮' : ' 步');
+}
+
+function meta(mode, row, final) {
+  if (!row || !row.ms) return '';
+  var t = time(row.ms);
+  if (row.failed) return row.moves + ' 步 · ' + t + ' · 差 ' + (row.target - row.top) + ' 级';
+  if (mode === 'challenge' || mode === 'sprint') {
+    if (!final) return mode === 'sprint' ? t : '连对 ' + row.maxStreak + ' · ' + t;
+    return t + ' · 最长连对 ' + row.maxStreak + ' 题';
+  }
+  if (!final || mode.indexOf('puzzle') === 0) return t;
+  if (row.maxCombo) return t + ' · 最长连对 ' + row.maxCombo + ' 对';
+  return '合出 Lv.' + row.top + ' · ' + t;
+}
+
+function gap(mode, diff, improved) {
+  if (!diff) return '';
+  var n = diff.value;
+  var prefix = improved ? '' : '距上一名 ';
+  if (diff.field === 'ms') return (improved ? '快了 ' : prefix) + time(n);
+  if (diff.field === 'correct') return (improved ? '多对 ' : prefix) + n + ' 题';
+  if (diff.field === 'maxStreak') return (improved ? '多连对 ' : '连对差 ') + n + ' 题';
+  if (mode.indexOf('memory') === 0) return (improved ? '少翻 ' : prefix) + n + ' 轮';
+  return (improved ? '少用 ' : prefix) + n + ' 步';
+}
+
+function rankText(mode, rank) {
+  if (!rank) return '';
+  return '第 ' + rank.rank + ' 名' + (rank.gap ? ' · ' + gap(mode, rank.gap, false) : '');
+}
+
+module.exports = { value: value, meta: meta, gap: gap, rankText: rankText };

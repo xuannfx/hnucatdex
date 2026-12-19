@@ -1,289 +1,384 @@
-// 小游戏成绩记录（猜猜我是谁 / 猫咪拼图 / 记忆翻牌 / 合成咪）
-//
-// 每打完一局就插一条记录，不覆盖、不聚合。榜单在读取时用 aggregate 现算，
-// 这样「单局最高」和「跨游戏总得分」都出自同一份原始数据，总得分不落库。
-//
-// 各模式单局满分统一为 1000，跨游戏可以相加；难度差异体现在拿满分的难易上。
-//
-// 身份只认服务端解析出的 ctx.openid，前端传来的昵称头像不采信，统一从 user 集合读。
-// 这个动作公开可读；写成绩要求已登录。
-//
-// 表：game_record，一局一条。字段
-//   openid    微信 openid
-//   mode      模式键（见 MODES）
-//   score     本局得分，0~1000
-//   rounds    本局步数 / 翻牌次数 / 题数
-//   correct   本局答对数（只有猜猫有意义）
-//   seconds   本局用时，秒，两位小数
-//   createdAt 本局结束时间
-//   nickname / avatarUrl  写入时的用户资料快照，供榜单直接展示
-//
-// 建议在控制台给 game_record 建复合索引 { mode: 1, score: -1 }，聚合前的 $match + $sort 能走索引。
+// 各玩法只读取对应版本成绩。game_best 每人每档一条，按 sort1/2/3 升序。
+// 建议索引 {rulesVersion:1,mode:1,sort1:1,sort2:1,sort3:1,at:1}、{openid:1,rulesVersion:1}。
+const R = require('./gameRules.js')
 
-const RECORD_COLLECTION = 'game_record'
-const FULL_SCORE = 1000
+const SESSION = 'game_session'
+const RECORD = 'game_record'
+const BEST = 'game_best'
 const LIMIT = 50
-// 拼图按难度分档计分：puzzle3 / puzzle4 / puzzle5；
-// 记忆翻牌按对数分档：memory6 / memory8 / memory12；
-// 合成咪按目标等级分档：merge5 / merge8 / merge10。共用同一张表。
-const MODES = {
-  sprint: true,
-  challenge: true,
-  puzzle3: true,
-  puzzle4: true,
-  puzzle5: true,
-  memory6: true,
-  memory8: true,
-  memory12: true,
-  merge5: true,
-  merge8: true,
-  merge10: true,
+const SESSION_TTL = 2 * 3600 * 1000 // 开局两小时内交卷有效（合成 Lv.10 是长局）
+const SUBMIT_GAP = 5000             // 同一人两次交卷至少间隔 5 秒
+const DAILY_MAX = 200               // 同一人每天最多计 200 局
+// 跨模式读取个人纪录和统计交卷频率时，共用同一组有效版本。
+const currentModes = Object.keys(R.MODES).map(mode => ({ mode, rulesVersion: R.versionFor(mode) }))
+const validMode = mode => typeof mode === 'string' && Object.prototype.hasOwnProperty.call(R.MODES, mode)
+const changed = r => r && (r.modifiedCount || r.nModified || r.updated)
+
+async function ensure(ctx, name) {
+  try { await ctx.cloud.db.createCollection(name) } catch (e) { /* 已存在 */ }
 }
 
-async function ensureCollection(ctx) {
-  try {
-    await ctx.cloud.db.createCollection(RECORD_COLLECTION)
-  } catch (e) {
-    // 集合已存在时 SDK 会报错，忽略即可
-  }
-}
-
-function displayName(openid, userInfo) {
-  const nick = userInfo && typeof userInfo.nickName === 'string' ? userInfo.nickName.trim() : ''
-  if (nick) return nick.slice(0, 20)
-  return '猫友' + String(openid || '').slice(-4)
+function displayName(openid, info) {
+  const nick = info && typeof info.nickName === 'string' ? info.nickName.trim() : ''
+  return nick ? nick.slice(0, 20) : '猫友' + String(openid || '').slice(-4)
 }
 
 async function profileOf(ctx, openid) {
   try {
-    const { result } = await ctx.cloud.db.collection('user').findOne(
-      { openid },
-      { projection: { userInfo: 1 } }
-    )
+    const { result } = await ctx.cloud.db.collection('user').findOne({ openid }, { projection: { userInfo: 1 } })
     const info = result && result.userInfo
-    return {
-      nickname: displayName(openid, info),
-      avatarUrl: (info && typeof info.avatarUrl === 'string') ? info.avatarUrl : '',
-    }
+    return { nickname: displayName(openid, info), avatarUrl: (info && typeof info.avatarUrl === 'string') ? info.avatarUrl : '' }
   } catch (e) {
     return { nickname: displayName(openid, null), avatarUrl: '' }
   }
 }
 
-// 本局是不是这个人这个模式的最好一局：先比分数，同分比步数，再同分比用时
-function betterThan(score, rounds, seconds, prev) {
-  if (!prev) return true
-  if (score !== prev.score) return score > prev.score
-  if (rounds !== prev.rounds) return rounds < prev.rounds
-  return seconds > 0 && (prev.seconds <= 0 || seconds < prev.seconds)
+function catName(cat) {
+  const name = cat && typeof cat.name === 'string' ? cat.name.trim() : ''
+  if (name) return name
+  const nick = cat && cat.nickname
+  if (typeof nick === 'string') return nick.split(/[、,，]/)[0].trim()
+  if (Array.isArray(nick) && nick.length) return String(nick[0]).trim()
+  return ''
+}
+
+function pick(rand, list) {
+  return list[Math.floor(rand() * list.length)]
+}
+
+// ---------- 猜猫出题 ----------
+// 题库：有名字、有可用照片的猫（同名只留一只）。campus 为空表示全部校区。
+async function guessPool(ctx, campus) {
+  const db = ctx.cloud.db
+  const query = { deleted: { $ne: 1 } }
+  if (campus) query.campus = campus
+  const cats = []
+  for (let skip = 0; skip < 5000; skip += 1000) {
+    const { result } = await db.collection('cat').find(query, {
+      projection: { _id: 1, name: 1, nickname: 1, campus: 1, colour: 1, to_star: 1, missing: 1 },
+      limit: 1000,
+      skip,
+    })
+    cats.push(...(result || []))
+    if (!result || result.length < 1000) break
+  }
+  const { result: withPhoto } = await db.collection('photo').aggregate([
+    { $match: { verified: true } },
+    { $group: { _id: '$cat_id', n: { $sum: 1 } } },
+  ])
+  const hasPhoto = new Set((withPhoto || []).map((row) => row._id))
+  const byName = new Map()
+  cats.forEach((cat) => {
+    const name = catName(cat)
+    if (name && hasPhoto.has(cat._id) && !byName.has(name)) {
+      byName.set(name, { _id: cat._id, name, campus: cat.campus || '', colour: cat.colour || '', toStar: !!cat.to_star, missing: !!cat.missing })
+    }
+  })
+  return Array.from(byName.values())
+}
+
+// 每题的照片：这只猫的可用照片里随机一张
+async function randomPhotos(ctx, rand, catIds, previous) {
+  const { result } = await ctx.cloud.db.collection('photo').find(
+    { cat_id: { $in: catIds }, verified: true },
+    { projection: { cat_id: 1, photo_compressed: 1, photo_id: 1 }, limit: 5000 }
+  )
+  const byCat = new Map()
+  ;(result || []).forEach((p) => {
+    const c = p.photo_compressed === 'deleted' ? '' : (p.photo_compressed || '')
+    const o = p.photo_id === 'deleted' ? '' : (p.photo_id || '')
+    const path = c || o
+    if (!path) return
+    if (!byCat.has(p.cat_id)) byCat.set(p.cat_id, [])
+    byCat.get(p.cat_id).push(path)
+  })
+  const out = {}
+  catIds.forEach((id) => {
+    const list = byCat.get(id)
+    if (!list || !list.length) return
+    const fresh = list.filter(path => path !== previous.get(id))
+    const photo = pick(rand, fresh.length ? fresh : list)
+    previous.set(id, photo)
+    out[id] = photo
+  })
+  return out
+}
+
+// 按轮洗牌，分批取图。仅发当前题的选项，下一张照片可预加载。
+async function refill(ctx, session) {
+  const pool = await guessPool(ctx, session.campus)
+  if (pool.length < 4) return false
+  const rand = R.rng(R.newSeed())
+  const byId = new Map(pool.map(c => [c._id, c]))
+  let remaining = (session.remaining || []).filter(id => byId.has(id))
+  const previous = new Map(session.previous || [])
+  const queue = []
+  let last = session.lastCat
+  // 小题库也能生成完整的十题，失效照片不进入队列。
+  for (let pass = 0; queue.length < 10 && pass < 12; pass++) {
+    if (!remaining.length) {
+      remaining = R.shuffleWith(rand, Array.from(byId.keys()))
+      if (remaining[0] === last) remaining.push(remaining.shift())
+    }
+    const ids = remaining.splice(0, 10 - queue.length)
+    const photos = await randomPhotos(ctx, rand, ids, previous)
+    for (const id of ids) {
+      if (!photos[id]) continue
+      const cat = byId.get(id)
+      const others = R.shuffleWith(rand, pool.filter(c => c._id !== id))
+      const same = others.filter(c => cat.colour && cat.colour === c.colour)
+      const local = same.filter(c => c.campus === cat.campus)
+      const option = c => ({ _id: c._id, name: c.name })
+      queue.push({
+        answer: id, name: cat.name, colour: cat.colour, photo: photos[id],
+        note: cat.toStar ? 'star' : (cat.missing ? 'missing' : ''),
+        choices: [others, same.slice(0, 1), same, local.concat(same)].map(group => {
+          const picks = Array.from(new Set(group.concat(others))).slice(0, 3)
+          return R.shuffleWith(rand, [cat].concat(picks)).map(option)
+        }),
+      })
+      last = id
+    }
+  }
+  Object.assign(session, { queue, remaining, previous: Array.from(previous), lastCat: last })
+  return queue.length === 10
+}
+
+function question(session) {
+  const q = session.queue[0]
+  const { stage, limitMs } = R.guessStage(session.mode, session.correct)
+  return { photo: q.photo, options: q.choices[stage], limitMs, nextPhoto: session.queue[1]?.photo || '' }
+}
+
+async function start(ctx) {
+  const openid = ctx.openid
+  if (!openid) return { ok: false, needLogin: true }
+  const { mode, photoId, replace } = ctx.args
+  if (!validMode(mode)) return { ok: false, errMsg: 'invalid mode' }
+  await ensure(ctx, SESSION)
+  const col = ctx.cloud.db.collection(SESSION)
+  const game = R.MODES[mode].game
+  const rulesVersion = R.versionFor(mode)
+  const doc = { rulesVersion, openid, mode, seed: R.newSeed(), used: false }
+  if (game === 'guess') {
+    doc.campus = typeof ctx.args.campus === 'string' ? ctx.args.campus.slice(0, 20) : ''
+    doc.practice = !!doc.campus
+    if (mode === 'challenge') {
+      doc.lives = R.MODES.challenge.lives
+      doc.streak = 0
+    }
+    doc.answers = []
+    doc.correct = 0
+    doc.index = 0
+    if (!await refill(ctx, doc)) return { ok: false, errMsg: 'not enough cats' }
+  }
+  if (game === 'puzzle') {
+    if (typeof photoId !== 'string' || !photoId) return { ok: false, errMsg: 'bad photo' }
+    const { result } = await ctx.cloud.db.collection('photo').findOne({
+      verified: true, best: true, $or: [{ photo_compressed: photoId }, { photo_id: photoId }],
+    }, { projection: { _id: 1 } })
+    if (!result) return { ok: false, errMsg: 'bad photo' }
+    doc.photoId = photoId
+    if (replace) {
+      const old = await col.updateOne({ _id: String(replace), rulesVersion, openid, mode, used: false }, { $set: { used: true } })
+      if (!changed(old)) return { ok: false, errMsg: 'bad session' }
+    }
+  }
+  doc.startedAt = Date.now()
+  if (game === 'guess') doc.lastAt = doc.startedAt
+  const { _id } = await col.insertOne(doc)
+  const base = { ok: true, sessionId: _id, practice: !!doc.practice, ttl: SESSION_TTL, rulesVersion }
+  return game === 'guess' ? { ...base, question: question(doc) } : { ...base, seed: doc.seed }
+}
+
+function guessOver(s) {
+  return s.mode === 'challenge' ? s.lives === 0 : s.index >= R.MODES.sprint.questions
+}
+
+async function answer(ctx) {
+  const { openid, args } = ctx
+  if (!openid) return { ok: false, needLogin: true }
+  const col = ctx.cloud.db.collection(SESSION)
+  if (!Number.isInteger(args.index)) return { ok: false, errMsg: 'bad index' }
+  const where = { _id: String(args.sessionId), openid, used: false, index: args.index }
+  const { result: s } = await col.findOne(where)
+  const now = Date.now()
+  if (!s || !s.queue || s.rulesVersion !== R.versionFor(s.mode) || guessOver(s) || now - s.startedAt > SESSION_TTL) return { ok: false, errMsg: 'bad session' }
+  const { options, limitMs } = question(s)
+  const q = s.queue.shift()
+  const ms = Math.round(args.ms)
+  const elapsed = now - s.lastAt
+  if (typeof args.ms !== 'number' || !Number.isFinite(ms) || ms < 0 || ms > elapsed + 2000 ||
+      (args.pick !== null && !options.some(o => o._id === args.pick))) return { ok: false, errMsg: 'bad answer' }
+  const correct = ms >= R.MIN_OP_MS.guess && ms < limitMs && args.pick === q.answer
+  const record = { correct, ms: correct ? ms : limitMs }
+  s.correct += correct ? 1 : 0
+  s.index++
+  const patch = { index: s.index, correct: s.correct, practice: s.practice || !!args.interrupted || elapsed - ms > 12000 }
+  if (s.mode === 'challenge') {
+    patch.streak = correct ? s.streak + 1 : 0
+    patch.lives = R.challengeLives(s.lives, patch.streak)
+    s.lives = patch.lives
+  }
+  const over = guessOver(s)
+  if (!over && !s.queue.length) {
+    if (!await refill(ctx, s)) return { ok: false, errMsg: 'not enough cats' }
+    Object.assign(patch, { remaining: s.remaining, previous: s.previous, lastCat: s.lastCat })
+  }
+  patch.queue = s.queue
+  patch.lastAt = Date.now()
+  const done = await col.updateOne(where, { $push: { answers: record }, $set: patch })
+  if (!changed(done)) return { ok: false, errMsg: 'conflict' }
+  return {
+    ok: true, correct, answer: q.answer, name: q.name, colour: q.colour, note: q.note,
+    over, lives: patch.lives, ms: record.ms, next: over ? null : question(s), practice: patch.practice,
+  }
+}
+
+// ---------- 交卷 ----------
+async function rateLimited(ctx, openid) {
+  const col = ctx.cloud.db.collection(RECORD)
+  const { result: last } = await col.findOne({ openid, $or: currentModes }, { sort: { createdAt: -1 }, projection: { createdAt: 1 } })
+  const lastAt = last && last.createdAt ? new Date(last.createdAt).getTime() : 0
+  if (Date.now() - lastAt < SUBMIT_GAP) return 'too fast'
+  const day = new Date()
+  day.setHours(0, 0, 0, 0)
+  const { result: today } = await col.count({ openid, $or: currentModes, createdAt: { $gte: day } })
+  if (today >= DAILY_MAX) return 'daily limit'
+  return ''
+}
+
+function judge(session, args, serverMs) {
+  const conf = R.MODES[session.mode]
+  const ms = Math.round(Number(args.ms) || 0)
+  let res
+  if (conf.game === 'puzzle') {
+    if (args.photoId !== session.photoId) return { ok: false, reason: 'bad photo' }
+    res = R.replayPuzzle(session.seed, conf.n, args.swaps)
+  } else if (conf.game === 'memory') {
+    res = R.replayMemory(session.seed, conf.pairs, args.flips)
+  } else if (conf.game === 'merge') {
+    if (typeof args.dirs !== 'string' || args.dirs.length * R.MIN_OP_MS.merge > ms + 1000) return { ok: false, reason: 'bad actions' }
+    res = R.replayMerge(session.seed, args.dirs)
+  } else {
+    if (!guessOver(session)) return { ok: false, reason: 'not over' }
+    return { ok: true, ...R.guessResult(session.mode, session.answers) }
+  }
+  if (!res.ok) return res
+  if (!R.timeOk(conf.game, ms, serverMs, res.moves)) return { ok: false, reason: 'bad time' }
+  res.ms = ms
+  return res
+}
+
+// 与共享规则使用相同的字典序。达成时间只用于稳定列表顺序。
+async function rankOf(ctx, mode, row) {
+  const { sort1, sort2, sort3 } = row
+  const higher = { rulesVersion: R.versionFor(mode), mode, $or: [
+    { sort1: { $lt: sort1 } },
+    { sort1, sort2: { $lt: sort2 } },
+    { sort1, sort2, sort3: { $lt: sort3 } },
+  ] }
+  const col = ctx.cloud.db.collection(BEST)
+  const { result: count } = await col.count(higher)
+  if (!count) return { rank: 1, gap: null }
+  const { result: next } = await col.findOne(higher, { sort: { sort1: -1, sort2: -1, sort3: -1 } })
+  return { rank: count + 1, gap: next && R.resultGap(mode, row, next) }
+}
+
+// 首次用确定的 _id 插入。并发交卷时只替换刚才读到的成绩。
+async function saveBest(ctx, mode, result) {
+  const col = ctx.cloud.db.collection(BEST)
+  const openid = ctx.openid
+  const rulesVersion = R.versionFor(mode)
+  const _id = 'v' + rulesVersion + '_' + mode + '_' + openid
+  const keys = R.sortKeys(mode, result)
+  let profile
+  for (;;) {
+    const { result: prev } = await col.findOne({ _id })
+    const improvement = prev && R.resultGap(mode, result, prev)
+    if (prev && !improvement?.better) return { best: prev, isNew: false, tied: !improvement }
+    if (!profile) profile = await profileOf(ctx, openid)
+    const data = { ...result, ...keys, ...profile, openid, mode, rulesVersion, at: new Date() }
+    if (!prev) {
+      try {
+        await col.insertOne({ _id, ...data })
+      } catch (e) {
+        if (!(await col.findOne({ _id })).result) throw e
+        continue
+      }
+    } else {
+      const updated = await col.updateOne({ _id, ...R.sortKeys(mode, prev) }, { $set: data })
+      if (!changed(updated)) continue
+    }
+    return { best: data, isNew: true, isFirst: !prev, improvement }
+  }
 }
 
 async function submit(ctx) {
   const openid = ctx.openid
   if (!openid) return { ok: false, errMsg: 'not login', needLogin: true }
+  const receivedAt = Date.now()
+  const sessions = ctx.cloud.db.collection(SESSION)
+  const { result: session } = await sessions.findOne({ _id: String(ctx.args.sessionId || '') })
+  if (!session || !validMode(session.mode) || session.rulesVersion !== R.versionFor(session.mode) || session.openid !== openid || session.used) return { ok: false, errMsg: 'bad session' }
+  const serverMs = receivedAt - session.startedAt
+  if (serverMs > SESSION_TTL) return { ok: false, errMsg: 'expired' }
 
-  const mode = String(ctx.args.mode || '')
-  if (!MODES[mode]) return { ok: false, errMsg: 'invalid mode' }
+  const res = judge(session, ctx.args, serverMs)
+  if (!res.ok) return { ok: false, errMsg: 'rejected', reason: res.reason }
 
-  const score = Math.round(Number(ctx.args.score) || 0)
-  if (!(score > 0) || score > FULL_SCORE) return { ok: false, errMsg: 'invalid score' }
-  // rounds 统一表示本局步数 / 翻牌次数 / 题数，最高 2000 足够覆盖长局
-  const rounds = Math.max(1, Math.min(2000, Math.round(Number(ctx.args.rounds) || 0)))
-  const correct = Math.max(0, Math.min(rounds, Math.round(Number(ctx.args.correct) || 0)))
-  const seconds = Math.max(0, Math.min(3600, Math.round((Number(ctx.args.seconds) || 0) * 100) / 100))
+  // 先把会话标成已用，防止同一局交两次
+  const claim = await sessions.updateOne({ _id: session._id, used: false }, { $set: { used: true, submittedAt: Date.now() } })
+  if (!changed(claim)) return { ok: false, errMsg: 'bad session' }
 
-  await ensureCollection(ctx)
-  const col = ctx.cloud.db.collection(RECORD_COLLECTION)
-
-  // 写入前的家底：场次、累计分，以及现行最好一局（排序后取第一条）
-  const { result: grouped } = await col.aggregate([
-    { $match: { openid, mode } },
-    { $sort: { score: -1, rounds: 1, seconds: 1, createdAt: 1 } },
-    {
-      $group: {
-        _id: null,
-        plays: { $sum: 1 },
-        totalScore: { $sum: '$score' },
-        score: { $first: '$score' },
-        rounds: { $first: '$rounds' },
-        seconds: { $first: '$seconds' },
-        correct: { $first: '$correct' },
-        createdAt: { $first: '$createdAt' },
-      },
-    },
-  ])
-  const prev = grouped && grouped[0]
-
-  const profile = await profileOf(ctx, openid)
-  const now = new Date()
-  await col.insertOne({
-    openid,
-    mode,
-    score,
-    rounds,
-    correct,
-    seconds,
-    createdAt: now,
-    nickname: profile.nickname,
-    avatarUrl: profile.avatarUrl,
-  })
-
-  const isNew = betterThan(score, rounds, seconds, prev)
-  const bestRow = isNew
-    ? { score, rounds, seconds, correct }
-    : {
-      score: prev.score,
-      rounds: prev.rounds,
-      seconds: prev.seconds,
-      correct: prev.correct,
-    }
-
-  return {
-    ok: true,
-    isNew,
-    best: {
-      score: Number(bestRow.score) || 0,
-      rounds: Number(bestRow.rounds) || 0,
-      seconds: Number(bestRow.seconds) || 0,
-      correct: Number(bestRow.correct) || 0,
-    },
-    plays: (prev ? Number(prev.plays) || 0 : 0) + 1,
-    totalScore: (prev ? Number(prev.totalScore) || 0 : 0) + score,
-  }
+  const mode = session.mode
+  delete res.ok
+  res.stars = R.stars(mode, res)
+  const reply = { ok: true, result: res, practice: !!session.practice, isNew: false, rank: null }
+  if (session.practice) return reply
+  await Promise.all([ensure(ctx, RECORD), ensure(ctx, BEST)])
+  const limited = await rateLimited(ctx, openid)
+  if (limited) return { ...reply, limited }
+  await ctx.cloud.db.collection(RECORD).insertOne({ openid, mode, rulesVersion: session.rulesVersion, ...res, createdAt: new Date() })
+  const saved = await saveBest(ctx, mode, res)
+  return { ...reply, ...saved, rank: await rankOf(ctx, mode, saved.best) }
 }
 
 async function ranks(ctx) {
-  const mode = String(ctx.args.mode || '')
-  if (!MODES[mode]) return { ok: false, errMsg: 'invalid mode' }
-
-  await ensureCollection(ctx)
-  const col = ctx.cloud.db.collection(RECORD_COLLECTION)
-
-  // 一次聚合拿到「每人每模式的最好一局」：先按分数高、步数少、用时短、先到排好，
-  // 再按 (openid, mode) 分组取第一条。分组数是「人数 × 模式数」，很小。
-  // 单模式最高榜和跨游戏总得分榜都从这份结果里算，总得分不落库。
-  const { result: grouped } = await col.aggregate([
-    { $match: { mode: { $in: Object.keys(MODES) } } },
-    { $sort: { score: -1, rounds: 1, seconds: 1, createdAt: 1 } },
-    {
-      $group: {
-        _id: { openid: '$openid', mode: '$mode' },
-        value: { $first: '$score' },
-        rounds: { $first: '$rounds' },
-        seconds: { $first: '$seconds' },
-        nickname: { $first: '$nickname' },
-        avatarUrl: { $first: '$avatarUrl' },
-        createdAt: { $first: '$createdAt' },
-      },
-    },
-  ])
-
-  const perMode = (grouped || []).map((row) => ({
-    openid: row._id.openid,
-    mode: row._id.mode,
-    nickname: row.nickname || displayName(row._id.openid, null),
-    avatarUrl: row.avatarUrl || '',
-    value: Number(row.value) || 0,
-    rounds: Number(row.rounds) || 0,
-    seconds: Number(row.seconds) || 0,
-    // 聚合把 Date 序列化成 ISO 字符串，这里统一转成毫秒，只用于同分兜底排序
-    createdAt: row.createdAt instanceof Date
-      ? row.createdAt.getTime()
-      : (Date.parse(row.createdAt) || 0),
-  }))
-
-  // 单局最高榜只看当前模式
-  const bestRows = perMode.filter((row) => row.mode === mode)
-
-  // 总得分：把一个人在各模式的最好一局相加，读取时现算，不写进库
-  const users = new Map()
-  perMode.forEach((row) => {
-    let one = users.get(row.openid)
-    if (!one) {
-      one = {
-        openid: row.openid,
-        nickname: row.nickname,
-        avatarUrl: row.avatarUrl,
-        value: 0,
-        plays: 0,
-        createdAt: row.createdAt,
-      }
-      users.set(row.openid, one)
-    }
-    one.value += row.value
-    one.plays += 1
-    if (!one.nickname) one.nickname = row.nickname
-    if (!one.avatarUrl) one.avatarUrl = row.avatarUrl
-    if (row.createdAt < one.createdAt) one.createdAt = row.createdAt
+  const mode = ctx.args.mode
+  if (!validMode(mode)) return { ok: false, errMsg: 'invalid mode' }
+  await ensure(ctx, BEST)
+  const col = ctx.cloud.db.collection(BEST)
+  const rulesVersion = R.versionFor(mode)
+  const { result: best } = await col.find({ mode, rulesVersion }, {
+    sort: { sort1: 1, sort2: 1, sort3: 1, at: 1, _id: 1 }, limit: LIMIT,
   })
-  const totalRows = Array.from(users.values())
-
-  const ranked = (list, compare) => list.slice().sort(compare).slice(0, LIMIT)
-    .map((item, i) => Object.assign({ rank: i + 1, isMe: item.openid === ctx.openid }, item))
-
-  // 单局最高榜：分数 → 步数 → 用时；总得分榜：总分 → 玩的模式少 → 先到
-  const best = ranked(bestRows, (a, b) => (b.value - a.value) || (a.rounds - b.rounds) || (a.seconds - b.seconds) || (a.createdAt - b.createdAt))
-  const total = ranked(totalRows, (a, b) => (b.value - a.value) || (a.plays - b.plays) || (a.createdAt - b.createdAt))
-
-  // createdAt 只参与排序，不必回传
-  const strip = (item) => {
-    const clean = Object.assign({}, item)
-    delete clean.createdAt
-    return clean
+  best.forEach((row, i) => {
+    row.isMe = row.openid === ctx.openid
+    row.rank = i && !R.resultGap(mode, row, best[i - 1]) ? best[i - 1].rank : i + 1
+  })
+  let mine = null
+  if (ctx.openid) {
+    const { result: row } = await col.findOne({ rulesVersion, mode, openid: ctx.openid })
+    if (row) mine = { ...row, ...await rankOf(ctx, mode, row) }
   }
-
-  // 自己的成绩单独给一份：不在前 50 也拿得到，开始页的「当前最佳」就靠它
-  const mine = bestRows.find((row) => row.openid === ctx.openid)
-
-  return {
-    ok: true,
-    mode,
-    best: best.map(strip),
-    total: total.map(strip),
-    mine: mine ? strip(mine) : null,
-    updatedAt: Date.now(),
-  }
+  return { ok: true, rulesVersion, mode, best, mine }
 }
 
-// 我在各模式的最好一局。猫乐园首页四个游戏卡片用它显示成绩，
-// 只查自己的记录，不跑全表聚合。
 async function myBest(ctx) {
-  const openid = ctx.openid
-  if (!openid) return { ok: true, modes: {} }
-
-  await ensureCollection(ctx)
-  const col = ctx.cloud.db.collection(RECORD_COLLECTION)
-
-  const { result: grouped } = await col.aggregate([
-    { $match: { openid } },
-    { $sort: { score: -1, rounds: 1, seconds: 1, createdAt: 1 } },
-    {
-      $group: {
-        _id: '$mode',
-        score: { $first: '$score' },
-        rounds: { $first: '$rounds' },
-        seconds: { $first: '$seconds' },
-        createdAt: { $first: '$createdAt' },
-      },
-    },
-  ])
-
+  const rulesVersion = R.VERSION
+  if (!ctx.openid) return { ok: true, rulesVersion, modes: {} }
+  await ensure(ctx, BEST)
+  const { result } = await ctx.cloud.db.collection(BEST).find({ $or: currentModes, openid: ctx.openid }, { limit: 50 })
   const modes = {}
-  ;(grouped || []).forEach((row) => {
-    const mode = String(row._id || '')
-    if (!MODES[mode]) return
-    modes[mode] = {
-      score: Number(row.score) || 0,
-      rounds: Number(row.rounds) || 0,
-      seconds: Number(row.seconds) || 0,
-    }
-  })
-
-  return { ok: true, modes }
+  for (const row of result) if (validMode(row.mode)) modes[row.mode] = row
+  return { ok: true, rulesVersion, modes }
 }
 
 module.exports = async (ctx) => {
   const op = String(ctx.args.op || 'ranks')
+  if (op === 'start') return start(ctx)
+  if (op === 'answer') return answer(ctx)
   if (op === 'submit') return submit(ctx)
   if (op === 'ranks') return ranks(ctx)
   if (op === 'myBest') return myBest(ctx)

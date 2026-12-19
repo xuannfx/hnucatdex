@@ -89,16 +89,6 @@
   color: var(--color-text-main);
 }
 
-.game-desc {
-  max-width: 100%;
-  font-size: var(--font-size-caption1);
-  line-height: 1.4;
-  color: var(--color-text-secondary);
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
 .game-best {
   align-self: stretch;
   display: flex;

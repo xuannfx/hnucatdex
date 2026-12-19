@@ -6,19 +6,20 @@ import { showTab, tabBarOnScroll, navTitleOnScroll } from "../../utils/page";
 import { checkCanJoy } from "../../utils/user";
 import { gameOp } from "../../utils/cloudApi";
 
+const R = require("../../utils/gameRules.js");
+
 const app = getApp();
 // 科普分类，顺序与 sciDetail 的 cates、config.science_imgs 一一对应
 const SCI_CATES = ["猫咪救助", "撸猫指南", "猫咪领养", "猫咪喂养", "猫咪健康"];
 // 这么多天内发的公告算「新」，在页面最上面露一条
 const FRESH_NEWS_DAYS = 14;
 
-// 四个小游戏都在 pages/game 分包里，成绩存在云端 game_record。
+// 四个小游戏都在 pages/game 分包里，成绩存在云端 game_best。
 // modes 列出该游戏的全部难度档，取其中最高的一局展示。
 const GAMES = [
   {
     id: "guess",
     title: "猜猜我是谁",
-    desc: text_cfg.game.desc_guess,
     icon: "/pages/public/images/info/btn/guess.svg",
     path: "/pages/game/guess/guess",
     modes: ["sprint", "challenge"],
@@ -26,7 +27,6 @@ const GAMES = [
   {
     id: "puzzle",
     title: "猫咪拼图",
-    desc: text_cfg.game.desc_puzzle,
     icon: "/pages/public/images/info/btn/puzzle.svg",
     path: "/pages/game/puzzle/puzzle",
     modes: ["puzzle3", "puzzle4", "puzzle5"],
@@ -34,7 +34,6 @@ const GAMES = [
   {
     id: "memory",
     title: "记忆翻牌",
-    desc: text_cfg.game.desc_memory,
     icon: "/pages/public/images/info/btn/memory.svg",
     path: "/pages/game/memory/memory",
     modes: ["memory6", "memory8", "memory12"],
@@ -42,23 +41,30 @@ const GAMES = [
   {
     id: "merge",
     title: "合成咪",
-    desc: text_cfg.game.desc_merge,
     icon: "/pages/public/images/info/btn/merge.svg",
     path: "/pages/game/merge/merge",
-    modes: ["merge5", "merge8", "merge10"],
+    modes: ["merge6", "merge8", "merge10"],
   },
 ];
 
 const share_text = text_cfg.app_name + " · 猫乐园";
 
-// 从「各模式最好一局」里挑出这个游戏最高的一条
+// 从最高难度开始找，保留对应的成绩单位。
+// 卡片上的「纪录」：取玩过的最高难度，写成「难度名 · 成绩」，难度名和准备页的选项一致
+const LEVELS = ["轻松", "进阶", "挑战"];
+
 function bestScore(modes, list) {
-  let best = 0;
-  (list || []).forEach((mode) => {
+  for (let i = list.length - 1; i >= 0; i--) {
+    const mode = list[i];
     const row = modes[mode];
-    if (row && row.score > best) best = row.score;
-  });
-  return best;
+    if (!row || row.rulesVersion !== R.versionFor(mode)) continue;
+    if (mode === "challenge") return `闯关 · ${row.correct} 题`;
+    if (mode === "sprint") return `限时 · ${row.correct}/10`;
+    const level = LEVELS[i];
+    if (row.failed) return `${level} · 合到 Lv.${row.top}`;
+    return `${level} · ${row.moves} ${mode.indexOf("memory") === 0 ? "轮" : "步"}`;
+  }
+  return "";
 }
 
 Page({

@@ -18,10 +18,9 @@
       hover-class="pressed" hover-stay-time="0" aria-role="button" aria-label="打开{{item.title}}">
       <image class="game-icon" src="{{item.icon}}"></image>
       <text class="game-title">{{item.title}}</text>
-      <text class="game-desc">{{item.desc}}</text>
       <!-- 最好成绩单独一行，四张卡上下对齐，一眼能比 -->
       <view class="game-best">
-        <block wx:if="{{item.best}}"><text>最好</text><text class="game-best-num">{{item.best}}</text></block>
+        <block wx:if="{{item.best}}"><text>纪录</text><text class="game-best-num">{{item.best}}</text></block>
         <text wx:else>还没玩过</text>
       </view>
     </view>

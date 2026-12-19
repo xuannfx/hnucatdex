@@ -1,0 +1,46 @@
+/* pages/game/components/gameHud —— 对局顶栏（代替导航栏） */
+
+.hud {
+  position: relative;
+  flex-shrink: 0;
+}
+
+/* 退出键：和二级页返回键同款小控件玻璃（见 components/pageNav） */
+.hud-quit {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 1rpx solid var(--glass-border);
+  background-color: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-specular), var(--shadow-hairline);
+  font-size: 36rpx;
+  color: var(--color-black);
+  transition: transform var(--duration-press) var(--ease-out);
+}
+
+.hud-quit {
+  position: absolute;
+}
+
+.hud-quit:active {
+  transform: scale(0.9);
+  transition-duration: 60ms;
+}
+
+/* 游戏名：和二级页导航标题（components/pageNav 的 .pn-title）同位置、同字号字重颜色，一开始就显示 */
+.hud-title {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--color-text-main, #2b211c);
+  font-size: var(--font-size-headline, 30rpx);
+  font-weight: 600;
+}

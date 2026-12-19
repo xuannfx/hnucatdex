@@ -1,0 +1,61 @@
+<wxs module="fmt" src="../shell.wxs" />
+<wxs module="av" src="../../../../utils/avatar.wxs" />
+
+<!-- 单行：名次 / 头像 / 昵称 + 副信息 / 成绩 -->
+<template name="rank-row">
+  <text class="rank-no">{{row.rank || '–'}}</text>
+  <view class="rank-avatar-wrap">
+    <image wx:if="{{row.avatarUrl}}" class="rank-avatar" src="{{row.avatarUrl}}" mode="aspectFill" lazy-load></image>
+    <view wx:elif="{{initial}}" class="rank-avatar user-avatar-initial">{{initial}}</view>
+    <view wx:else class="rank-avatar user-avatar-silhouette"></view>
+    <!-- 前三名头冠：和榜单页同一套图 -->
+    <image wx:if="{{row.rank >= 1 && row.rank <= 3}}" class="rank-medal" mode="aspectFit" src="/pages/public/images/info/rank/{{row.rank}}.png"></image>
+  </view>
+  <view class="rank-main">
+    <view class="rank-name">{{name}}</view>
+    <view wx:if="{{sub}}" class="rank-meta">{{sub}}</view>
+  </view>
+  <text class="rank-value">{{fmt.value(row.mode, row)}}</text>
+</template>
+
+<view class="rank-block">
+  <view class="rank-head">
+    <view class="st-heading rank-title">排行</view>
+  </view>
+
+  <view class="st-card rank-card {{stale ? 'is-stale' : ''}}">
+    <!-- 首次读：三行骨架，高度和真实行一致，读完不跳 -->
+    <block wx:if="{{state === 'loading'}}">
+      <view wx:for="{{3}}" wx:key="*this" class="rank-row rank-skeleton">
+        <view class="rank-no"></view>
+        <view class="rank-avatar"></view>
+        <view class="rank-main"><view class="sk-line"></view></view>
+      </view>
+    </block>
+
+    <view wx:elif="{{state === 'error'}}" class="rank-state pressable" bindtap="onRetry" aria-role="button">
+      <text class="iconfont icon-refresh"></text>
+      <text>没加载出来，点一下重试</text>
+    </view>
+
+    <view wx:elif="{{!rows.length}}" class="rank-state">还没有人上榜</view>
+
+    <block wx:else>
+      <view wx:for="{{rows}}" wx:key="openid" wx:for-item="row" class="rank-row {{row.rank <= 3 ? 'top-' + row.rank : ''}} {{row.isMe ? 'is-me' : ''}}">
+        <template is="rank-row" data="{{row, name: row.nickname, initial: av.user(row.nickname), sub: fmt.meta(row.mode, row)}}" />
+      </view>
+      <view wx:if="{{more > 0}}" class="rank-more press-row" hover-class="press-row-hover" bindtap="onExpand" aria-role="button">
+        <text>展开其余 {{more}} 人</text>
+        <text class="iconfont icon-chevron-down"></text>
+      </view>
+    </block>
+
+    <!-- 我的名次：固定在卡片底部 -->
+    <view wx:if="{{state === 'ok'}}" class="rank-mine">
+      <view wx:if="{{mine}}" class="rank-row is-me">
+        <template is="rank-row" data="{{row: mine, name: '我', initial: av.user(mine.nickname), sub: mine.gap ? fmt.gap(mine.mode, mine.gap, false) : fmt.meta(mine.mode, mine)}}" />
+      </view>
+      <view wx:else class="rank-mine-empty">还没上榜</view>
+    </view>
+  </view>
+</view>

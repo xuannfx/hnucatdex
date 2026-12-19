@@ -1,0 +1,7 @@
+<!-- 对局顶栏：对局时代替导航栏。退出按钮在返回键的位置、同款玻璃；中间是游戏名；对局数字和操作按钮由页面放在棋盘旁边 -->
+<view class="hud" style="height: {{navH}}px;">
+  <view class="hud-quit" style="top: {{capTop}}px; left: {{sideGap}}px; width: {{capH}}px; height: {{capH}}px;" bindtap="onQuit" aria-role="button" aria-label="退出">
+    <text class="iconfont icon-x"></text>
+  </view>
+  <view wx:if="{{title}}" class="hud-title" style="top: {{capTop}}px; height: {{capH}}px; left: {{sideW}}px; right: {{sideW}}px;" aria-role="heading">{{title}}</view>
+</view>

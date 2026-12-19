@@ -1,0 +1,10 @@
+<!-- 对局数字牌：棋盘旁边的贴纸风小牌（样式见 sticker.wxss 的 .st-pill）。stats 由 flow.js 的 stat() 生成 -->
+<template name="stats">
+  <view class="st-stats {{cls}}">
+    <view wx:for="{{stats}}" wx:key="key" class="st-pill">
+      <text class="iconfont {{item.icon}}"></text>
+      <text class="st-pill-num {{item.fx}}">{{item.num}}</text>
+      <text class="st-pill-label">{{item.label}}</text>
+    </view>
+  </view>
+</template>

@@ -1,0 +1,8 @@
+{
+  "component": true,
+  "usingComponents": {
+    "rank-block": "../rankBlock/rankBlock",
+    "popup": "/components/popup/popup",
+    "popup-header": "/components/popupHeader/popupHeader"
+  }
+}

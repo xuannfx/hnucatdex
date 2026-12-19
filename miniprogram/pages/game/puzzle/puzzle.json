@@ -1,5 +1,10 @@
 {
   "navigationBarTitleText": "猫咪拼图",
-  "backgroundColor": "#f7f7f7",
-  "backgroundTextStyle": "light"
+  "navigationStyle": "custom",
+  "disableScroll": false,
+  "usingComponents": {
+    "game-ready": "../components/gameReady/gameReady",
+    "game-hud": "../components/gameHud/gameHud",
+    "game-result": "../components/gameResult/gameResult"
+  }
 }

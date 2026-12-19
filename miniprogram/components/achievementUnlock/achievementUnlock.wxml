@@ -1,5 +1,5 @@
 <popup style="--popup-background: var(--color-surface);" show="{{visible}}" position="center" footer="{{true}}" zindex="{{2147483000}}" max-height="88vh" bind:close="close">
-  <view slot="decoration" class="unlock-confetti" aria-hidden="true">
+  <view slot="decoration" class="confetti-layer" aria-hidden="true">
     <view class="confetti-piece" wx:for="{{confetti}}" wx:key="id" style="{{item.style}}"></view>
   </view>
   <!-- 左右滑动切换挂在整张卡片上；徽章画布自己拦截触摸用于转动，不会触发切换 -->

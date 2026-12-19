@@ -1,4 +1,5 @@
 @import "/pages/public/wxss/button.wxss";
+@import "/pages/public/wxss/confetti.wxss";
 
 :host {
   display: block;
@@ -117,43 +118,4 @@
   opacity: 0.8;
 }
 
-.unlock-confetti {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 2;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.confetti-piece {
-  position: absolute;
-  top: 72%;
-  opacity: 0;
-  animation-name: confetti-launch;
-  animation-fill-mode: both;
-  animation-timing-function: linear;
-  will-change: transform, opacity;
-}
-
-@keyframes confetti-launch {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 0, 0) rotate(0);
-    animation-timing-function: ease-out;
-  }
-  8% {
-    opacity: 1;
-  }
-  45% {
-    opacity: 1;
-    transform: translate3d(var(--dx), var(--peak), 0) rotate(var(--spin));
-    animation-timing-function: ease-in;
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(var(--end-x), 40vh, 0) rotate(var(--spin-end));
-  }
-}
+/* 彩带样式见公共 confetti.wxss */

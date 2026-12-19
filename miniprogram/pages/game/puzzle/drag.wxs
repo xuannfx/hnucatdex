@@ -1,0 +1,57 @@
+// 拼图拖块：手指 1:1 跟随（WXS 直接改样式），松手时按落点算目标格，交给页面交换。
+// 移动不到 6px 算点按，由页面的 bindtap 处理（点两块交换）。
+function start(e, ins) {
+  var ds = e.instance.getDataset();
+  if (ds.lock || ds.done) return;
+  var st = ins.getState();
+  var t = e.touches[0];
+  var board = ins.selectComponent('.pzb');
+  st.rect = board ? board.getBoundingClientRect() : null;
+  st.x = t.clientX;
+  st.y = t.clientY;
+  st.on = true;
+  st.moved = false;
+}
+
+function move(e, ins) {
+  var st = ins.getState();
+  if (!st.on) return;
+  var t = e.touches[0];
+  var dx = t.clientX - st.x;
+  var dy = t.clientY - st.y;
+  if (!st.moved && Math.sqrt(dx * dx + dy * dy) < 6) return;
+  if (!st.moved) {
+    st.moved = true;
+    e.instance.addClass('is-lift');
+  }
+  var ds = e.instance.getDataset();
+  e.instance.setStyle({
+    transform: 'translate(' + (ds.x + dx) + 'px,' + (ds.y + dy) + 'px)',
+    transition: 'none',
+    'z-index': 5,
+  });
+  return false;
+}
+
+function end(e, ins) {
+  var st = ins.getState();
+  if (!st.on) return;
+  st.on = false;
+  if (!st.moved) return;
+  e.instance.removeClass('is-lift');
+  var ds = e.instance.getDataset();
+  // 清掉拖动时的样式，交回 wxml 的位置：没换就靠 .tile 的过渡滑回原位，换了就直接滑向新位置
+  e.instance.setStyle({ transform: '', transition: '', 'z-index': '' });
+  var t = e.changedTouches[0];
+  var r = st.rect;
+  if (!r) return;
+  var n = ds.n;
+  var cell = r.width / n;
+  var cx = Math.floor((t.clientX - r.left) / cell);
+  var cy = Math.floor((t.clientY - r.top) / cell);
+  if (cx < 0 || cy < 0 || cx >= n || cy >= n) return;
+  var to = cy * n + cx;
+  if (to !== ds.pos) ins.callMethod('onDrop', { from: ds.pos, to: to });
+}
+
+module.exports = { start: start, move: move, end: end };

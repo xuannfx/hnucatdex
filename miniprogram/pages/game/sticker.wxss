@@ -1,0 +1,231 @@
+/* pages/game/sticker.wxss —— 游戏物件的贴纸风（卡牌、印章、拍立得、棋子、棋盘里的提示）
+ * 外层界面（准备页、顶栏、结算）用暖墨 token；棋盘里的物件按 demo 用插画色：深棕粗描边 + 往下错开的硬阴影。
+ * 这些颜色是插画内部的颜色，和素材图（pages/game/images）一致，不走主题 token。 */
+page {
+  --st-ink: #461B11;
+  --st-ink2: #7A4A35;
+  --st-mute: #A07A62;
+  --st-paper: #FFFAEF;
+  --st-cream: #FBF1E1;
+  --st-honey: #F6C85F;
+  --st-tang: #F2A65A;
+  --st-caramel: #D9A066;
+  --st-board: #E8C9A0;
+  --st-line: 6rpx solid #461B11;
+  --st-pop: 0 10rpx 0 #461B11;
+  --st-pop-sm: 0 6rpx 0 #461B11;
+}
+
+/* 棋盘下方一行操作提示 */
+.st-hint {
+  flex: none;
+  padding: 0 var(--space-lg) calc(var(--space-md) + env(safe-area-inset-bottom));
+  text-align: center;
+  font-size: var(--font-size-caption1);
+  color: var(--st-ink2);
+}
+
+/* 数值小牌：图标 + 大数字 + 小标签 */
+.st-pill {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  box-sizing: border-box;
+  padding: 10rpx 16rpx;
+  border: var(--st-line);
+  border-radius: 32rpx;
+  background: var(--st-paper);
+  box-shadow: var(--st-pop-sm);
+  color: var(--st-ink);
+}
+.st-pill .iconfont {
+  font-size: var(--font-size-stat);
+  color: var(--st-ink);
+}
+.st-pill-num {
+  font-size: var(--font-size-stat);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.st-pill-label {
+  font-size: var(--font-size-caption2);
+  line-height: 1.15;
+  color: var(--st-ink2);
+}
+
+/* 贴纸风按钮：和数字牌同款外形，按下往下沉 */
+.st-btn {
+  justify-content: center;
+  transition: transform var(--duration-press) var(--ease-out), box-shadow var(--duration-press) var(--ease-out);
+}
+.st-btn:active {
+  transform: translateY(4rpx);
+  box-shadow: 0 2rpx 0 var(--st-ink);
+}
+.st-btn.is-busy { opacity: 0.5; }
+.st-btn.is-hidden { visibility: hidden; pointer-events: none; }
+.st-btn-label {
+  font-size: var(--font-size-callout);
+  font-weight: 700;
+}
+
+/* 浮在棋盘上方的一句话：连对、解锁 */
+.st-toast {
+  position: absolute;
+  left: 50%;
+  z-index: 20;
+  padding: 16rpx 32rpx;
+  border-radius: var(--radius-pill);
+  background: var(--st-ink);
+  color: var(--st-paper);
+  font-size: var(--font-size-callout);
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: st-toast 1300ms var(--ease-out) both;
+}
+@keyframes st-toast {
+  0% { opacity: 0; transform: translate(-50%, -20rpx); }
+  15%, 80% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, 0); }
+}
+
+/* 数字跳一下 */
+.st-bump { animation: st-bump 300ms var(--ease-out); }
+@keyframes st-bump { 40% { transform: scale(1.25); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .st-toast { animation: none; transform: translateX(-50%); }
+  .st-bump { animation: none; }
+}
+
+/* 数字牌一排（stats.wxml）：默认横排居中 */
+.st-stats {
+  display: flex;
+  justify-content: center;
+  gap: 16rpx;
+}
+.st-pill-num { display: inline-block; }
+/* 对局时的数字牌：四个游戏都固定在标题栏正下方一排，下面剩下的空间给玩的区域 */
+.play > .st-stats {
+  flex: none;
+  padding: 12rpx 28rpx 0;
+}
+/* 紧凑一排：棋盘上方空间紧时用（约 40px 高） */
+.st-stats.is-sm .st-pill { padding: 4rpx 16rpx; gap: 8rpx; box-shadow: 0 4rpx 0 var(--st-ink); }
+.st-stats.is-sm .st-pill .iconfont,
+.st-stats.is-sm .st-pill-num { font-size: var(--font-size-title3); }
+
+/* ---------- 外壳（准备页、排行、结算）共用的贴纸件 ----------
+ * 组件都开了 addGlobalClass，游戏页 @import 本文件后组件里能直接用这些类 */
+
+/* 贴纸卡：纸面 + 粗描边 + 往下错开的硬阴影 */
+.st-card {
+  box-sizing: border-box;
+  border: var(--st-line);
+  border-radius: 40rpx;
+  background: var(--st-paper);
+  box-shadow: var(--st-pop);
+  color: var(--st-ink);
+}
+
+/* 主按钮：蜂蜜黄贴纸，按下往下沉；红色留给品牌时刻，这里不用 */
+/* 行动按钮和选中的难度同一个橘色：橘 = 你的选择 / 出发；蜂蜜黄只留给星星、皇冠这类奖励 */
+.st-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 104rpx;
+  margin: 0;
+  padding: 0;
+  border: var(--st-line);
+  border-radius: 36rpx;
+  background: var(--st-tang);
+  box-shadow: var(--st-pop);
+  color: var(--st-ink);
+  font-size: var(--font-size-title3);
+  font-weight: 800;
+  line-height: 1;
+  transition: transform var(--duration-press) var(--ease-out), box-shadow var(--duration-press) var(--ease-out);
+}
+.st-cta::after { border: none; }
+.st-cta.is-alt { background: var(--st-paper); }
+.st-cta:active,
+.st-cta.st-cta-hover {
+  transform: translateY(6rpx);
+  box-shadow: 0 4rpx 0 var(--st-ink);
+}
+.st-cta[disabled] {
+  background: var(--st-tang);
+  color: var(--st-ink);
+  opacity: 0.6;
+}
+
+/* 选项贴纸：难度、玩法；选中填橘色 */
+.st-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 96rpx;
+  padding: 12rpx 8rpx;
+  border: var(--st-line);
+  border-radius: 28rpx;
+  background: var(--st-paper);
+  box-shadow: var(--st-pop-sm);
+  color: var(--st-ink);
+  text-align: center;
+  transition: transform var(--duration-press) var(--ease-out), box-shadow var(--duration-press) var(--ease-out), background-color var(--duration-fast) ease;
+}
+.st-chip:active {
+  transform: translateY(4rpx);
+  box-shadow: 0 2rpx 0 var(--st-ink);
+}
+.st-chip.is-on { background: var(--st-tang); }
+.st-chip-label {
+  font-size: var(--font-size-callout);
+  font-weight: 800;
+  line-height: 1.2;
+}
+.st-chip-sub {
+  margin-top: 4rpx;
+  font-size: var(--font-size-caption2);
+  line-height: 1.2;
+  color: var(--st-ink2);
+}
+.st-chip.is-on .st-chip-sub { color: var(--st-ink); }
+
+/* 圆形小贴纸按钮（问号） */
+.st-round {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 72rpx;
+  height: 72rpx;
+  border: var(--st-line);
+  border-radius: 50%;
+  background: var(--st-paper);
+  box-shadow: var(--st-pop-sm);
+  color: var(--st-ink);
+  font-size: 40rpx;
+}
+.st-round:active {
+  transform: translateY(4rpx);
+  box-shadow: 0 2rpx 0 var(--st-ink);
+}
+
+/* 贴纸风小标题 */
+.st-heading {
+  font-size: var(--font-size-headline);
+  font-weight: 800;
+  color: var(--st-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-cta, .st-chip { transition: none; }
+}

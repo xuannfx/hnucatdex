@@ -1,36 +1,9 @@
-const theme = require("../../utils/theme");
+const { makeConfetti, CONFETTI_MS } = require("../../utils/confetti");
 import {
   activateUnlockPresenter,
   deactivateUnlockPresenter,
   dismissAchievementUnlocks,
 } from '../../utils/achievementUnlock';
-
-const COLORS = theme.confetti;
-
-function makeConfetti() {
-  return Array.from({ length: 40 }, (_, index) => {
-    const left = index % 2 === 0;
-    const dx = (left ? 1 : -1) * (15 + Math.random() * 70);
-    const spin = Math.round(180 + Math.random() * 540);
-    return {
-      id: index,
-      style: [
-        `left:${left ? 0 : 100}%`,
-        `--dx:${dx}vw`,
-        `--peak:-${30 + Math.random() * 45}vh`,
-        `--end-x:${dx + (Math.random() - 0.5) * 20}vw`,
-        `--spin:${spin}deg`,
-        `--spin-end:${spin * 2}deg`,
-        `background:${COLORS[index % COLORS.length]}`,
-        `width:${8 + Math.random() * 8}rpx`,
-        `height:${10 + Math.random() * 12}rpx`,
-        `border-radius:${index % 3 === 0 ? '50%' : '2rpx'}`,
-        `animation-delay:${Math.round(Math.random() * 200)}ms`,
-        `animation-duration:${2200 + Math.round(Math.random() * 800)}ms`,
-      ].join(';'),
-    };
-  });
-}
 
 Component({
   data: {
@@ -91,7 +64,7 @@ Component({
         this._switchVersion = (this._switchVersion || 0) + 1;
         this._switching = false;
         clearTimeout(this._confettiTimer);
-        this._confettiTimer = setTimeout(() => this.setData({ confetti: [] }), 3400);
+        this._confettiTimer = setTimeout(() => this.setData({ confetti: [] }), CONFETTI_MS);
       }
     },
 

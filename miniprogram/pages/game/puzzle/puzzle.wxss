@@ -1,155 +1,179 @@
-/* pages/game/puzzle/puzzle.wxss */
-@import "../rankBlock.wxss";
-@import "../gameKit.wxss";
+/* pages/game/puzzle/puzzle.wxss —— 猫咪拼图（贴纸风物件，见 ../sticker.wxss） */
+@import "../sticker.wxss";
+
 page {
-  background-color: var(--color-bg-page);
+  background: var(--color-bg-page);
 }
 
-.puzzle-page {
-  min-height: 100vh;
-  box-sizing: border-box;
-  padding: 32rpx 32rpx calc(48rpx + env(safe-area-inset-bottom));
-}
-
-.stats {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 0 8rpx 24rpx;
-}
-
-.stat {
+.play {
   display: flex;
   flex-direction: column;
-  min-width: 140rpx;
+  height: 100vh;
+  overflow: hidden;
 }
 
-.stat-center {
+.pz {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   align-items: center;
+  justify-content: center;
+  gap: 28rpx;
 }
 
-.stat-right {
+/* 参考图 + 换一张：按钮按内容宽，和参考图底边对齐 */
+.pz-top {
+  display: flex;
+  gap: 32rpx;
   align-items: flex-end;
 }
 
-.stat-num {
-  font-size: var(--font-size-page);
-  font-weight: 500;
-  line-height: 1.2;
-  color: var(--color-primary-text);
+/* 拍立得参考图：白边、底边宽、斜放、顶上一条胶带 */
+.ref {
+  position: relative;
+  flex: none;
+  width: 236rpx;
+  box-sizing: border-box;
+  padding: 10rpx 10rpx 40rpx;
+  border: var(--st-line);
+  border-radius: 12rpx;
+  background: #fff;
+  box-shadow: 0 8rpx 0 var(--st-ink);
+  transform: rotate(-4deg);
+}
+.ref::before {
+  content: "";
+  position: absolute;
+  left: 60rpx;
+  top: -20rpx;
+  width: 112rpx;
+  height: 36rpx;
+  background: rgba(246, 200, 95, 0.85);
+  border: 3rpx solid rgba(70, 27, 17, 0.3);
+  transform: rotate(5deg);
+}
+.ref:active { transform: rotate(-4deg) scale(0.97); }
+.ref-img {
+  display: block;
+  width: 100%;
+  height: 206rpx;
+  box-sizing: border-box;
+  border: 3rpx solid var(--st-ink);
+  background: var(--st-cream);
+}
+.ref-tip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4rpx;
+  text-align: center;
+  font-size: var(--font-size-caption2);
+  font-weight: 600;
+  color: var(--st-ink);
 }
 
-.stat-label {
-  margin-top: 4rpx;
-  font-size: var(--font-size-tag);
-  color: var(--color-text-muted);
+.pz-swap {
+  flex: none;
+  margin-bottom: 8rpx;
 }
 
-.board {
-  display: flex;
-  flex-wrap: wrap;
-  margin: 0 auto;
-  border-radius: var(--radius-xl);
+/* 棋盘：深棕底，块之间是深棕细缝 */
+.pzb {
+  position: relative;
+  box-sizing: content-box;
+  border: var(--st-line);
+  border-radius: 24rpx;
+  background: var(--st-ink);
+  box-shadow: 0 12rpx 0 var(--st-ink);
   overflow: hidden;
-  background-color: var(--color-gray-normal);
-  box-shadow: 0 6rpx 24rpx var(--color-ltblack-transparent);
-}
-
-/* 拼好时棋盘外面套一圈框，中间留白，什么颜色的照片都看得见 */
-.board--done {
-  box-shadow: 0 0 0 4rpx var(--color-surface), 0 0 0 10rpx var(--color-primary);
 }
 
 .tile {
-  box-sizing: border-box;
-  border: 1rpx solid var(--color-border);
-  background-repeat: no-repeat;
-  background-color: var(--color-gray-normal);
-}
-
-.tile.selected {
-  box-shadow: inset 0 0 0 6rpx var(--color-primary);
-}
-
-.tile.hovered:not(.selected) {
-  box-shadow: inset 0 0 0 6rpx var(--color-primary-dark);
-}
-
-/* 拖拽时跟随手指的碎片，事件仍由棋盘接收 */
-.drag-ghost {
-  position: fixed;
-  z-index: 50;
-  pointer-events: none;
-  box-sizing: border-box;
-  border: 1rpx solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background-repeat: no-repeat;
-  background-color: var(--color-gray-normal);
-  opacity: 0.92;
-  box-shadow: 0 8rpx 24rpx var(--color-ltblack-transparent);
-}
-
-/* 原图：一行缩略；点开后在同一处铺开整张照片，不盖住棋盘、也不会自己消失 */
-/* 看原图：点按钮后在按钮上方原地铺开，代价是本局用时 +10 秒 */
-.peek-full {
-  position: relative;
-  height: 440rpx;
-  margin: 4rpx 0 20rpx;
-  border-radius: 24rpx;
-  overflow: hidden;
-  background-color: var(--color-gray-normal);
-  animation: peek-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.peek-penalty {
-  position: absolute;
-  right: 16rpx;
-  top: 16rpx;
-  padding: 6rpx 18rpx;
-  border-radius: var(--radius-pill);
-  background-color: var(--glass-dark-bg-active);
-  color: var(--color-primary);
-  font-size: var(--font-size-tag);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.peek-full-img {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-@keyframes peek-in {
-  from { opacity: 0; transform: translateY(-10rpx) scale(0.985); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-.hint {
-  margin: 24rpx 0 20rpx;
-  font-size: var(--font-size-caption);
-  color: var(--color-text-secondary);
-  text-align: center;
-}
-
-/* 拼好时棋盘外面还有一圈外框，按钮要退开一点，别贴上去 */
-.actions--done {
-  margin-top: 44rpx;
-}
-
-/* 「看原图（+10s）」比其他两个按钮字多，压一点字号、让出内边距 */
-.peek-btn {
-  flex: 1.3;
-  padding: 0;
-  font-size: 24rpx;
-}
-
-.photo-probe {
   position: absolute;
   left: 0;
   top: 0;
-  width: 2rpx;
-  height: 2rpx;
-  opacity: 0.01;
-  pointer-events: none;
+  box-sizing: border-box;
+  border: 3rpx solid var(--st-ink);
+  background-repeat: no-repeat;
+  background-color: var(--st-cream);
+  transition: transform 180ms var(--ease-spring), box-shadow 150ms ease;
+}
+/* 放对的块：锁住，一圈蜜黄内光 */
+.tile.is-lock {
+  border-color: transparent;
+  box-shadow: inset 0 0 0 6rpx rgba(246, 200, 95, 0.9);
+}
+.tile.is-picked {
+  z-index: 4;
+  box-shadow: inset 0 0 0 8rpx var(--st-honey);
+}
+.tile.is-lift {
+  z-index: 5;
+  box-shadow: 0 20rpx 36rpx rgba(0, 0, 0, 0.35);
+}
+.pzb.is-done .tile {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.pz-name {
+  position: absolute;
+  left: 50%;
+  bottom: 28rpx;
+  transform: translateX(-50%);
+  padding: 12rpx 32rpx;
+  border-radius: var(--radius-pill);
+  background: var(--st-ink);
+  color: var(--st-paper);
+  font-size: var(--font-size-headline);
+  font-weight: 700;
+  white-space: nowrap;
+  animation: name-in 240ms var(--ease-out) both;
+}
+
+/* 放大：同样是拍立得 */
+.zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(70, 27, 17, 0.55);
+  animation: fade 180ms var(--ease-out);
+}
+.zoom-card {
+  width: 86vw;
+  box-sizing: border-box;
+  padding: 12rpx 12rpx 0;
+  border-radius: 12rpx;
+  background: #fff;
+  box-shadow: 0 16rpx 0 var(--st-ink);
+}
+.zoom-img {
+  display: block;
+  width: 100%;
+  height: calc(86vw - 24rpx);
+}
+.zoom-name {
+  display: block;
+  padding: 16rpx 0 20rpx;
+  text-align: center;
+  font-size: var(--font-size-headline);
+  font-weight: 700;
+  color: var(--st-ink);
+}
+
+@keyframes name-in {
+  from { opacity: 0; transform: translate(-50%, 16rpx); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+@keyframes fade {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile { transition: none; }
+  .pz-name,
+  .zoom { animation: none; }
 }

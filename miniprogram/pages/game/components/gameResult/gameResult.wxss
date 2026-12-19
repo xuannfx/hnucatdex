@@ -1,0 +1,195 @@
+/* pages/game/components/gameResult —— 结算弹层 */
+@import "/pages/public/wxss/tag.wxss";
+@import "/pages/public/wxss/avatar.wxss";
+@import "/pages/public/wxss/confetti.wxss";
+
+/* 卡片撑满弹层宽度（抵掉弹层正文的左右留白），圆角和弹层一致；底下留出硬阴影的位置 */
+.res {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 calc(-1 * var(--space-lg));
+  padding: var(--space-xl) var(--space-lg) var(--space-lg);
+  border-radius: var(--radius-modal);
+  text-align: center;
+}
+
+.res-cat {
+  box-sizing: border-box;
+  width: 176rpx;
+  height: 176rpx;
+  border: var(--st-line);
+  border-radius: 50%;
+  box-shadow: var(--st-pop-sm);
+}
+
+.res-cat-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--color-gray-normal);
+  font-size: 64rpx;
+}
+
+/* 星星：照片下方小一号；没照片时就是视觉中心 */
+.res-stars {
+  display: flex;
+  gap: var(--space-xs);
+  margin-top: var(--space-md);
+}
+
+.res-star {
+  width: 56rpx;
+  height: 56rpx;
+  transform: scale(0.9);
+  transition: transform var(--duration-base) var(--ease-spring);
+}
+
+.res-star.on {
+  transform: scale(1);
+}
+
+.res-stars.is-hero {
+  gap: var(--space-sm);
+  margin-top: 0;
+}
+
+.res-stars.is-hero .res-star {
+  width: 96rpx;
+  height: 96rpx;
+}
+
+/* 中间那颗略高一点，像领奖台 */
+.res-stars.is-hero .res-star:nth-child(2) {
+  margin-top: -24rpx;
+}
+
+.res-score {
+  margin-top: var(--space-md);
+  font-size: var(--font-size-large-title);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-large);
+  font-weight: 900;
+  color: var(--st-ink);
+  font-variant-numeric: tabular-nums;
+  transition: opacity var(--duration-fast) ease;
+}
+
+/* 等服务端：先淡显本地分数，返回后变实 */
+.is-pending .res-score {
+  opacity: 0.35;
+}
+
+.res-meta {
+  margin-top: var(--space-xxs);
+  min-height: 1.4em;
+  font-size: var(--font-size-footnote);
+  line-height: 1.4;
+  color: var(--st-ink2);
+}
+
+/* 标签行：固定最小高度，pending 结束后内容出现也不推动下面 */
+.res-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 56rpx;
+  margin-top: var(--space-sm);
+}
+
+/* 新纪录：品牌时刻，红底贴纸 */
+.res-new {
+  padding: var(--space-xxs) var(--space-sm);
+  border: 4rpx solid var(--st-ink);
+  border-radius: var(--radius-pill);
+  background: var(--color-brand);
+  box-shadow: 0 4rpx 0 var(--st-ink);
+  color: var(--st-paper);
+  font-size: var(--font-size-tag);
+  font-weight: 800;
+  line-height: 1.5;
+  animation: res-pop 320ms var(--ease-out) both;
+}
+
+@keyframes res-pop {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+
+.res-best,
+.res-rank {
+  font-size: var(--font-size-footnote);
+  color: var(--st-ink2);
+}
+
+.res-note {
+  margin-top: var(--space-xxs);
+  font-size: var(--font-size-caption1);
+  color: var(--st-mute);
+}
+
+.res-cats {
+  width: calc(100% + var(--space-lg) * 2);
+  margin: var(--space-md) calc(-1 * var(--space-lg)) 0;
+  white-space: nowrap;
+}
+
+.res-cats-row {
+  display: inline-flex;
+  gap: var(--space-md);
+  padding: 0 var(--space-lg);
+}
+
+.res-cats-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 96rpx;
+}
+
+.res-cats-img {
+  box-sizing: border-box;
+  width: 80rpx;
+  height: 80rpx;
+  border: 4rpx solid var(--st-ink);
+  border-radius: 50%;
+  background: var(--color-gray-normal);
+  font-size: var(--font-size-callout);
+}
+
+.res-cats-name {
+  width: 100%;
+  margin-top: var(--space-xxs);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--font-size-caption2);
+  color: var(--st-ink2);
+}
+
+.res-actions {
+  display: flex;
+  gap: var(--space-sm);
+  align-self: stretch;
+  margin-top: var(--space-lg);
+}
+
+.res-actions .st-cta {
+  flex: 1;
+  width: 0;
+  height: 96rpx;
+  font-size: var(--font-size-headline);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .res-new {
+    animation: none;
+  }
+  .res-star {
+    transition: none;
+  }
+}

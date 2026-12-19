@@ -1,3 +1,10 @@
 {
-  "navigationBarTitleText": "记忆翻牌"
+  "navigationBarTitleText": "记忆翻牌",
+  "navigationStyle": "custom",
+  "disableScroll": false,
+  "usingComponents": {
+    "game-ready": "../components/gameReady/gameReady",
+    "game-hud": "../components/gameHud/gameHud",
+    "game-result": "../components/gameResult/gameResult"
+  }
 }

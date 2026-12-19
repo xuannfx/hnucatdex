@@ -73,7 +73,13 @@ const {
 //       读取时现算不落库
 // v1.41 徽章抽取概率改存 setting.badge_weights（默认 S1/A9/B30/C60）：新增 getBadgeProbs（公开只读，
 //       返回实际生效的概率）和 setBadgeWeights（管理员 ≥2 保存，合计 100、无徽章等级须为 0），getBadge 读同一份配置
-const FUNCTION_VERSION = 'v1.41'
+// v1.42 gameOp 改为服务端算分：新增 op=start（发种子、猜猫服务端出题）/ op=answer（猜猫服务端判题），
+//       submit 按种子回放操作序列再重算分数，限频 5 秒 / 每天 200 局；榜单改读 game_best（每人每模式一条），
+//       规则见 gameRules.js（与 miniprogram/utils/gameRules.js 同一份）
+// v1.43 gameOp 按各玩法的原始成绩排名，规则版本 2，支持闯关续题和合成续局
+// v1.44 拼图固定各档打乱步数，按总步数和用时排名，其他玩法沿用原成绩
+// v1.45 猜猫闯关连对回复生命、合成咪无尽计分
+const FUNCTION_VERSION = 'v1.45'
 
 const actionMap = {
     curdOp: curdOpHandler,

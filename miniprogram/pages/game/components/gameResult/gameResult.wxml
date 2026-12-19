@@ -1,0 +1,55 @@
+<wxs module="fmt" src="../shell.wxs" />
+<wxs module="av" src="../../../../utils/avatar.wxs" />
+
+<!-- 弹层底色透明，整张结算是一张贴纸卡（按钮也在卡里），公共弹层只负责遮罩、开合和彩带层 -->
+<popup style="--popup-background: transparent;" show="{{show}}" position="center" close-on-mask="{{false}}" max-height="88vh">
+  <!-- 三星：全屏彩带，和成就解锁同一套 -->
+  <view slot="decoration" class="confetti-layer" aria-hidden="true">
+    <view class="confetti-piece" wx:for="{{confetti}}" wx:key="id" style="{{item.style}}"></view>
+  </view>
+  <view class="st-card res {{pending ? 'is-pending' : 'is-done'}}">
+
+    <!-- 视觉中心：本局第一只猫的照片；没有猫就只放大星星 -->
+    <view wx:if="{{cats.length}}" class="res-cat pressable" data-id="{{cats[0]._id}}" bindtap="onCat" aria-role="button" aria-label="{{cats[0].name}}">
+      <image wx:if="{{cats[0].photo}}" class="res-cat-img" src="{{cats[0].photo}}" mode="aspectFill"></image>
+      <view wx:else class="res-cat-img cat-avatar-initial">{{av.cat(cats[0].name)}}</view>
+    </view>
+
+    <view class="res-stars {{cats.length ? '' : 'is-hero'}}">
+      <image wx:for="{{[1, 2, 3]}}" wx:key="*this" class="res-star {{!pending && stars >= item ? 'on' : ''}}" src="{{!pending && stars >= item ? '../../images/star-on.svg' : '../../images/star-off.svg'}}" style="transition-delay: {{(item - 1) * 90}}ms;"></image>
+    </view>
+
+    <view class="res-score">{{fmt.value(mode, detail, true)}}</view>
+    <view class="res-meta">{{fmt.meta(mode, detail, true)}}</view>
+
+    <!-- 练习标签；新纪录时名次就是这一局的；不是新纪录时名次是最好成绩的，和「纪录」写在一起，免得当成这局的名次 -->
+    <view class="res-badges">
+      <text wx:if="{{practice}}" class="tag">练习</text>
+      <block wx:if="{{!pending && isNew}}">
+        <text class="res-new">{{isFirst ? '首次完成' : '新纪录'}}</text>
+        <text wx:if="{{improvement || rank}}" class="res-rank">{{fmt.gap(mode, improvement, true)}}{{improvement && rank ? ' · ' : ''}}{{fmt.rankText(mode, rank)}}</text>
+      </block>
+      <block wx:elif="{{!pending && best}}">
+        <text class="res-best">{{tied ? '追平纪录' : '纪录 ' + fmt.value(mode, best) + ' · ' + fmt.meta(mode, best)}}{{rank ? ' · ' + fmt.rankText(mode, rank) : ''}}</text>
+      </block>
+    </view>
+    <view wx:if="{{!pending && limited}}" class="res-note">本局不计入排行</view>
+
+    <!-- 本局遇到的其他猫：点头像看档案 -->
+    <scroll-view wx:if="{{cats.length > 1}}" class="res-cats" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="res-cats-row">
+        <view wx:for="{{cats}}" wx:key="_id" wx:if="{{index > 0}}" class="res-cats-item pressable" data-id="{{item._id}}" bindtap="onCat" aria-role="button">
+          <image wx:if="{{item.photo}}" class="res-cats-img" src="{{item.photo}}" mode="aspectFill" lazy-load></image>
+          <view wx:else class="res-cats-img cat-avatar-initial">{{av.cat(item.name)}}</view>
+          <text class="res-cats-name">{{item.name}}</text>
+        </view>
+      </view>
+    </scroll-view>
+
+    <view class="res-actions">
+      <button class="st-cta is-alt" hover-class="st-cta-hover" bindtap="onBack">返回</button>
+      <button class="st-cta" hover-class="st-cta-hover" bindtap="onAgain">再来一局</button>
+    </view>
+  </view>
+
+</popup>

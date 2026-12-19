@@ -1,0 +1,56 @@
+// 猜猫卡片拖动：手指 1:1 跟随并随横向位移倾斜（WXS 直接改样式，不走 setData），松手时按方向选名字。
+// 离开 36px 后高亮对应方向的名字，超过 80px 松手即选中。
+// 松手后清掉行内样式，交回 .card 的类：没选中就靠类上的回弹过渡回到中间，选中后由页面翻面、飞走。
+var HOT = 36;
+var PICK = 80;
+
+function dirOf(dx, dy) {
+  if (Math.sqrt(dx * dx + dy * dy) < HOT) return '';
+  if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? 'r' : 'l';
+  return dy > 0 ? 'b' : 't';
+}
+
+function start(e, ins) {
+  var ds = e.instance.getDataset();
+  var st = ins.getState();
+  if (ds.locked) { st.on = false; return; }
+  var t = e.touches[0];
+  st.x = t.clientX;
+  st.y = t.clientY;
+  st.on = true;
+  st.dir = '';
+}
+
+function move(e, ins) {
+  var st = ins.getState();
+  if (!st.on) return;
+  var t = e.touches[0];
+  var dx = t.clientX - st.x;
+  var dy = t.clientY - st.y;
+  e.instance.setStyle({
+    transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + (dx / 14) + 'deg)',
+    transition: 'none',
+  });
+  var d = dirOf(dx, dy);
+  if (d !== st.dir) {
+    st.dir = d;
+    ins.callMethod('onHot', { dir: d });
+  }
+  return false;
+}
+
+function end(e, ins) {
+  var st = ins.getState();
+  if (!st.on) return;
+  st.on = false;
+  var t = e.changedTouches[0];
+  var dx = t.clientX - st.x;
+  var dy = t.clientY - st.y;
+  var d = dirOf(dx, dy);
+  e.instance.setStyle({ transform: '', transition: '' });
+  if (d && Math.sqrt(dx * dx + dy * dy) >= PICK) ins.callMethod('onSwipe', { dir: d });
+  else if (st.dir) ins.callMethod('onHot', { dir: '' });
+  st.dir = '';
+}
+
+module.exports = { start: start, move: move, end: end };

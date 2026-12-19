@@ -17,7 +17,8 @@
     "release": "node wb_code/release.mjs",
     "release:check": "node wb_code/release.mjs --check",
     "icons": "node maintenance/scripts/icons.mjs",
-    "icons:check": "node maintenance/scripts/icons.mjs --check"
+    "icons:check": "node maintenance/scripts/icons.mjs --check",
+    "game:check": "node maintenance/scripts/gameRules.check.mjs"
   },
   "devDependencies": {
     "@tabler/icons": "3.59.0",

@@ -1,6 +1,10 @@
 {
   "navigationBarTitleText": "猜猜我是谁",
-  "backgroundColor": "#f7f7f7",
-  "backgroundTextStyle": "light",
-  "usingComponents": {}
+  "navigationStyle": "custom",
+  "disableScroll": false,
+  "usingComponents": {
+    "game-ready": "../components/gameReady/gameReady",
+    "game-hud": "../components/gameHud/gameHud",
+    "game-result": "../components/gameResult/gameResult"
+  }
 }

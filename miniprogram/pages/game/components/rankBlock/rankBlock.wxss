@@ -1,0 +1,190 @@
+/* pages/game/components/rankBlock —— 小游戏排行 */
+@import "/pages/public/wxss/card.wxss";
+@import "/pages/public/wxss/avatar.wxss";
+@import "/pages/public/wxss/pressRow.wxss";
+
+.rank-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-md);
+}
+
+.rank-title {
+  margin-bottom: 0;
+}
+
+.rank-card {
+  padding: var(--space-sm) var(--space-md);
+  box-shadow: var(--st-pop-sm);
+  transition: opacity var(--duration-fast) ease;
+}
+
+/* 换模式重读：旧数据先变淡，读完再恢复 */
+.rank-card.is-stale {
+  opacity: 0.5;
+}
+
+.rank-row {
+  display: flex;
+  align-items: center;
+  min-height: 96rpx;
+  padding: var(--space-xs) 0;
+}
+
+.rank-row + .rank-row {
+  border-top: 2rpx dashed var(--st-caramel);
+}
+
+.rank-no {
+  flex-shrink: 0;
+  width: 56rpx;
+  font-size: var(--font-size-callout);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 前三名：名次用成就的金银铜 */
+.top-1 .rank-no { color: var(--color-achievement-gold); }
+.top-2 .rank-no { color: var(--color-achievement-silver); }
+.top-3 .rank-no { color: var(--color-achievement-bronze); }
+
+.rank-avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+  width: 64rpx;
+  height: 64rpx;
+  margin-right: var(--space-sm);
+}
+
+/* 头冠压在头像左上角，位置比例同榜单页 .leaderboard-medal */
+.rank-medal {
+  position: absolute;
+  top: -14rpx;
+  left: -10rpx;
+  z-index: 1;
+  width: 40rpx;
+  height: 40rpx;
+}
+
+.rank-avatar {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  background: var(--color-gray-normal);
+  font-size: var(--font-size-subhead);
+}
+
+.rank-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.rank-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--font-size-callout);
+  line-height: 1.35;
+  color: var(--st-ink);
+}
+
+.is-me .rank-name {
+  font-weight: 600;
+}
+
+.rank-meta {
+  margin-top: 2rpx;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--font-size-caption1);
+  line-height: 1.4;
+  color: var(--st-ink2);
+}
+
+.rank-value {
+  flex-shrink: 0;
+  margin-left: var(--space-sm);
+  font-size: var(--font-size-headline);
+  font-weight: 800;
+  color: var(--st-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.rank-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xxs);
+  margin-top: var(--space-xxs);
+  font-size: var(--font-size-footnote);
+  color: var(--color-text-secondary);
+}
+
+/* 我的名次：浅底圆角块压在卡片底部，和上面的榜单分开 */
+.rank-mine {
+  margin: var(--space-sm) calc(-1 * var(--space-xs)) 0;
+  padding: 0 var(--space-sm);
+  border-radius: 28rpx;
+  background: var(--st-cream);
+}
+
+.rank-mine-empty {
+  min-height: 96rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-footnote);
+  color: var(--color-text-muted);
+}
+
+.rank-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 192rpx;
+  font-size: var(--font-size-footnote);
+  color: var(--color-text-muted);
+}
+
+/* 骨架：和真实行同尺寸，缓慢明暗呼吸 */
+.rank-skeleton .rank-no,
+.rank-skeleton .rank-avatar,
+.rank-skeleton .sk-line {
+  background: var(--color-gray-light);
+  animation: rank-breathe 1.2s ease-in-out infinite alternate;
+}
+
+.rank-skeleton .rank-avatar {
+  flex-shrink: 0;
+  margin-right: var(--space-sm);
+}
+
+.rank-skeleton .rank-no {
+  width: 28rpx;
+  height: 28rpx;
+  margin-right: 28rpx;
+  border-radius: var(--radius-xs);
+}
+
+.rank-skeleton .sk-line {
+  width: 50%;
+  height: 28rpx;
+  border-radius: var(--radius-xs);
+}
+
+@keyframes rank-breathe {
+  from { opacity: 1; }
+  to { opacity: 0.5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rank-skeleton .rank-no,
+  .rank-skeleton .rank-avatar,
+  .rank-skeleton .sk-line {
+    animation: none;
+  }
+}

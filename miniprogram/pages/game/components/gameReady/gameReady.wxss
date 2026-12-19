@@ -1,0 +1,140 @@
+/* pages/game/components/gameReady —— 小游戏准备页 */
+@import "/pages/public/wxss/card.wxss";
+@import "/pages/public/wxss/button.wxss";
+
+.gr {
+  box-sizing: border-box;
+  padding: var(--space-md) var(--space-lg) 0;
+  /* 给底部固定按钮让位：按钮 104 + 硬阴影 + 上下留白 + 安全区 */
+  padding-bottom: calc(104rpx + 10rpx + var(--space-md) * 2 + env(safe-area-inset-bottom));
+}
+
+/* 横幅：插画铺满，标题压在左下角，描边用四向文字阴影画（不加载展示字体）。
+   每局结束「返回」都会回到这页，横幅压矮到 240rpx，只当游戏的门牌，不挤排行 */
+.gr-hero {
+  position: relative;
+  height: 240rpx;
+  overflow: hidden;
+  margin-bottom: var(--space-lg);
+}
+
+.gr-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.gr-hero-title {
+  position: absolute;
+  left: var(--space-md);
+  bottom: var(--space-sm);
+  font-size: var(--font-size-large-title);
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--st-paper);
+  text-shadow:
+    5rpx 0 0 var(--st-ink), -5rpx 0 0 var(--st-ink), 0 5rpx 0 var(--st-ink), 0 -5rpx 0 var(--st-ink),
+    4rpx 4rpx 0 var(--st-ink), -4rpx 4rpx 0 var(--st-ink), 4rpx -4rpx 0 var(--st-ink), -4rpx -4rpx 0 var(--st-ink),
+    0 10rpx 0 var(--st-ink);
+}
+
+.gr-help {
+  position: absolute;
+  top: var(--space-sm);
+  right: var(--space-sm);
+}
+
+.gr-modes {
+  display: flex;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-lg);
+}
+
+.gr-mode {
+  flex: 1;
+  min-width: 0;
+}
+
+.gr-best {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-md) var(--space-lg);
+  margin-bottom: var(--space-section);
+  box-shadow: var(--st-pop-sm);
+}
+
+.gr-best-label {
+  font-size: var(--font-size-callout);
+  font-weight: 800;
+  color: var(--st-ink);
+}
+
+.gr-best-meta {
+  margin-top: 2rpx;
+  font-size: var(--font-size-caption1);
+  color: var(--st-ink2);
+}
+
+.gr-best-score {
+  font-size: var(--font-size-title1);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-large);
+  font-weight: 800;
+  color: var(--st-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.gr-best-empty {
+  font-size: var(--font-size-footnote);
+  color: var(--st-mute);
+}
+
+/* 底部固定「开始」：浮动栏材质，内容从下面滚过去 */
+.gr-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  padding: var(--space-md) var(--space-lg) calc(var(--space-md) + env(safe-area-inset-bottom));
+  background: var(--material-chrome);
+  -webkit-backdrop-filter: var(--material-blur);
+  backdrop-filter: var(--material-blur);
+  box-shadow: inset 0 1rpx 0 var(--material-border);
+}
+
+/* 怎么玩：标题栏下方已有留白，第一行不再加顶距 */
+.gr-howto-row:first-child {
+  padding-top: 0;
+}
+
+.gr-howto-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding: var(--space-sm) 0;
+}
+
+.gr-howto-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: 36rpx;
+  color: var(--color-text-main);
+}
+
+.gr-howto-text {
+  flex: 1;
+  padding-top: 10rpx;
+  font-size: var(--font-size-callout);
+  line-height: var(--leading-body);
+  color: var(--color-text-main);
+}

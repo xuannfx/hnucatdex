@@ -1,0 +1,49 @@
+<wxs module="fmt" src="../shell.wxs" />
+
+<view class="gr">
+  <!-- 游戏横幅：插画 + 描边大标题，问号贴在右上角 -->
+  <view class="st-card gr-hero">
+    <image class="gr-hero-img" src="/pages/game/images/banner-{{game}}.png" mode="aspectFill"></image>
+    <view class="gr-hero-title" aria-role="heading">{{title}}</view>
+    <view wx:if="{{howto.length}}" class="st-round gr-help" bindtap="openHowto" aria-role="button" aria-label="怎么玩">
+      <text class="iconfont icon-question-mark"></text>
+    </view>
+  </view>
+
+  <!-- 难度 / 玩法：贴纸选项，一排等宽 -->
+  <view wx:if="{{modes.length > 1}}" class="gr-modes" aria-role="tablist">
+    <view wx:for="{{modes}}" wx:key="key" class="st-chip gr-mode {{item.key === mode ? 'is-on' : ''}}" data-key="{{item.key}}" bindtap="onMode" aria-role="tab" aria-selected="{{item.key === mode}}">
+      <text class="st-chip-label">{{item.label}}</text>
+      <text wx:if="{{item.sub}}" class="st-chip-sub">{{item.sub}}</text>
+    </view>
+  </view>
+
+  <!-- 当前模式我的最好 -->
+  <view class="st-card gr-best">
+    <view class="gr-best-text">
+      <view class="gr-best-label">纪录</view>
+      <view wx:if="{{best}}" class="gr-best-meta">{{fmt.meta(mode, best)}}</view>
+    </view>
+    <text wx:if="{{best}}" class="gr-best-score">{{fmt.value(mode, best)}}</text>
+    <text wx:else class="gr-best-empty">还没玩过</text>
+  </view>
+
+  <rank-block id="rank" game="{{game}}" mode="{{mode}}" refresh-key="{{refreshKey}}" />
+</view>
+
+<view class="gr-bar">
+  <button class="st-cta gr-start" hover-class="st-cta-hover" loading="{{loading}}" disabled="{{loading}}" bindtap="onStart">{{resume ? '继续上局' : '开始'}}</button>
+</view>
+
+<popup show="{{howtoShow}}" footer="{{true}}" bind:close="closeHowto">
+  <popup-header slot="header" title="怎么玩" close-position="none" />
+  <view class="gr-howto">
+    <view wx:for="{{howto}}" wx:key="text" class="gr-howto-row">
+      <view class="gr-howto-icon"><text class="iconfont {{item.icon}}"></text></view>
+      <text class="gr-howto-text">{{item.text}}</text>
+    </view>
+  </view>
+  <view slot="footer">
+    <button class="form-button primary" bindtap="closeHowto">知道了</button>
+  </view>
+</popup>

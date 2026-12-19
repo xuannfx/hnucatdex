@@ -365,9 +365,12 @@ async function gameOp(options) {
     openid: openid,
     unionAction: "gameOp",
   })).result;
-  if (!result || result.ok === false || !result.best) return result;
-  const [best, total] = await Promise.all([signRankList(result.best), signRankList(result.total)]);
-  return { ...result, best, total };
+  if (!result || !Array.isArray(result.best)) return result;
+  const [best, mine] = await Promise.all([
+    signRankList(result.best),
+    result.mine ? signRankList([result.mine]).then((rows) => rows[0]) : null,
+  ]);
+  return { ...result, best, mine };
 }
 
 // 识别猫脸
