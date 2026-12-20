@@ -1,5 +1,6 @@
 {
   "usingComponents": {
+    "peek-cat": "/components/peekCat/peekCat",
     "badgeModal": "/components/badgeModal/badgeModal",
     "page-nav": "/components/pageNav/pageNav"
   },

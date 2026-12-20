@@ -5,30 +5,8 @@
   <view class="nav-cap" style="height: {{navH}}px;"></view>
   <view class="gacha-wrap">
   <!-- 两只探头的猫：躲在柜体后面。左侧一只橘猫歪头露出半张脸，柜顶一只三花扒着露出耳朵和眼睛 -->
-  <view class="peek-cat peek-side tabby {{drawPhase ? 'drawing' : ''}}">
-    <view class="peek-ear left"></view>
-    <view class="peek-ear right"></view>
-    <view class="peek-head">
-      <view class="stripe s1"></view>
-      <view class="stripe s2"></view>
-      <view class="stripe s3"></view>
-      <view class="whisker-stripe left"></view>
-      <view class="peek-eye left"></view>
-      <view class="peek-eye right"></view>
-      <view class="peek-nose"></view>
-    </view>
-  </view>
-  <view class="peek-cat peek-top calico {{drawPhase ? 'drawing' : ''}}">
-    <view class="peek-ear left"></view>
-    <view class="peek-ear right"></view>
-    <view class="peek-head">
-      <view class="patch patch-orange"></view>
-      <view class="patch patch-black"></view>
-      <view class="peek-eye left"></view>
-      <view class="peek-eye right"></view>
-      <view class="peek-nose"></view>
-    </view>
-  </view>
+  <peek-cat class="cabinet-side" coat="tabby" side="{{true}}" drawing="{{!!drawPhase}}" />
+  <peek-cat class="cabinet-top" drawing="{{!!drawPhase}}" />
   <view class="gacha">
     <!-- 顶部招牌：这一弹的阵容和抽取概率（随机抽取要公示概率） -->
     <view class="sign">

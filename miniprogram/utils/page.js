@@ -48,15 +48,14 @@ function getCurrentPath() {
   return currentPage?.route;
 }
 
-// 切换自定义tab
+// 仅由各 tab 页的 onShow 调用，区分切换标签和当前页恢复显示。
+let lastTabPath;
 function showTab(page) {
-  if (typeof page.getTabBar != 'function' || !page.getTabBar()) {
-    return;
-  }
-  const path = getCurrentPath();
-  console.log("current path:", path);
-  // 交给 tabBar 自己处理：从上一页的样子过渡到本页（见 custom-tab-bar 的 enter）
-  page.getTabBar().enter(path);
+  const path = page.route;
+  const switched = lastTabPath !== path;
+  lastTabPath = path;
+  page.getTabBar?.()?.enter(path);
+  return switched;
 }
 
 // 滚动收起 tabBar：往下滑整条收小、只留图标，往上滑或回到顶部附近展开。

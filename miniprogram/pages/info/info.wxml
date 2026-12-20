@@ -1,97 +1,107 @@
 <!--miniprogram/pages/info/info.wxml-->
 <nav-title title="关于" scrolled="{{navScrolled}}" />
-<!-- <text>miniprogram/pages/info/info.wxml</text> -->
-<view class='mina-info'>
-  <image src='{{logo_img}}' bindtap="showMpCode" show-menu-by-longpress="1"></image>
-  <view class='title'>{{text_cfg.app_name}}</view>
-  <view class='dev'><text>{{version ? version + "\n" : ""}} {{text_cfg.info.slogan}}</text></view>
-  
-  <!-- 数据看板 -->
-  <view class="num-info"> 
-    <view class="num"> 
-      <view class="num-title">{{numAllCats || '-'}}</view>
-      <text class='small-title'>只猫猫</text>
-    </view>
-    <view class="num">
-      <view class="num-title">{{numAllPhotos || '-'}}</view>
-      <text class='small-title'>张照片</text>
-    </view>
-    <view class="num">
-      <view class="num-title">{{numAllComments || '-'}}</view>
-      <text class='small-title'>张便利贴</text>
+
+<view class="ticket-edge">
+  <view class="ticket-cat" hover-class="hiding" hover-start-time="0" hover-stay-time="400" aria-label="摸摸猫猫">
+    <view wx:if="{{peekCoat}}" class="ticket-peek {{nextCoat ? 'leaving' : ''}}" bindanimationend="finishPeekSwap">
+      <peek-cat class="ticket-mascot" coat="{{peekCoat}}" />
     </view>
   </view>
-  <view class="num-info">
-    <view class="num">
-      <view class="num-title">{{currentCatsCount || '-'}}</view>
-      <text class='small-title'>现存猫猫</text>
+</view>
+<view class="content-card ticket">
+  <view class="ticket-header">
+    <image class="ticket-logo" src="{{logo_img}}" mode="aspectFit" show-menu-by-longpress="1" />
+    <view class="ticket-copy">
+      <view class="ticket-title">
+        <text class="t-title2">{{text_cfg.app_name}}</text>
+        <text wx:if="{{version}}" class="ticket-version t-caption1">{{version}}</text>
+      </view>
+      <view class="t-footnote">{{text_cfg.info.slogan}}</view>
     </view>
-    <view class="num">
-      <view class="num-title">{{adoptRate || '-'}}</view>
-      <text class='small-title'>领养率</text>
+    <view class="iconfont icon-qrcode pressable" bindtap="showMpCode" aria-role="button" aria-label="查看小程序码" />
+  </view>
+  <view class="ticket-seam" />
+  <view class="pressable" bindtap="clickbtn" data-to="/pages/info/dashboard/dashboard">
+    <view class="metrics">
+      <view class="container metric"><text class="t-title2">{{numAllCats}}</text><text class="t-footnote">收录猫猫</text></view>
+      <view class="container metric"><text class="t-title2">{{numAllPhotos}}</text><text class="t-footnote">收录照片</text></view>
+      <view class="container metric"><text class="t-title2">{{numAllComments}}</text><text class="t-footnote">便利贴</text></view>
+      <view class="container metric"><text class="t-headline">{{currentCatsCount}}</text><text class="t-footnote">现存猫猫</text></view>
+      <view class="container metric"><text class="t-headline">{{adoptRate}}</text><text class="t-footnote">领养率</text></view>
+      <view class="container metric"><text class="t-headline">{{sterilizationRate}}</text><text class="t-footnote">绝育率</text></view>
     </view>
-    <view class="num">
-      <view class="num-title">{{sterilizationRate || '-'}}</view>
-      <text class='small-title'>绝育率</text>
+    <view class="card-actions dashboard-link t-subhead">
+      <image src="/pages/public/images/info/btn/dashboard.svg" />
+      数据看板
+      <view class="iconfont icon-chevron-right" />
     </view>
   </view>
 </view>
 
-<!-- 卡片布局 -->
-<view class="card-container">
-  <view class="card pressable {{item.css}}" wx:for="{{cards}}" wx:key="label" bindtap='clickbtn' data-to='{{item.path}}' wx:if="{{!item.key || auth[item.key]}}">
-    <view wx:if="{{item.icon}}" class="icon-wrap">
-      <image class="icon" src="{{item.icon}}"></image>
-      <view wx:if="{{item.dot && nums[item.dot]}}" class="icon-dot"></view>
+<view class="content-card personal">
+  <view wx:for="{{personalItems}}" wx:key="path" wx:if="{{!item.key || auth[item.key]}}"
+        class="container shortcut t-subhead" hover-class="shortcut-pressed" hover-start-time="0" hover-stay-time="100" bindtap="clickbtn" data-to="{{item.path}}">
+    <view class="icon-wrap">
+      <image src="{{item.icon}}" />
+      <view wx:if="{{item.dot && nums[item.dot]}}" class="icon-dot" />
     </view>
-    <view class="card-text">{{item.label}}</view>
+    {{item.label}}
+  </view>
+</view>
+
+<view class="content-card press-list">
+  <view wx:for="{{projectItems}}" wx:key="path" wx:if="{{!item.key || auth[item.key]}}"
+        class="project-row press-row t-body" hover-class="press-row-hover" bindtap="clickbtn" data-to="{{item.path}}">
+    <image src="{{item.icon}}" />
+    {{item.label}}
+    <view wx:if="{{item.dot && nums[item.dot]}}" class="update-dot" />
+    <view class="iconfont icon-chevron-right" />
   </view>
 </view>
 
 <block wx:if="{{friendApps.length}}">
-  <view class='block-name'>友情链接</view>
-
+  <view class="info-heading t-headline">友情链接</view>
   <view class="content-card friend-links">
-    <view wx:for="{{flRows}}" wx:for-item="row" wx:for-index="ri" wx:key="key"
-          class="fl-box {{row.hasStats ? '' : 'is-flat'}}" data-row="{{ri}}"
+    <view wx:for="{{flRows}}" wx:for-item="row" wx:key="key" class="fl-box" data-row="{{index}}"
           bindtouchstart="onFlTouchStart" bindtouchmove="onFlTouchMove"
           bindtouchend="onFlTouchEnd" bindtouchcancel="onFlTouchEnd">
       <view class="fl-track" style="transform: translate3d({{row.offset}}px, 0, 0); transition-duration: {{row.dur}}ms;">
-        <view class="fl-group" wx:for="{{row.copies}}" wx:for-item="copy" wx:for-index="ci" wx:key="*this">
-          <view class="friend-link" wx:for="{{row.apps}}" wx:for-item="app" wx:key="appid"
+        <block wx:for="{{row.copies}}" wx:for-item="copy" wx:key="*this">
+          <view class="container friend-link pressable" wx:for="{{row.apps}}" wx:for-item="app" wx:key="appid"
                 bindtap="showFriendDetail" data-appid="{{app.appid}}">
-            <image class="{{app.logo === fallbackLogo ? 'is-fallback' : ''}}" mode='aspectFit' src="{{app.logo}}" data-appid="{{app.appid}}" binderror="onFriendLogoError"></image>
-            <view class="friend-link-text">{{app.name}}</view>
-            <view class="friend-link-stat" wx:if="{{app.statsText}}">{{app.statsText}}</view>
+            <image class="{{app.logo === fallbackLogo ? 'is-fallback' : ''}}" mode="aspectFit" src="{{app.logo}}" data-appid="{{app.appid}}" binderror="onFriendLogoError" />
+            <view class="friend-name t-caption1">{{app.name}}</view>
+            <view class="t-caption" wx:if="{{app.statsText}}">{{app.statsText}}</view>
           </view>
-        </view>
+        </block>
       </view>
     </view>
   </view>
 </block>
 
-<!-- 工具 -->
-<block wx:for="{{menuList}}" wx:key="title" wx:for-item="menu" wx:if="{{showCond[menu.show]}}">
-  <view wx:if="{{menu.type != '管理后台'}}" class='block-name'>{{menu.title}}</view>
-  <view wx:if="{{menu.type != '管理后台'}}" class='card-container'>
-    <view class="tool pressable" wx:for="{{menu.items}}" wx:key="name" bindtap='clickbtn' data-to='{{item.path}}'>
-      <view class="iconfont {{item.icon}}"></view>
-      <view class="card-text">{{item.name}}</view>
+<template name="managerGrid">
+  <view class="content-card manager-grid">
+    <view wx:for="{{items}}" wx:key="path" class="container pressable manager-item t-footnote"
+          bindtap="clickbtn" data-to="{{item.path}}">
+      <view class="icon-wrap">
+        <view class="iconfont {{item.icon}}" />
+        <text wx:if="{{nums[item.num]}}" class="pending t-caption1">{{nums[item.num]}}</text>
+      </view>
+      {{item.name}}
     </view>
   </view>
-</block>
+</template>
 
-<!-- 宫格式布局，待处理数量右上角红点标记 -->
-<block wx:for="{{menuList}}" wx:key="title" wx:for-item="menu" wx:if="{{showCond[menu.show]}}">
-  <view wx:if="{{menu.type == '管理后台'}}" class='block-name'>{{menu.title}}</view>
-    <view wx:if="{{menu.type == '管理后台'}}" class="content-card block">
-      <view wx:for="{{menu.items}}" wx:key="name" class="grid-item" bindtap='clickbtn' data-to='{{item.path}}'>
-          <view class="iconfont {{item.icon}}"></view>
-          <text wx:if="{{nums[item.num]}}" class="badge">{{nums[item.num]}}</text>
-          <view wx:if="{{item.dot}}" class="dot"></view>
-          <text class="grid-text">{{item.name}}</text>
-      </view>
+<block wx:if="{{showManager}}">
+  <view class="info-heading t-headline">
+    管理审核
+    <view class="guide pressable t-footnote" bindtap="guide">
+      <view class="iconfont icon-book" />操作手册<view class="update-dot" />
     </view>
+  </view>
+  <template is="managerGrid" data="{{items: reviewItems, nums: nums}}" />
+  <view class="info-heading t-headline">小程序配置</view>
+  <template is="managerGrid" data="{{items: configItems, nums: nums}}" />
 </block>
 
 <!-- 底tab占位 -->
@@ -100,21 +110,22 @@
 <!-- 友链详情：点卡片任意位置都是打开这张详情卡，跳转只从卡片里的按钮走 -->
 <popup style="--popup-background: var(--color-surface);" show="{{friendDetailShow}}" footer="{{true}}" bind:close="closeFriendDetail">
   <popup-header slot="header" title="友情链接" bind:close="closeFriendDetail" />
-  <view class="fd-body" wx:if="{{friendDetail}}">
-    <image class="fd-logo" mode="aspectFit" src="{{friendDetail.logo}}" bindtap="previewFriendLogo" />
-    <view class="fd-name">{{friendDetail.name}}</view>
-    <view class="fd-desc" wx:if="{{friendDetail.desc}}">{{friendDetail.desc}}</view>
-
-    <view class="fd-rows">
-      <view class="fd-row" wx:if="{{friendDetail.campusText}}">
+  <view class="container" wx:if="{{friendDetail}}">
+    <view class="container content-group">
+      <image class="fd-logo" mode="aspectFit" src="{{friendDetail.logo}}" bindtap="previewFriendLogo" />
+      <view class="fd-name t-title3">{{friendDetail.name}}</view>
+      <view class="fd-desc t-body" wx:if="{{friendDetail.desc}}">{{friendDetail.desc}}</view>
+    </view>
+    <view class="content-group fd-rows" wx:if="{{friendDetail.campusText || friendDetail.allStatsText || friendDetail.lastReportText}}">
+      <view class="fd-row t-footnote" wx:if="{{friendDetail.campusText}}">
         <text class="fd-key">学校或校区</text>
         <text class="fd-val">{{friendDetail.campusText}}</text>
       </view>
-      <view class="fd-row" wx:if="{{friendDetail.allStatsText}}">
+      <view class="fd-row t-footnote" wx:if="{{friendDetail.allStatsText}}">
         <text class="fd-key">档案规模</text>
         <text class="fd-val">{{friendDetail.allStatsText}}</text>
       </view>
-      <view class="fd-row" wx:if="{{friendDetail.lastReportText}}">
+      <view class="fd-row t-footnote" wx:if="{{friendDetail.lastReportText}}">
         <text class="fd-key">最近上报</text>
         <text class="fd-val">{{friendDetail.lastReportText}}</text>
       </view>

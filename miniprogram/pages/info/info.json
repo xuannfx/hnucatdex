@@ -1,5 +1,6 @@
 {
   "usingComponents": {
+    "peek-cat": "/components/peekCat/peekCat",
     "nav-title": "/components/navTitle/navTitle",
     "achievement-unlock": "/components/achievementUnlock/achievementUnlock",
     "popup": "/components/popup/popup",

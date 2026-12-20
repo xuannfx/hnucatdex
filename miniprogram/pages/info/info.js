@@ -10,7 +10,7 @@ import api from "../../utils/cloudApi";
 
 const share_text = text_cfg.app_name + ' - ' + text_cfg.info.share_tip;
 
-const logo_img = appLogo;
+const PEEK_COATS = ["tabby", "calico", "brown-tabby", "cow", "orange-white", "black", "white"];
 
 const app = getApp();
 
@@ -87,7 +87,7 @@ function buildFriendApps(friendLink, selfAppid) {
   apps = apps.map((item) => {
     const stats = item.stats || {};
     // 不再让站长挑显示哪些：有值就显示，为 0 的自然不出现。
-    // 单位只留一个字，数量过千给概数，一行放得下就够
+    // 四列预览只显示首个有效指标，完整摘要保留在详情里。
     const parts = [
       stats.cats ? formatCount(stats.cats) + "猫" : "",
       stats.photos ? formatCount(stats.photos) + "照" : "",
@@ -96,7 +96,7 @@ function buildFriendApps(friendLink, selfAppid) {
     return Object.assign({}, item, {
       // 中心列表给的字段是 logoUrl；老快照里存的是 logo，两个都认
       logo: item.logo || item.logoUrl || fallbackLogo,
-      statsText: parts.join(" "),
+      statsText: parts[0] || "",
       // 详情弹窗用：分隔符换成点，读起来更清楚
       allStatsText: parts.join(" · "),
       campusText: item.campus || item.city || "",
@@ -107,36 +107,22 @@ function buildFriendApps(friendLink, selfAppid) {
   return { apps };
 }
 
-// 跑马灯：一行放得下（≤ FL_SINGLE_ROW_MAX 个）就单行走，放不下才对半切两行，
-// 上行左移、下行右移。位移交给 CSS transform + transition（合成层动画，不再逐帧 setData），
-// 每 FL_STEP_MS 前进一格（＝一张卡片），走完停住，一格一格地移。
-const FL_STEP_MS = 2200; // 一格的总周期：动画 + 停顿
-const FL_ANIM_MS = 460; // 单格过渡时长
-const FL_COPIES_MAX = 6;
-const FL_SINGLE_ROW_MAX = 8; // 一行的容量：超过这个数才拆成两行
+// 每屏四列，超过八个才拆成两行。滚动时复制一份供首尾回绕。
+const FL_COLUMNS = 4;
+const FL_STEP_MS = 2200;
+const FL_ANIM_MS = 250;
 
 function buildFriendRows(apps) {
-  let rows;
-  if (apps.length <= FL_SINGLE_ROW_MAX) {
-    rows = [apps.slice()];
-  } else {
-    const half = Math.ceil(apps.length / 2);
-    rows = [apps.slice(0, half), apps.slice(half)];
-  }
-  // dir：+1 内容右移、-1 内容左移；两行时上下反着走，单行就只是左移
-  // hasStats：这一行里只要有一个实例有动态摘要（猫/照片/帖子），整行就按有摘要的高度排，
-  // 否则这一行不必给摘要留空位
-  return rows
-    .filter((r) => r.length)
-    .map((r, i) => ({
-      key: "r" + i,
-      apps: r,
-      copies: 2,
-      offset: 0,
-      dur: 0,
-      dir: i % 2 === 0 ? -1 : 1,
-      hasStats: r.some((a) => !!(a && a.statsText)),
-    }));
+  const half = Math.ceil(apps.length / 2);
+  const rows = apps.length <= FL_COLUMNS * 2 ? [apps] : [apps.slice(0, half), apps.slice(half)];
+  return rows.filter(row => row.length).map((row, i) => ({
+    key: "r" + i,
+    apps: row,
+    copies: row.length > FL_COLUMNS ? 2 : 1,
+    offset: 0,
+    dur: 0,
+    dir: i ? 1 : -1,
+  }));
 }
 
 function selfAppid() {
@@ -149,7 +135,9 @@ function selfAppid() {
 
 Page({
   data: {
-    logo_img,
+    peekCoat: '',
+    nextCoat: '',
+    logo_img: appLogo,
     // 友链用了兜底图时在跑马灯里加圆底，和其他圆形 logo 对齐
     fallbackLogo,
     friendApps: [],
@@ -158,7 +146,6 @@ Page({
     friendDetail: null,
     // 弹窗开关单独一个字段：关闭动画期间 friendDetail 还要留着，内容不能先没了
     friendDetailShow: false,
-    friendLinkImgLoaded: false,
     // 需要按权限决定是否出现的入口，先都不显示，判断回来再放出来
     auth: {
       reward: false,
@@ -166,16 +153,18 @@ Page({
     },
     text_cfg: text_cfg,
 
-    // 卡片，不需要设计绘制卡片图，只需用放图标即可
-    cards: [
+    numAllCats: "—",
+    numAllPhotos: "—",
+    numAllComments: "—",
+    currentCatsCount: "—",
+    adoptRate: "—",
+    sterilizationRate: "—",
+
+    personalItems: [
       {
         icon: "/pages/public/images/info/btn/user.svg",
         label: "个人主页",
         path: "/pages/info/userInfo/userInfo",
-      }, {
-        icon: "/pages/public/images/info/btn/dashboard.svg",
-        label: "数据看板",
-        path: "/pages/info/dashboard/dashboard"
       }, {
         icon: "/pages/public/images/info/btn/badge.svg",
         label: "徽章口袋",
@@ -186,7 +175,10 @@ Page({
         path: "/pages/info/myAchievement/myAchievement",
         key: "achievement",
         dot: "numNewBadges",
-      }, {
+      }
+    ],
+    projectItems: [
+      {
         icon: "/pages/public/images/info/btn/team.svg",
         label: "开发团队",
         path: "/pages/info/devTeam/devTeam",
@@ -200,130 +192,112 @@ Page({
     ],
 
     nums: {},  // 菜单栏的各个数量
-    // 菜单栏是否显示的条件
-    showCond: {
-      tools: true,
-      manager: false,
-    },
-    // 菜单列表
-    menuList: [
+    showManager: false,
+    reviewItems: [
       {
-        title: "管理审核",
-        type: "管理后台",
-        show: "manager",
-        items: [
-          {
-            name: "照片审核",
-            path: "/pages/manage/checkPhotos/checkPhotos",
-            num: "numChkPhotos",
-            icon: "icon-photo-check"
-          },
-          {
-            name: "定位体检",
-            path: "/pages/manage/photoLocation/photoLocation",
-            icon: "icon-map-pin"
-          },
-          {
-            name: "领养审核",
-            path: "/pages/manage/checkAdoption/checkAdoption",
-            num: "numChkAdoptions",
-            icon: "icon-home-heart"
-          },
-          {
-            name: "便利贴审核",
-            path: "/pages/manage/checkComment/checkComment",
-            num: "numChkComments",
-            icon: "icon-note"
-          },
-          {
-            name: "反馈处理",
-            path: "/pages/manage/checkFeedbacks/checkFeedbacks",
-            num: "numFeedbacks",
-            icon: "icon-message-report"
-          },
-          {
-            name: "人员管理",
-            path: "/pages/manage/managers/managers",
-            num: "numMapAccessApps",
-            icon: "icon-user-cog"
-          },
-        ]
-      }, {
-        title: "小程序配置",
-        type: "管理后台",
-        show: "manager",
-        items: [
-          {
-            name: "操作手册",
-            path: "guide",
-            icon: "icon-book",
-            dot: "true"
-          },
-          {
-            name: "猫乐园公告",
-            path: "/pages/joy/createNews/createNews",
-            icon: "icon-bell"
-          },
-          {
-            name: "校区/区域/花色",
-            path: "/pages/manage/filters/filters",
-            icon: "icon-category"
-          },
-          {
-            name: "猫猫管理",
-            path: "/pages/manage/catManage/catManage",
-            icon: "icon-cat"
-          },
-          {
-            name: "徽章管理",
-            path: "/pages/manage/badgeDef/badgeDef",
-            icon: "icon-award"
-          },
-          {
-            name: "页面配置",
-            path: "/pages/manage/pageSettings/pageSettings",
-            icon: "icon-adjustments-horizontal"
-          },
-          {
-            name: "分享封面",
-            path: "/pages/manage/shareCovers/shareCovers",
-            icon: "icon-photo"
-          },
-          {
-            name: "友链管理",
-            path: "/pages/manage/friendLinks/friendLinks",
-            icon: "icon-link"
-          },
-          {
-            name: "投喂记录",
-            path: "/pages/manage/rewards/rewards",
-            icon: "icon-receipt-yuan"
-          },
-          {
-            name: "照片处理",
-            path: "/pages/manage/imProcess/imProcess",
-            num: "numImProcess",
-            icon: "icon-photo-cog"
-          }
-        ]
-      }
-
+        name: "照片审核",
+        path: "/pages/manage/checkPhotos/checkPhotos",
+        num: "numChkPhotos",
+        icon: "icon-photo-check"
+      },
+      {
+        name: "定位体检",
+        path: "/pages/manage/photoLocation/photoLocation",
+        icon: "icon-map-pin"
+      },
+      {
+        name: "领养审核",
+        path: "/pages/manage/checkAdoption/checkAdoption",
+        num: "numChkAdoptions",
+        icon: "icon-home-heart"
+      },
+      {
+        name: "便利贴审核",
+        path: "/pages/manage/checkComment/checkComment",
+        num: "numChkComments",
+        icon: "icon-note"
+      },
+      {
+        name: "反馈处理",
+        path: "/pages/manage/checkFeedbacks/checkFeedbacks",
+        num: "numFeedbacks",
+        icon: "icon-message-report"
+      },
+      {
+        name: "人员管理",
+        path: "/pages/manage/managers/managers",
+        num: "numMapAccessApps",
+        icon: "icon-user-cog"
+      },
     ],
-
+    configItems: [
+      {
+        name: "猫乐园公告",
+        path: "/pages/joy/createNews/createNews",
+        icon: "icon-bell"
+      },
+      {
+        name: "校区/区域/花色",
+        path: "/pages/manage/filters/filters",
+        icon: "icon-category"
+      },
+      {
+        name: "猫猫管理",
+        path: "/pages/manage/catManage/catManage",
+        icon: "icon-cat"
+      },
+      {
+        name: "徽章管理",
+        path: "/pages/manage/badgeDef/badgeDef",
+        icon: "icon-award"
+      },
+      {
+        name: "页面配置",
+        path: "/pages/manage/pageSettings/pageSettings",
+        icon: "icon-adjustments-horizontal"
+      },
+      {
+        name: "分享封面",
+        path: "/pages/manage/shareCovers/shareCovers",
+        icon: "icon-photo"
+      },
+      {
+        name: "友链管理",
+        path: "/pages/manage/friendLinks/friendLinks",
+        icon: "icon-link"
+      },
+      {
+        name: "投喂记录",
+        path: "/pages/manage/rewards/rewards",
+        icon: "icon-receipt-yuan"
+      },
+      {
+        name: "照片处理",
+        path: "/pages/manage/imProcess/imProcess",
+        num: "numImProcess",
+        icon: "icon-photo-cog"
+      }
+    ],
   },
 
   /**
    * 生命周期函数--监听页面加载
    */
   onHide() {
+    // 快速离开时直接完成换猫，避免下次回来停在票根后面。
+    if (this.data.nextCoat) this.finishPeekSwap();
     this.stopFriendMarquee();
-    clearTimeout(this._flResume);
+  },
+
+  finishPeekSwap() {
+    if (this.data.nextCoat) {
+      this.setData({ peekCoat: this.data.nextCoat, nextCoat: '' });
+    }
   },
 
   onUnload() {
     app.globalData.eventBus.$off('friendLinksUpdated', this.onFriendLinksUpdated);
     this.stopFriendMarquee();
-    clearTimeout(this._flResume);
     this._flOffs = null;
     this._flPeriods = null;
   },
@@ -350,8 +324,13 @@ Page({
 
   // 用 onShow 不用 onLoad，为了在返回这个页面时也能重新加载
   onShow: async function () {
-    // 切换自定义tab
-    showTab(this);
+    // 关闭小程序码预览、从子页返回或切回前台都会触发 onShow，只有切换 tab 才换猫。
+    const switched = showTab(this);
+    if (!this.data.peekCoat || switched) {
+      const coat = PEEK_COATS[Math.floor(Math.random() * PEEK_COATS.length)];
+      if (!this.data.peekCoat) this.setData({ peekCoat: coat });
+      else if (coat !== this.data.peekCoat) this.setData({ nextCoat: coat });
+    }
     // 友链管理页保存过：重新读友链，跑马灯从头开始
     if (this._friendLinksDirty) {
       this._friendLinksDirty = false;
@@ -362,10 +341,7 @@ Page({
       this.startFriendTimer();
     }
 
-    // 获取version
-    this.setData({
-      version: getApp().globalData.version
-    });
+    this.setData({ version: getApp().globalData.version });
 
     // 投喂、成就入口：受限人群不给入口，点进去才拦是最容易招审核的写法
     Promise.all([checkCanReward(), checkCanAchievement()])
@@ -411,20 +387,18 @@ Page({
     const { result: numAdoptQf } = await app.cloud.db.collection('cat').count(adoptQf);
     const { result: numCurrentCats } = await app.cloud.db.collection('cat').count(currentCatsQf);
 
-    // 计算绝育率
-    const adoptRate = (numAdoptQf / numAllCats * 100).toFixed(1);
-    const sterilizationRate = (numSterilized / numAllCats * 100).toFixed(1);
-
+    const rate = count => numAllCats ? (count / numAllCats * 100).toFixed(1) + "%" : "—";
     this.setData({
       numAllCats: numAllCats,
       numAllPhotos: numAllPhotos,
       numAllComments: numAllComments,
-      sterilizationRate: sterilizationRate + '%',
-      adoptRate: adoptRate + '%',
+      sterilizationRate: rate(numSterilized),
+      adoptRate: rate(numAdoptQf),
       currentCatsCount: numCurrentCats,
     });
 
     if (!await isManagerAsync()) {
+      if (this.data.showManager) this.setData({ showManager: false });
       return;
     }
     // 待处理照片
@@ -449,7 +423,7 @@ Page({
       "nums.numImProcess": numImProcess,
       "nums.numMapAccessApps": numMapAccessApps,
       "nums.numChkAdoptions": numChkAdoptions,
-      "showCond.manager": true,
+      showManager: true,
     });
   },
 
@@ -488,15 +462,6 @@ Page({
     if (!to) {
       return false;
     }
-    const actionMap = {
-      clearCache: () => this.clearCache(),
-      guide: () => this.guide(e),
-      // 可扩展
-    };
-    const action = actionMap[to];
-    if (action) {
-      return action();
-    }
     wx.navigateTo({
       url: to,
     });
@@ -504,10 +469,6 @@ Page({
 
   // 友链跑马灯：一条轨道按格推进，两行时下行反向
 
-  /**
-   * 先按默认份数渲染，量出一份内容宽度与视口宽度；
-   * 份数不够铺满（短列表会露白）就加份后重量一次。
-   */
   // 读友链设置 → 签 logo → 排行 → 启动跑马灯。onLoad 调一次，友链管理页保存后返回时再调
   async loadFriendLinks() {
     const { result: friendLinkRes } = await app.cloud.db.collection('setting').findOne({ _id: 'friendLink' });
@@ -532,68 +493,17 @@ Page({
 
   startFriendMarquee() {
     this.stopFriendMarquee();
-    if (!this.data.friendApps.length) return;
+    const rows = this.data.flRows;
+    if (!rows.some(row => row.copies > 1)) return;
 
-    const q = wx.createSelectorQuery().in(this);
-    q.selectAll(".fl-group").boundingClientRect();
-    q.selectAll(".fl-box").boundingClientRect();
-    q.exec((res) => {
-      const groups = (res && res[0]) || [];
-      const boxes = (res && res[1]) || [];
-      const current = this.data.flRows || [];
-      const rows = current.map((r) => Object.assign({}, r, { apps: r.apps }));
-      let base = 0;
-      let needMore = false;
-      const periods = [];
-      rows.forEach((row, i) => {
-        const n = row.apps.length;
-        const w = groups[base] ? groups[base].width : 0;
-        const vw = boxes[i] ? boxes[i].width : 0;
-        periods[i] = w;
-        // groups 是按「本次渲染用的 copies」排的，累加也必须用这一份，
-        // 不能用下面可能被改大的 row.copies，否则第二行会取到第一行的第二份宽度
-        base += (current[i] && current[i].copies) || row.copies;
-        if (n < 4) {
-          // 一屏是 4 个位置，同行不足 4 个就只排一份并静止，
-          // 否则第二份会贴在右边，看起来像凭空多出一张
-          if (row.copies !== 1) {
-            row.copies = 1;
-            needMore = true;
-          }
-          return;
-        }
-        if (w > 0 && vw > 0) {
-          // 多备一份，回绕时右侧不能露白
-          const need = Math.ceil(vw / w) + 1;
-          if (need > row.copies) {
-            row.copies = Math.min(need, FL_COPIES_MAX);
-            needMore = true;
-          }
-        }
-      });
-
-      if (needMore) {
-        this.setData({ flRows: rows }, () => this.startFriendMarquee());
-        return;
-      }
-
-      // 复制到上限仍铺不满一屏（极端少的友链），这一行就静止，免得空转
-      rows.forEach((row, i) => {
-        const vw = boxes[i] ? boxes[i].width : 0;
-        if (periods[i] && vw && periods[i] * row.copies <= vw) periods[i] = 0;
-      });
-      // 一屏 4 格：一行不超过 4 个就放得下，不启动滚动（正好 4 个时上面按宽度的判断会因浮点误差漏掉）
-      rows.forEach((row, i) => { if (row.apps.length <= 4) periods[i] = 0; });
-
+    wx.createSelectorQuery().in(this).selectAll(".fl-box").boundingClientRect(boxes => {
+      if (!boxes || boxes.length !== rows.length) return;
+      const grids = boxes.map(box => box.width / FL_COLUMNS);
+      const periods = rows.map((row, i) => row.copies > 1 ? grids[i] * row.apps.length : 0);
       // 位移区间固定为 (-一份内容宽, 0]：右移的行从 -p 走到 0，左移的行从 0 走到 -p。
       // 走到边界时等价瞬跳回另一端，画面相同看不出。
-      const dirs = rows.map((row) => (row.dir === -1 ? -1 : 1));
+      const dirs = rows.map(row => row.dir);
       const offs = periods.map((p, i) => (dirs[i] > 0 && p ? -p : 0));
-      // 每格步长＝一张卡片（含间距）：一份内容宽 / 这一行的条目数
-      const grids = periods.map((p, i) => {
-        const n = rows[i] && rows[i].apps ? rows[i].apps.length : 0;
-        return n ? p / n : p;
-      });
       this._flPeriods = periods;
       this._flGrids = grids;
       this._flDirs = dirs;
@@ -608,7 +518,7 @@ Page({
         this._flPaused = false;
         this.startFriendTimer();
       });
-    });
+    }).exec();
   },
 
   startFriendTimer() {
@@ -622,9 +532,9 @@ Page({
     this._flTimer = null;
   },
 
-  // 兼容旧调用点（切页/卸载时统一停）：
   stopFriendMarquee() {
     this.stopFriendTimer();
+    this._flTouch = null;
     clearTimeout(this._flResume);
     // 回绕的瞬跳也是 setTimeout：页面隐藏/卸载时要一起清，
     // 否则会对已经不可见的页面继续 setData
@@ -649,6 +559,11 @@ Page({
       if (!p) return;
       const g = grids[i] || p;
       const dir = dirs[i] === -1 ? -1 : 1;
+      // 手动拖到回绕端点时，先无过渡切回等价起点。
+      if (dir > 0 ? offs[i] >= 0 : offs[i] <= -p) {
+        this.resetFriendOffset(i, dir > 0 ? -p : 0);
+        return;
+      }
       let off = offs[i] + dir * g;
 
       // 走到区间边界：先把这一格滑到边界，动画结束后再瞬跳到另一端。
@@ -683,6 +598,7 @@ Page({
 
   onFlTouchStart(e) {
     const row = Number((e.currentTarget.dataset || {}).row) || 0;
+    if (!this._flPeriods || !this._flPeriods[row]) return;
     const touch = (e.touches && e.touches[0]) || {};
     this._flPaused = true;
     this.stopFriendTimer();
@@ -713,20 +629,22 @@ Page({
 
   // 手指离开后等一下再恢复，让用户有时间看清当前这一屏
   onFlTouchEnd() {
+    if (!this._flTouch) return;
+    const { row, startOff } = this._flTouch;
     this._flTouch = null;
-    clearTimeout(this._flResume);
-    this._flResume = setTimeout(() => {
-      if (!this._flOffs || !this._flPeriods) return;
-      const patch = {};
-      this._flOffs.forEach((v, i) => {
-        const p = this._flPeriods[i];
-        if (!p) return;
-        this._flOffs[i] = ((v % p) + p) % p - p; // 归到 (-p, 0]
-        patch[`flRows[${i}].offset`] = Math.round(this._flOffs[i]);
-        patch[`flRows[${i}].dur`] = FL_ANIM_MS;
+    // 轻触保留原位，拖动后只吸附当前行，避免把 0 动画到等价的 -p。
+    const off = this._flOffs[row];
+    if (off !== startOff) {
+      const grid = this._flGrids[row];
+      const target = Math.round(off / grid) * grid;
+      this._flOffs[row] = target;
+      this.setData({
+        [`flRows[${row}].offset`]: Math.round(target),
+        [`flRows[${row}].dur`]: FL_ANIM_MS,
       });
+    }
+    this._flResume = setTimeout(() => {
       this._flPaused = false;
-      this.setData(patch);
       this.startFriendTimer();
     }, 1200);
   },
@@ -862,15 +780,6 @@ Page({
   async showMpCode(e) {
     wx.previewImage({
       urls: [await signCosUrl(mpcode_img)],
-      fail: function (e) {
-        console.error(e)
-      }
-    })
-  },
-
-  async showLogo(e) {
-    wx.previewImage({
-      urls: [await signCosUrl(logo_img)],
       fail: function (e) {
         console.error(e)
       }

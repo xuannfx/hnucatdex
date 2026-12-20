@@ -1,10 +1,28 @@
 @import "/pages/public/wxss/tag.wxss";
 /* components/newsModal/newsModal.wxss */
-.wx-modal-catlogo {
-    position: absolute;
-    top: -105rpx;
-    height: 110rpx;
-    margin-left: 95rpx;
+/* 探头猫：框住弹窗上沿以上 70rpx，猫的下半截被裁掉，像从弹窗后面冒头（尺寸同关于页 .ticket-cat） */
+.wx-modal-peek {
+  position: absolute;
+  top: -70rpx;
+  right: var(--space-section);
+  width: 112rpx;
+  height: 70rpx;
+  overflow: hidden;
+}
+
+/* 等弹窗弹出后再冒头 */
+.wx-modal-peek-cat {
+  display: block;
+  animation: news-peek-up var(--duration-base) var(--ease-out) var(--duration-base) both;
+}
+
+@keyframes news-peek-up {
+  from { transform: translateY(70rpx); }
+  to { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wx-modal-peek-cat { animation: none; }
 }
 
 .wx-modal {

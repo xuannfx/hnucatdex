@@ -1,176 +1,239 @@
 /* miniprogram/pages/info/info.wxss */
 @import "/pages/public/wxss/card.wxss";
 @import "/pages/public/wxss/button.wxss";
+@import "/pages/public/wxss/pressRow.wxss";
 
 page {
   /* 底部不留内边距：页尾的 .tab-bar-spacer 已让出 tabBar 和安全区，最后一张卡片自带 24rpx 下边距 */
   padding: var(--space-xs) var(--space-lg) 0;
   box-sizing: border-box;
-  background-color: var(--color-gray-light);
 }
 
-.mina-info {
-  display: flex;
-  flex-direction: column;
-  flex-wrap: wrap;
-  align-items: center;
-  padding: var(--space-xl) 0 var(--space-sm) 0;
-}
-
-/* 卡片布局 */
-/* 卡片布局：两列，行列间距相同 */
-.card-container {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-md);
-  margin: var(--space-xs) 0;
-}
-
-/* 入口卡片：和下方友情链接卡片同一套（白底、大圆角、平铺不加阴影），按下微缩（wxml 里加了 pressable） */
-.card {
+.ticket-edge {
   position: relative;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: calc(50% - var(--space-md) / 2);
-  height: 112rpx;
-  border-radius: var(--radius-xl);
-  background-color: var(--color-surface);
+  height: 80rpx;
 }
 
-/* 图标右上角红点：有新点亮的成就 */
+.ticket-cat {
+  position: absolute;
+  right: var(--space-section);
+  bottom: 0;
+  width: 112rpx;
+  height: 70rpx;
+}
+
+.ticket-peek {
+  --peek-offset: 84rpx;
+  --peek-opacity: 1;
+  animation: peek-up var(--duration-base) var(--ease-out) both;
+}
+
+.ticket-peek.leaving {
+  animation: peek-down var(--duration-fast) var(--ease-out) both;
+}
+
+/* 藏过票根边缘再换花色，轻触躲藏由内层独立响应。 */
+@keyframes peek-down {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(var(--peek-offset)); opacity: var(--peek-opacity); }
+}
+@keyframes peek-up {
+  from { transform: translateY(var(--peek-offset)); opacity: var(--peek-opacity); }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.ticket-mascot {
+  display: block;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.ticket-cat.hiding .ticket-mascot {
+  transform: translateY(56rpx);
+}
+
+.content-card.ticket {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+}
+
+.ticket-header,
+.ticket-title,
+.personal,
+.info-heading,
+.guide,
+.project-row {
+  display: flex;
+  align-items: center;
+}
+
+.ticket-header {
+  padding: var(--space-xl) var(--space-lg);
+  gap: var(--space-md);
+}
+
+.ticket-logo {
+  width: 104rpx;
+  height: 104rpx;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.ticket-copy {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ticket-title {
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-sm);
+  margin-bottom: var(--space-xs);
+  align-items: baseline;
+}
+
+.ticket-version {
+  font-family: Menlo, Consolas, monospace;
+}
+
+/* 点按区补到 88rpx，负边距抵消内边距，图标位置不变。 */
+.ticket-header .icon-qrcode {
+  padding: 20rpx;
+  margin: -20rpx;
+  font-size: var(--font-size-title1);
+  line-height: 1;
+}
+
+/* 撕线在两段交界处，左右缺口各露半圆。 */
+.ticket-seam {
+  position: relative;
+  border-top: 2rpx dashed var(--color-divider);
+}
+
+.ticket-seam::before,
+.ticket-seam::after {
+  content: "";
+  position: absolute;
+  top: -1rpx;
+  width: var(--space-lg);
+  height: var(--space-lg);
+  border-radius: 50%;
+  background: var(--color-bg-page);
+  z-index: 1;
+}
+
+.ticket-seam::before { left: 0; transform: translate(-50%, -50%); }
+.ticket-seam::after { right: 0; transform: translate(50%, -50%); }
+
+.manager-grid,
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.metrics {
+  row-gap: var(--space-md);
+  padding: var(--space-lg) var(--space-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.metric {
+  gap: var(--space-xxs);
+}
+
+.dashboard-link {
+  justify-content: center;
+  margin: 0 var(--space-lg);
+  padding-bottom: var(--space-md);
+}
+
+.dashboard-link image {
+  width: 36rpx;
+  height: 36rpx;
+}
+
+.dashboard-link .icon-chevron-right,
+.project-row .icon-chevron-right {
+  font-size: var(--font-size-body);
+  color: var(--color-text-muted);
+}
+
+.content-card.personal {
+  padding: var(--space-lg) var(--space-sm);
+}
+
+.shortcut {
+  flex: 1;
+  gap: var(--space-sm);
+}
+
 .icon-wrap {
   position: relative;
-  flex-shrink: 0;
-  margin-right: var(--space-md);
-  line-height: 0;
 }
 
-.icon-wrap .icon {
+.shortcut image {
   display: block;
-  margin-right: 0;
+  width: 80rpx;
+  height: 80rpx;
+  transition: transform var(--duration-press) var(--ease-out);
 }
 
-.icon-dot {
-  position: absolute;
-  top: -4rpx;
-  right: -4rpx;
+.shortcut-pressed image {
+  transform: translateY(-6rpx) rotate(-6deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticket-peek {
+    --peek-offset: 0rpx;
+    --peek-opacity: 0;
+  }
+
+  .shortcut-pressed image,
+  .ticket-cat.hiding .ticket-mascot {
+    transform: none;
+  }
+}
+
+.icon-dot,
+.update-dot {
   width: 14rpx;
   height: 14rpx;
   border-radius: 50%;
   background-color: var(--color-red);
+}
+
+.icon-dot {
+  position: absolute;
+  top: 0;
+  right: 0;
   box-shadow: 0 0 0 3rpx var(--color-surface);
 }
 
-.card.long {
-  width: 100%;
-  /* height: 80rpx; */
-}
-
-.icon {
-  width: 56rpx;
-  height: 56rpx;
-  margin-right: var(--space-md);
-  flex-shrink: 0;
-}
-
-/* 卡片图标为 iconfont 时，与原图片图标对齐（复用 .icon 的盒子尺寸）
-   颜色由 wxml 内联 style 传入，这里只做兜底 */
-.card .iconfont {
-  font-size: 56rpx;
-  line-height: 56rpx;
-  text-align: center;
-  color: var(--color-primary-dark);
-}
-.card-text {
-  font-size: var(--font-size-headline);
-  font-weight: 600;
-  line-height: 1.35;
-  text-align: center;
-  white-space: nowrap;
-  color: var(--color-text-main);
-}
-
-/* 入口卡片：图标在左，文字左对齐 */
-.card .card-text {
-  text-align: left;
-}
-
-/* 工具卡片（管理审核等）：和入口卡片同一套，图标在左 */
-.tool {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
+.project-row {
+  min-height: 60rpx;
   gap: var(--space-md);
-  box-sizing: border-box;
-  width: calc(50% - var(--space-md) / 2);
-  height: 100rpx;
-  border-radius: var(--radius-xl);
-  background-color: var(--color-surface);
-  overflow: hidden;
 }
 
-.tool .iconfont {
-  font-size: var(--font-size-title2);
-  color: var(--color-text-secondary);
+.project-row image {
+  width: 52rpx;
+  height: 52rpx;
 }
 
-/* 下面是旧的 */
-
-.mina-info image {
-  width: 150rpx;
-  height: 150rpx;
-  border-radius: 50%;
-  box-shadow: 0 0 10rpx var(--color-gray);
+.project-row .icon-chevron-right {
+  margin-left: auto;
 }
 
-.mina-info .title {
-  font-size: var(--font-size-title3);
-  font-weight: 500;
-  margin-top: var(--space-md);
+.info-heading {
+  justify-content: space-between;
+  margin: var(--space-lg) var(--space-sm) var(--space-sm);
 }
 
-.mina-info .dev {
-  font-size: var(--font-size-footnote);
-  font-weight: 300;
-  margin-top: var(--space-xxs);
-  text-align: center;
-}
-
-.block-name {
-  font-size:var(--font-size-headline);
-  font-weight: 400;
-  margin-top: var(--space-lg);
-  margin-bottom: var(--space-sm);
-  width: 100%;
-  text-align: center;
-}
-
-.block{
-  display: flex;
-  flex-wrap: wrap;
-}
-
-
-/* 友链：跑马灯，行数由 js 按条数决定（≤8 一行，更多两行）。
-   位移由 js 写 translate3d、wxss 只给过渡曲线，
-   动画跑在合成层，比逐帧改 scroll-left 平滑得多 */
 .friend-links {
-  padding-left: 0;
-  padding-right: 0;
-  overflow: hidden;
+  padding: var(--space-lg) 0;
 }
 
-/* 行高由内容撑开：有摘要的行自然高一些，没有的矮一些；
-   不写死高度，系统字体调大时摘要也不会被 overflow 裁掉 */
 .fl-box {
-  width: 100%;
   overflow: hidden;
-  white-space: nowrap;
 }
 
 .fl-box + .fl-box {
@@ -178,221 +241,115 @@ page {
 }
 
 .fl-track {
-  display: inline-flex;
-  vertical-align: top;
-  /* duration 由页面按「移动一格 / 瞬跳回绕」动态给，默认 0 免得初始闪一下 */
+  display: flex;
   transition-property: transform;
-  transition-timing-function: cubic-bezier(0.33, 0, 0.25, 1);
-  will-change: transform;
+  transition-timing-function: var(--ease-in-out);
 }
 
-.fl-group {
-  display: inline-flex;
-  /* 组内不再留接缝：间距由卡片的左右 padding 出，
-     4 张正好等于卡片内容宽，一屏刚好 4 个不多不少 */
-}
-
+/* 与 FL_COLUMNS 对应，位移步长由可视宽度计算。 */
 .friend-link {
-  /* 一格 = 卡片内容宽的四分之一：屏宽减掉 page 的左右留白（--space-lg × 2）。
-     这张卡片的左右内边距被 .friend-links 归零，所以内容宽就是屏宽减这 64rpx */
-  width: calc((100vw - var(--space-lg) * 2) / 4);
-  box-sizing: border-box;
-  flex: 0 0 auto;
-  padding: 0 var(--space-sm); /* 左右各半格 → 相邻卡片之间是 24rpx，与组间接缝一致 */
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-sm);
-  vertical-align: top;
+  flex: 0 0 25%;
+  min-width: 0;
+  padding: 0 var(--space-sm);
+  gap: var(--space-xs);
 }
 
 .friend-link image {
   width: 100rpx;
   height: 100rpx;
+  margin-bottom: var(--space-xs);
   border-radius: 50%;
   flex-shrink: 0;
 }
 
-/* 兜底图是线条小猫、没有底色，补一个圆底才不像悬空 */
-.friend-link image.is-fallback {
-  background-color: var(--color-gray-normal);
+.friend-link image.is-fallback,
+.fd-logo {
+  background: var(--color-gray-normal);
 }
 
-.friend-link-text {
+.friend-name {
   width: 100%;
-  font-size: var(--font-size-caption);
-  line-height: 1.5;
   text-align: center;
+  color: var(--color-text-main);
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
-}
-
-/* 友链的统计摘要：文案是「1K猫 98K照 3.8K贴」，卡片宽度固定，一律不换行 */
-.friend-link-stat {
-  width: 100%;
-  margin-top: -6rpx;
-  color: var(--color-gray-max);
-  font-size: var(--font-size-caption2);
-  line-height: 1.4;
-  text-align: center;
-  white-space: nowrap;
-}
-
-/* 友链详情弹窗：外壳、标题栏、按钮都用公共的 popup / popup-header / form-button，这里只排正文 */
-.fd-body {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
 }
 
 .fd-logo {
   width: 160rpx;
   height: 160rpx;
   border-radius: 50%;
-  background: var(--color-gray-normal);
 }
 
 .fd-name {
   margin-top: var(--space-md);
-  color: var(--color-black-light);
-  font-size: var(--font-size-page);
-  font-weight: 600;
-  line-height: 1.4;
   text-align: center;
 }
 
 .fd-desc {
   margin-top: var(--space-xs);
-  color: var(--color-gray-max);
-  font-size: var(--font-size-body);
-  line-height: 1.6;
+  color: var(--color-text-secondary);
   text-align: center;
 }
 
 .fd-rows {
   width: 100%;
-  margin-top: var(--space-md);
-  padding-top: var(--space-sm);
-  border-top: 1rpx solid var(--color-gray-normal);
 }
 
 .fd-row {
   display: flex;
-  align-items: flex-start;
   gap: var(--space-md);
   padding: var(--space-xs) 0;
 }
 
 .fd-key {
   flex-shrink: 0;
-  width: 150rpx;
-  color: var(--color-gray-max);
-  font-size: var(--font-size-caption);
-  line-height: 1.6;
 }
 
 .fd-val {
   flex: 1;
-  color: var(--color-black-light);
-  font-size: var(--font-size-caption);
-  line-height: 1.6;
+  text-align: right;
+  overflow-wrap: anywhere;
+  color: var(--color-text-main);
 }
 
-/* grid */
-.grid-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  width: 33.33%; /* 三列宫格 */
+.guide {
+  gap: var(--space-xs);
+  padding: var(--space-sm) 0;
+  margin: calc(-1 * var(--space-sm)) 0;
+}
+
+.guide .iconfont {
+  font-size: var(--font-size-headline);
+}
+
+.pending {
+  min-width: 1.4em;
+  padding: 0 var(--space-xs);
   box-sizing: border-box;
-  padding: 10px;
-}
-
-.grid-text {
-  width: 100%;
-  font-size: var(--font-size-subhead);
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.iconfont {
-  font-family: 'iconfont';
-  font-size: 55rpx;
-}
-
-.badge {
-  position: absolute;
-  text-align: center;
-  top: 20rpx;
-  left: 120rpx;
-  min-width: 26rpx;
-  height: 26rpx;
-  line-height: 26rpx;
   border-radius: var(--radius-pill);
   background-color: var(--color-red);
   color: var(--color-text-inverse);
-  font-size: var(--font-size-caption1);
-  font-weight: bold;
-  overflow: hidden;
-  white-space: nowrap;
-  border: 4rpx solid var(--color-surface);
-  padding: var(--space-xxs);
-}
-
-.dot {
-  position: absolute;
-  top: 35rpx;
-  right: 70rpx;
-  width: 11rpx;
-  height: 11rpx;
-  background-color: var(--color-red);
-  border-radius: 50%;
-}
-
-/* 各项数据 */
-.num-info {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: var(--space-xs) 0 0 0;
-  width: 100%;
-}
-
-.num {
-  display: flex;
-  flex: 1; /* 平分宽度 */
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  padding: 0 var(--space-xl);
-  height: auto;
-  box-sizing: border-box;
-  position: relative;
-}
-
-.num:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  right: 0;
-  transform: translateY(-50%);
-  height: 60%;
-  width: 1rpx;
-  background-color: var(--color-gray);
-}
-
-.num-title {
-  margin-bottom: -10rpx;
-  font-size: var(--font-size-subhead);
   text-align: center;
-  white-space: nowrap;
+  position: absolute;
+  top: 0;
+  left: 100%;
+  transform: translate(-25%, -25%);
+  box-shadow: 0 0 0 3rpx var(--color-surface);
 }
-.small-title {
-  font-size: var(--font-size-caption2);
-  font-weight: 300;
+
+.content-card.manager-grid {
+  padding: var(--space-lg) var(--space-sm);
+  row-gap: var(--space-lg);
+}
+
+.manager-item {
+  gap: var(--space-xs);
+  color: var(--color-text-main);
+  text-align: center;
+}
+
+.manager-item .iconfont {
+  font-size: var(--font-size-title1);
 }

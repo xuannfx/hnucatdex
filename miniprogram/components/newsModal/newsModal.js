@@ -1,3 +1,7 @@
+import { randomInt } from "../../utils/utils";
+
+// 探头猫（components/peekCat）的花色
+const PEEK_COATS = ["tabby", "calico", "brown-tabby", "cow", "orange-white", "black", "white"];
 // components/newsModal/newsModal.js
 Component({
     options: {
@@ -62,7 +66,8 @@ Component({
      */
     data: {
       // 弹窗显示控制
-      isShow: false
+      isShow: false,
+      coat: 'calico',
     },
   
     /**
@@ -83,7 +88,8 @@ Component({
       //展示弹框
       showNewsModal(){
         this.setData({
-          isShow: true
+          isShow: true,
+          coat: PEEK_COATS[randomInt(0, PEEK_COATS.length)],
         })
       },
        /*

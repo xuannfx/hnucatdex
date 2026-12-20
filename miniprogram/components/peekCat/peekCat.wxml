@@ -1,0 +1,19 @@
+<view class="peek-cat {{coat}} {{side ? 'peek-side' : 'peek-top'}} {{drawing ? 'drawing' : ''}}">
+  <view class="peek-ear left" />
+  <view class="peek-ear right" />
+  <view class="peek-head">
+    <block wx:if="{{coat === 'tabby' || coat === 'brown-tabby'}}">
+      <view class="stripe s1" />
+      <view class="stripe s2" />
+      <view class="stripe s3" />
+      <view class="whisker-stripe" />
+    </block>
+    <block wx:elif="{{coat === 'calico' || coat === 'cow' || coat === 'orange-white'}}">
+      <view class="patch patch-left" />
+      <view class="patch patch-right" />
+    </block>
+    <view class="peek-eye left" />
+    <view class="peek-eye right" />
+    <view class="peek-nose" />
+  </view>
+</view>

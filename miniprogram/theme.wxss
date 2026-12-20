@@ -185,6 +185,8 @@ page {
   --shadow-float: 0 20rpx 56rpx -24rpx rgba(var(--rgb-shadow), 0.35), 0 2rpx 12rpx rgba(var(--rgb-shadow), 0.06);
   --shadow-modal: 0 24rpx 80rpx -20rpx rgba(var(--rgb-shadow), 0.30);
   --shadow-sheet: 0 -8rpx 60rpx -12rpx rgba(var(--rgb-shadow), 0.22);
+  /* 插画投影（探头猫、猫屁股）：给 filter: drop-shadow() 用，沿着图形轮廓落影，不能带扩展值 */
+  --shadow-figure: 0 2rpx 4rpx rgba(var(--rgb-shadow), 0.18);
   /* ② 浮动栏材质：越大的面越厚（更不透明、模糊更重）。
    * chrome：tabBar、分段控件、地图浮动按钮这类常驻浮层（tabBar 读不到页面变量，在 custom-tab-bar 里写了同值）；
    * thick：弹层、菜单这类大面；不要在玻璃上再叠玻璃。 */
