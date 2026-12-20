@@ -27,8 +27,9 @@ const GAMES = [
   {
     id: "match3",
     title: "猫咪消消乐",
+    icon: "/pages/public/images/info/btn/match3.svg",
     path: "/pages/game/match3/match3",
-    modes: ["matchClassic", "matchEndless", "match3", "matchTimed"],
+    modes: ["matchFree", "match3", "matchTimed"],
   },
   {
     id: "memory",
@@ -63,10 +64,9 @@ function bestScore(modes, list) {
     if (!row || row.rulesVersion !== R.versionFor(mode)) continue;
     if (mode === "challenge") return `闯关 · ${row.correct} 题`;
     if (mode === "sprint") return `限时 · ${row.correct}/10`;
-    if (mode === "matchEndless") return `无尽 · 单步 ${row.bestStep} 分`;
-    if (mode === "matchClassic") return `经典 · ${row.score} 分`;
+    if (mode === "matchFree") return `经典 · ${row.score} 分`;
     if (mode === "matchTimed") return `限时 · ${row.score} 分`;
-    if (mode === "match3") return `限步 · ${row.score} 分`;
+    if (mode === "match3") return `20 步 · ${row.score} 分`;
     if (mode === "merge") return `${row.score} 分`;
     return `${LEVELS[i]} · ${row.moves} 轮`;
   }

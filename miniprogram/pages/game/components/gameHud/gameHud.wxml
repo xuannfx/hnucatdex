@@ -1,3 +1,7 @@
+<!-- 拦住左滑返回 / 安卓返回键：对局中先暂停，暂停时再返回就保存退出到准备页（不离开游戏页） -->
+<page-container show="{{guard}}" overlay="{{false}}" duration="{{0}}" z-index="{{0}}"
+  custom-style="height: 0; overflow: hidden;" bind:beforeleave="onBackGuard" bind:afterleave="rearm" />
+
 <!-- 对局顶栏：对局时代替导航栏。暂停按钮在返回键的位置、同款玻璃；中间是游戏名；对局数字和操作按钮由页面放在棋盘旁边 -->
 <view class="hud" style="height: {{navH}}px;">
   <view class="hud-quit" style="top: {{capTop}}px; left: {{sideGap}}px; width: {{capH}}px; height: {{capH}}px;" bindtap="onQuit" aria-role="button" aria-label="{{mode ? '暂停' : '退出'}}">
@@ -6,11 +10,18 @@
   <view wx:if="{{title}}" class="hud-title" style="top: {{capTop}}px; height: {{capH}}px; left: {{sideW}}px; right: {{sideW}}px;" aria-role="heading">{{title}}</view>
 </view>
 
+<!-- 暂停层：不透明底盖住棋盘（暂停时不能偷看着想下一步），卡片弹出；结束本局在卡片里二次确认，不再叠系统弹窗 -->
 <view wx:if="{{paused}}" class="hud-cover" catchtouchmove="noop">
-  <view class="st-card hud-menu">
+  <view wx:if="{{!ending}}" class="st-card hud-menu" aria-role="dialog" aria-label="已暂停">
     <view class="hud-heading">已暂停</view>
     <button class="st-cta" disabled="{{loading}}" bindtap="onContinue">继续游戏</button>
     <button wx:if="{{!confirmQuit || mode !== 'sprint'}}" class="st-cta is-alt" disabled="{{loading}}" bindtap="onExit">{{confirmQuit ? '保存并退出' : '返回'}}</button>
-    <view wx:if="{{confirmQuit}}" class="hud-end" aria-role="button" bindtap="onSettle">结束本局</view>
+    <button wx:if="{{confirmQuit}}" class="st-cta is-alt" disabled="{{loading}}" bindtap="onSettle">结束本局</button>
+  </view>
+  <view wx:else class="st-card hud-menu" aria-role="alertdialog" aria-label="结束本局？">
+    <view class="hud-heading">结束本局？</view>
+    <view class="hud-note">{{endNote}}</view>
+    <button class="st-cta" disabled="{{loading}}" bindtap="onSettleConfirm">结束本局</button>
+    <button class="st-cta is-alt" disabled="{{loading}}" bindtap="onSettleCancel">再想想</button>
   </view>
 </view>

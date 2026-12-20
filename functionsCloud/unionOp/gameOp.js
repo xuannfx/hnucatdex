@@ -197,7 +197,7 @@ function guessOver(s) {
 }
 
 function ttl(mode) {
-  if (mode === 'merge' || mode === 'matchEndless') return 0
+  if (mode === 'merge' || mode === 'matchFree') return 0
   return mode === 'sprint' || R.MODES[mode].game === 'puzzle' ? SESSION_TTL : SAVE_TTL
 }
 

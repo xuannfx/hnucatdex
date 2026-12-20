@@ -75,7 +75,7 @@ Page({
       cell,
       top: this._state.top,
       ladder: this.ladderFor(this._state.top, ladder),
-      unlock: "",
+      unlock: "", popup: [],
       stats: [stat("score", "icon-star", this._state.score, "得分"), stat("moves", "icon-arrows-exchange", this._state.dirs.length, "步数")],
       ...this.historyStatus(),
       confirmQuit: !!this._actions,
@@ -140,6 +140,7 @@ Page({
     if (this.data.paused || this.data.phase !== "playing" || this._over || this._busy) return;
     const before = this.data.tiles;
     const action = DIR[dir] || dir;
+    const previousScore = this._state.score;
     const step = R.mergeAction(this._state, this._seed, action);
     if (!step) return;
     this._state = step.state;
@@ -147,7 +148,7 @@ Page({
     this._actions += action;
     this._ending = !R.mergeCanMove(this._state);
     if (!this._ending) this.saveProgress();
-    this.setData(this.historyStatus());
+    this.setData({ ...this.historyStatus(), popup: [] });
     const res = step.move;
     if (!res) {
       this.setData({ top: this._state.top, ladder: this.ladderFor(this._state.top), unlock: "" });
@@ -169,6 +170,17 @@ Page({
     this._fx = setTimeout(() => {
       this._busy = false;
       this.render(res.spawned ? [res.spawned.tile.id] : [], res.merged.map((m) => m.tile.id));
+      // 同一滑动的合成只显示一次总增量，落在最高等级的合成格。
+      if (res.merged.length) {
+        const best = res.merged.reduce((a, b) => a.tile.lv >= b.tile.lv ? a : b);
+        const pos = this.xy(best.at);
+        const count = res.merged.length;
+        this.setData({ popup: [{
+          id: best.tile.id, points: this._state.score - previousScore,
+          label: count > 1 ? "合成 " + count + " 组" : "", big: count > 1 || res.top > this.data.top,
+          x: pos.x + this.data.cell / 2, y: pos.y + this.data.cell / 2,
+        }] });
+      }
       this.afterMove(res);
     }, res.merged.length ? 110 : 90);
   },

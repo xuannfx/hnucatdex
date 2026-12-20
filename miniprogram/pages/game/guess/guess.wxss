@@ -217,20 +217,12 @@ page {
   text-decoration: line-through;
 }
 
-/* 数字牌：在上名牌（底边在 50% + 362rpx，高约 96rpx）再往上 20rpx */
-/* 连对 ×n */
-.combo {
+.answer-gain {
   position: absolute;
-  right: 72rpx;
-  bottom: calc(50% + 230rpx);
+  left: calc(50% + 112rpx);
+  top: calc(50% - 218rpx);
   z-index: 4;
-  font-size: var(--font-size-title3);
-  font-weight: 800;
-  color: var(--color-brand);
-  -webkit-text-stroke: 10rpx var(--st-paper);
-  paint-order: stroke fill;
   pointer-events: none;
-  animation: combo-in 1400ms var(--ease-out) both;
 }
 
 .preload {
@@ -247,17 +239,9 @@ page {
 @keyframes stamp-in {
   from { opacity: 0; transform: scale(2.2); }
 }
-/* 连对浮字贴在卡片右上角，弹出来停一下再淡掉，不挡后面的牌 */
-@keyframes combo-in {
-  0% { opacity: 0; transform: scale(1.6); }
-  15%, 75% { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: scale(1); }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .card,
-  .stamp,
-  .combo { animation: none; }
+  .stamp { animation: none; }
   .card,
   .card.is-gone { transition: opacity var(--duration-fast) ease; transform: none; }
   .face { transition: opacity var(--duration-fast) ease; }

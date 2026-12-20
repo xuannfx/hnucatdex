@@ -35,7 +35,7 @@ Page({
     pairs: 6,
     traySlots: [], // 相册里还空着的位置
     album: [], // 本局相册：[{ _id, name, photo }]，配上一对飞进来一只
-    combo: 0,
+    popup: [],
   }),
 
   stop() {
@@ -101,7 +101,7 @@ Page({
       album,
       pairs: conf.pairs,
       traySlots: Array.from({ length: conf.pairs - album.length }, (_, k) => k),
-      combo: 0,
+      popup: [],
       // 配对进度看「本局相册」右上角，这里只放用时和轮数
       stats: [stat("time", "icon-stopwatch", "0:00", "用时"), stat("moves", "icon-cards", this._flips.length, "轮数")],
       confirmQuit: !!(this._flips.length || this._open.length),
@@ -145,12 +145,18 @@ Page({
       const got = this.data.got + 1;
       const c = this._cats[this.data.cards[a].cat];
       this._maxCombo = Math.max(this._maxCombo, ++this._combo);
+      const { cell, cols } = this.data;
       this.setData({
         [`cards[${a}].fx`]: "pop",
         [`cards[${b}].fx`]: "pop",
         album: this.data.album.concat([{ _id: c._id, name: c.name, photo: c.photos[0] }]),
         traySlots: this.data.traySlots.slice(1),
-        combo: this._combo >= 2 ? this._combo : 0,
+        popup: [{
+          id: moves, points: "1 对", big: this._combo >= 3,
+          label: this._combo >= 2 ? this._combo + " 连对" : "",
+          x: (b % cols) * (cell + GAP) + cell / 2,
+          y: Math.floor(b / cols) * (cell + GAP) + cell / 2,
+        }],
         [`cards[${a}].state`]: "got",
         [`cards[${b}].state`]: "got",
         moves,
@@ -160,7 +166,7 @@ Page({
       if (got === R.MODES[this.data.mode].pairs) return this.end();
     } else {
       this._combo = 0;
-      this.setData({ moves, combo: 0 });
+      this.setData({ moves, popup: [] });
       setStat(this, "moves", moves);
       this.replay(a, "shake");
       this.replay(b, "shake");

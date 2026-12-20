@@ -22,8 +22,7 @@ var MODES = {
   puzzle4: { game: 'puzzle', n: 4, min: 12, thresholds: [12, 15] },
   puzzle5: { game: 'puzzle', n: 5, min: 20, thresholds: [20, 25] },
   merge: { game: 'merge', undos: 3 },
-  matchClassic: { game: 'match3', kinds: 7 },
-  matchEndless: { game: 'match3' },
+  matchFree: { game: 'match3', kinds: 7, refill: 100 },
   matchTimed: { game: 'match3', limitMs: 60000 },
   match3: { game: 'match3', rows: 7, cols: 6, kinds: 5, steps: 20, bonusCap: 5 }
 };
@@ -31,6 +30,8 @@ var MIN_OP_MS = { memory: 300, puzzle: 250, merge: 70, match3: 250, guess: 300 }
 
 // 规则有变的玩法单独换榜，保留其余成绩。
 function versionFor(mode) {
+  // 经典改为比总分，单独换榜
+  if (mode === 'matchFree') return VERSION + 1;
   if (mode === 'challenge' || mode === 'merge' || MODES[mode].game === 'match3') return VERSION;
   return MODES[mode].game === 'puzzle' ? 3 : 2;
 }
@@ -80,7 +81,6 @@ function fields(mode) {
   if (mode === 'challenge') return ['correct', 'maxStreak', 'ms'];
   if (mode === 'sprint') return ['correct', 'ms'];
   if (mode === 'merge') return ['score', 'top'];
-  if (mode === 'matchEndless') return ['bestStep', 'maxCombo'];
   if (MODES[mode].game === 'match3') return ['score', 'maxCombo', 'removed'];
   return ['moves', 'ms'];
 }
@@ -464,7 +464,7 @@ function matchNew(seed, mode) {
     left: mode === 'match3' ? MATCH.steps : null, bonus: 0, kinds: MATCH.kinds,
     tools: { swap: 1, shuffle: 1, hammer: 1 }, lastAt: -1, bestStep: 0,
     score: 0, maxCombo: 0, removed: 0, counts: [0, 0, 0, 0, 0] };
-  if (mode === 'matchClassic') state.counts.push(0, 0);
+  if (mode === 'matchFree') state.counts.push(0, 0);
   state.grid = matchDeal(state);
   return state;
 }
@@ -588,7 +588,7 @@ function matchAction(state, action, frames) {
   var tool = typeof action[0] === 'string' ? action[0] : '';
   if (tool && (!Object.prototype.hasOwnProperty.call(state.tools, tool) || !state.tools[tool])) return false;
   var grid = state.grid, pair = null, groups = [], target = -1;
-  var before = state.score;
+  var before = state.score, previousRemoved = state.removed;
   if (tool === 'shuffle') {
     if (action.length !== 1) return false;
     matchShuffle(state);
@@ -613,13 +613,20 @@ function matchAction(state, action, frames) {
   else {
     state.moves++;
     if (state.mode === 'match3') state.left--;
-    if (state.mode === 'matchClassic') state.kinds = Math.min(MODES.matchClassic.kinds, MATCH.kinds + Math.floor(state.moves / 20));
+    if (state.mode === 'matchFree') state.kinds = Math.min(MODES.matchFree.kinds, MATCH.kinds + Math.floor(state.moves / 20));
   }
   var chain = 0;
   while (pair || groups.length) {
     matchWave(state, groups, pair, chain ? -1 : target, ++chain, false, frames);
     pair = null;
     groups = matchGroups(grid);
+  }
+  // 按整步累计消除数补满，连锁跨过多档也不囤积道具。
+  if (state.mode === 'matchFree') {
+    var refill = MODES.matchFree.refill;
+    if (Math.floor(previousRemoved / refill) < Math.floor(state.removed / refill)) {
+      state.tools.swap = state.tools.shuffle = state.tools.hammer = 1;
+    }
   }
   state.bestStep = Math.max(state.bestStep, state.score - before);
   if (state.mode === 'match3') {
@@ -633,8 +640,7 @@ function matchAction(state, action, frames) {
     }
   }
   if (!state.over && !matchHint(state.grid)) {
-    if (state.mode === 'matchClassic') state.over = true;
-    else matchShuffle(state);
+    matchShuffle(state);
   }
   if (frames && chain && grid !== state.grid) frames[frames.length - 1].shuffle = state.grid.slice();
   return true;

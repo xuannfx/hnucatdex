@@ -229,3 +229,44 @@ page {
 @media (prefers-reduced-motion: reduce) {
   .st-cta, .st-chip { transition: none; }
 }
+
+.score-float {
+  position: absolute;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  animation: score-rise 600ms var(--ease-out) both;
+}
+.gain {
+  color: var(--st-paper);
+  font-size: var(--font-size-large-title);
+  font-weight: 900;
+  line-height: 1.1;
+  text-shadow: 4rpx 0 var(--st-ink), -4rpx 0 var(--st-ink), 0 -4rpx var(--st-ink),
+    0 5rpx var(--st-ink), 3rpx 3rpx var(--st-ink), -3rpx 3rpx var(--st-ink);
+}
+.big-score .gain { color: var(--st-honey); transform: rotate(-6deg) scale(1.12); }
+.chain {
+  padding: 4rpx 14rpx;
+  border-radius: var(--radius-pill);
+  background: var(--st-ink);
+  color: var(--st-honey);
+  font-size: var(--font-size-caption1);
+  font-weight: 800;
+}
+@keyframes score-rise {
+  0% { opacity: 0; transform: translate(-50%, -30%) scale(0.9); }
+  22% { opacity: 1; transform: translate(-50%, -45%) scale(1.08); }
+  65% { opacity: 1; transform: translate(-50%, -62%); }
+  100% { opacity: 0; transform: translate(-50%, -92%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .score-float { animation: score-fade 600ms both; }
+  .big-score .gain { transform: none; }
+}
+@keyframes score-fade { 0%, 65% { opacity: 1; } 100% { opacity: 0; } }

@@ -45,6 +45,7 @@
   font-weight: 600;
 }
 
+/* 暂停层：底淡入、卡片轻轻放大弹出；只在暂停时出现，继续时直接收掉不拖时间 */
 .hud-cover {
   position: fixed;
   inset: 0;
@@ -53,7 +54,11 @@
   align-items: center;
   justify-content: center;
   background: var(--st-cream);
+  animation: hud-fade 180ms ease-out both;
 }
+@keyframes hud-fade { from { opacity: 0; } }
+.hud-menu { animation: hud-pop 260ms var(--ease-out) both; }
+@keyframes hud-pop { from { opacity: 0; transform: scale(0.94) translateY(12rpx); } }
 
 .hud-menu {
   display: flex;
@@ -70,8 +75,12 @@
   font-weight: 800;
 }
 
-.hud-end {
-  padding: var(--space-sm);
-  color: var(--color-text-main);
-  font-size: var(--font-size-callout);
+.hud-note {
+  margin-top: calc(var(--space-sm) - var(--space-lg));
+  color: var(--st-ink2);
+  font-size: var(--font-size-subhead);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-menu { animation: hud-fade 180ms ease-out both; }
 }

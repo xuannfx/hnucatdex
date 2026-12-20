@@ -18,7 +18,7 @@
 
 <view wx:else class="play">
   <game-hud id="hud" title="合成咪" mode="{{mode}}" paused="{{paused}}" loading="{{starting}}" confirm-quit="{{confirmQuit}}"
-    bind:pause="onPause" bind:continue="onContinue" bind:exit="onExit" bind:settle="onSettle" />
+    bind:pause="onPause" bind:back="onBackGesture" bind:continue="onContinue" bind:exit="onExit" bind:settle="onSettle" />
 
   <template is="stats" data="{{stats, cls: 'is-sm'}}" />
 
@@ -37,6 +37,7 @@
     </scroll-view>
 
     <view class="mboard" style="width: {{board}}px; height: {{board}}px;" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd" catchtouchmove="noop">
+      <template is="scoreFloat" data="{{popup}}" />
       <view wx:for="{{16}}" wx:key="*this" class="mcell" style="width: {{cell}}px; height: {{cell}}px; left: {{8 + (index % 4) * (cell + 8)}}px; top: {{8 + (index - index % 4) / 4 * (cell + 8)}}px;"></view>
       <view
         wx:for="{{tiles}}"

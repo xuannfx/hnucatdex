@@ -8,3 +8,10 @@
     </view>
   </view>
 </template>
+
+<template name="scoreFloat">
+  <view wx:for="{{popup}}" wx:key="id" class="score-float {{item.big ? 'big-score' : ''}}" style="left:{{item.x}}px;top:{{item.y}}px;">
+    <text wx:if="{{item.label}}" class="chain">{{item.label}}</text>
+    <text class="gain">+{{item.points}}</text>
+  </view>
+</template>

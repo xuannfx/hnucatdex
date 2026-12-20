@@ -42,7 +42,7 @@ export const round = {
       this._key = null;
       return toast("进度读取失败");
     }
-    const latest = Object.keys(this._saves).filter(k => available(this._saves[k]))
+    const latest = Object.keys(this._saves).filter(k => R.MODES[k]?.game === game && available(this._saves[k]))
       .sort((a, b) => this._saves[b].savedAt - this._saves[a].savedAt)[0];
     if (latest) this.setData({ mode: latest });
   },
@@ -69,6 +69,13 @@ export const round = {
     if (!this._hidden) this.onHide();
     this._unloaded = true;
     this.stop();
+  },
+
+  // 左滑返回 / 安卓返回键：对局中先暂停弹菜单；暂停时再返回 = 保存并退出；结算后返回准备页
+  onBackGesture() {
+    if (this.data.phase === "over") return this.onBack();
+    if (this.data.paused) return this.onExit();
+    this.onPause();
   },
 
   onStart() { return this.openRound(false); },
@@ -100,13 +107,10 @@ export const round = {
       const res = saved
         ? await gameOp({ op: "resume", sessionId: saved.sessionId })
         : await start(this, { mode });
-      if (!res || this._unloaded) return;
-      if (!res.ok) {
-        if (this.data.game === "match3") {
-          console.warn("[game] 消消乐续玩未确认", res.errMsg);
-          return toast("暂时无法继续，进度已保留");
-        }
-        if (res.errMsg !== "bad session") return toast("暂时无法继续，请重试");
+      if (this._unloaded || this.data.mode !== mode) return;
+      if (!res || !res.ok) {
+        if (!saved) return;
+        if (!res || res.errMsg !== "bad session") return toast("暂时无法继续，请重试");
         this.clearSave();
         this.leave();
         return toast("上局进度已失效");

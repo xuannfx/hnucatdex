@@ -16,6 +16,9 @@ Component({
   },
 
   data: {
+    guard: false,
+    ending: false,
+    endNote: '',
     navH: 64,
     capTop: 24,
     capH: 32,
@@ -40,23 +43,48 @@ Component({
         sideGap,
         sideW: win.windowWidth - capsule.left + 8,
       });
+      // page-container 要等页面渲染后再打开才能接住返回手势
+      this._armTimer = setTimeout(() => this.setData({ guard: true }), 50);
     },
+    detached() {
+      clearTimeout(this._armTimer);
+    },
+  },
+
+  observers: {
+    // 每次暂停都从菜单第一屏开始
+    paused(v) { if (!v && this.data.ending) this.setData({ ending: false }); },
   },
 
   methods: {
     noop() {},
+    // 返回手势交给页面（round.onBackGesture）按对局状态处理
+    onBackGuard() {
+      if (!this.data.mode) return this.onQuit();
+      if (this.data.loading) return;
+      this.triggerEvent('back');
+    },
+    // 手势会把 page-container 关掉，关完重新打开，下次返回还能拦住
+    rearm() {
+      this.setData({ guard: false });
+      clearTimeout(this._armTimer);
+      this._armTimer = setTimeout(() => this.setData({ guard: true }), 50);
+    },
     onContinue() { this.triggerEvent('continue'); },
     onExit() { this.triggerEvent('exit'); },
+    // 结束本局：卡片原地换成确认内容，不叠系统弹窗
     onSettle() {
       if (this.data.loading) return;
       const mode = this.data.mode;
-      wx.showModal({
-        title: '结束本局？',
-        content: mode.indexOf('memory') === 0 ? '未配完，本局不计入排行。' :
-          mode === 'sprint' ? '未答题目按答错计算。' : '按当前成绩结算，结束后无法继续。',
-        confirmText: '结束本局', confirmColor: '#2b211c',
-        success: res => { if (res.confirm) this.triggerEvent('settle'); },
-      });
+      const endNote = mode.indexOf('memory') === 0 ? '没配完，不计排行' :
+        mode === 'sprint' ? '没答的算错' : '按现在的成绩算，不能再接着玩';
+      this.setData({ ending: true, endNote });
+    },
+    onSettleCancel() { this.setData({ ending: false }); },
+    onSettleConfirm() {
+      if (this.data.loading) return;
+      this.setData({ ending: false });
+      this.triggerEvent('settle');
     },
     onQuit() {
       if (this.data.mode) return this.triggerEvent('pause');

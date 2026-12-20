@@ -23,7 +23,7 @@
     <view wx:else class="res-score">{{fmt.value(mode, detail, true)}}</view>
     <view class="res-meta">{{fmt.meta(mode, detail, true)}}</view>
 
-    <view wx:if="{{game === 'match3' && cats.length}}" class="res-meta">本局主角 · {{cats[0].name}} × {{cats[0].count}}</view>
+    <view wx:if="{{game === 'match3' && cats.length}}" class="res-meta">这局消得最多的是{{cats[0].name}}</view>
 
     <!-- 练习标签；新纪录时名次就是这一局的；不是新纪录时名次是最好成绩的，和「纪录」写在一起，免得当成这局的名次 -->
     <view class="res-badges">

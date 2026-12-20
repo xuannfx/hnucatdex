@@ -7,31 +7,30 @@ import { R, stat, setStat, baseData, finish, backToReady, boardBox, goCat } from
 
 const { cols: W, rows: H } = R.MODES.match3;
 const MODES = [
-  { key: "matchClassic", label: "经典", sub: "无路结束" },
-  { key: "matchEndless", label: "无尽", sub: "单步最高" },
-  { key: "match3", label: "限步", sub: "20 步" },
+  { key: "matchFree", label: "经典", sub: "不限步数" },
+  { key: "match3", label: "步数", sub: "20 步" },
   { key: "matchTimed", label: "限时", sub: "60 秒" },
 ];
 const LIMIT = R.MODES.matchTimed.limitMs;
+const KIND = { row: "直线猫", col: "直线猫", bomb: "爆炸猫", all: "全消猫" };
 const SPECIALS = [
-  { key: "line", label: "直线", icon: "icon-arrows-horizontal", tip: "四只连线 · 消除箭头方向的一整行或列" },
-  { key: "bomb", label: "爆炸", icon: "icon-bomb", tip: "连成 T 或 L 形 · 消除周围九格" },
-  { key: "all", label: "全消", icon: "icon-sparkles", tip: "五只连线 · 交换后消除所有同名猫" },
+  { key: "line", label: "直线", icon: "icon-arrows-horizontal", tip: "四连得到，清掉一行或一列" },
+  { key: "bomb", label: "爆炸", icon: "icon-bomb", tip: "T、L 形得到，炸掉周围一圈" },
+  { key: "all", label: "全消", icon: "icon-sparkles", tip: "五连得到，和谁换就清掉所有它" },
 ];
 const TOOLS = [
-  { key: "swap", label: "换位", icon: "icon-arrows-exchange", tip: "依次点两格换位，再点道具取消" },
-  { key: "shuffle", label: "洗牌", icon: "icon-arrows-shuffle", tip: "保留特殊猫，再点一次洗牌" },
-  { key: "hammer", label: "单消", icon: "icon-hammer", tip: "点一格消除，再点道具取消" },
+  { key: "swap", label: "换位", icon: "icon-arrows-exchange", tip: "点两只猫互换" },
+  { key: "shuffle", label: "洗牌", icon: "icon-arrows-shuffle", tip: "再点一下洗牌" },
+  { key: "hammer", label: "敲掉", icon: "icon-hammer", tip: "点一只猫敲掉" },
 ];
 const HOWTO = [
-  { icon: "icon-hand-move", text: "滑动或依次点两格交换，横竖三只相同的猫就能消除" },
-  { icon: "icon-arrows-exchange", text: "直线四只生成直线猫，T 形、L 形生成爆炸猫" },
-  { icon: "icon-sparkles", text: "直线五只生成全消猫，和它交换的猫会全部消除" },
-  { icon: "icon-bomb", text: "两只特殊猫相邻，直接交换就能组合" },
-  { icon: "icon-hammer", text: "点特殊猫计数可定位。下排道具各一次，不扣步数" },
-  { icon: "icon-bolt", text: "每只 10 分，连消最高 4 倍。无尽比单步最高分，其他模式比总分" },
-  { icon: "icon-cat", text: "经典每 20 步加入一只猫，最多七只。无路可走时结束，其他模式自动洗牌" },
-  { icon: "icon-star", text: "限步模式 5、8、12 连消加 1、2、3 步，最多加 5 步，最后自动引爆" },
+  { icon: "icon-hand-move", text: "相邻两只换位置，横竖三只一样就消掉" },
+  { icon: "icon-sparkles", text: "四连出直线猫，T、L 形出爆炸猫，五连出全消猫" },
+  { icon: "icon-arrows-exchange", text: "两只特殊猫互换，效果叠加" },
+  { icon: "icon-hammer", text: "道具初始各一次，不耗步数" },
+  { icon: "icon-bolt", text: "经典不限步数，随时可以结束算分" },
+  { icon: "icon-cat", text: `经典每消 ${R.MODES.matchFree.refill} 只，道具补满` },
+  { icon: "icon-star", text: "步数模式连消多会加步，最后剩的特殊猫自动放掉" },
 ];
 const ICON = { row: "icon-arrows-horizontal", col: "icon-arrows-vertical", bomb: "icon-bomb", all: "icon-sparkles" };
 const SWAP = 160;
@@ -80,9 +79,9 @@ Page({
 
   stats() {
     const s = this._state;
-    let metric = stat("moves", "icon-arrows-exchange", s.moves, "步");
-    if (s.mode === "match3") metric = stat("left", "icon-arrows-exchange", s.left, "剩余步数");
-    if (s.mode === "matchEndless") metric = stat("peak", "icon-bolt", s.bestStep, "单步最高");
+    // 步数模式显示还剩几步，经典显示已经走了几步
+    let metric = stat("left", "icon-arrows-exchange", s.left, "步");
+    if (s.mode === "matchFree") metric = stat("moves", "icon-arrows-exchange", s.moves, "步");
     if (s.mode === "matchTimed") metric = stat("time", "icon-stopwatch", this.seconds(), "秒");
     return [metric, stat("score", "icon-star", s.score, "分")];
   },
@@ -148,7 +147,15 @@ Page({
 
   onTool(e) {
     const key = e.currentTarget.dataset.key;
-    if (this.locked() || !this._state.tools[key]) return;
+    if (this.locked()) return;
+    const s = this._state;
+    if (!s.tools[key]) {
+      if (s.mode === "matchFree") {
+        const every = R.MODES.matchFree.refill;
+        wx.showToast({ title: "再消 " + (every - s.removed % every) + " 只补满", icon: "none" });
+      }
+      return;
+    }
     if (key === "shuffle" && this.data.tool === key) return this.act([key]);
     const tool = this.data.tool === key ? "" : key;
     clearTimeout(this._notice);
@@ -199,18 +206,20 @@ Page({
     const exchanging = !tool || tool === "swap";
     const before = s.grid.slice();
     const kinds = s.kinds;
+    const spent = TOOLS.some(t => !s.tools[t.key]);
     const frames = [];
     const valid = R.matchAction(s, log, frames);
     clearTimeout(this._notice);
     clearTimeout(this._fade);
     this.setData({ selected: -1, focus: "", tool: "", busy: true, note: "", popup: [] });
+    this._refilled = valid && s.mode === "matchFree" && (spent || !!tool) && TOOLS.every(t => s.tools[t.key]);
     if (valid) {
       this._swaps.push(log);
       this.setData({ confirmQuit: true, available: { ...s.tools } });
       this.saveProgress();
       if (!tool && s.mode === "match3") setStat(this, "left", this.data.stats[0].num - 1);
-      if (s.mode === "matchClassic") setStat(this, "moves", s.moves);
-      if (s.kinds > kinds) this.setData({ note: this.data.cats[kinds].name + " 加入棋盘" });
+      if (s.mode === "matchFree") setStat(this, "moves", s.moves);
+      if (s.kinds > kinds) this.setData({ note: this.data.cats[kinds].name + "来了" });
     }
     if (exchanging) {
       const [a, b] = action.slice(-2);
@@ -233,7 +242,7 @@ Page({
     let x = 0, y = 0;
     f.gone.forEach(p => { x += p % W + 0.5; y += Math.floor(p / W) + 0.5; });
     const clamp = (n, lo, hi) => Math.max(lo, Math.min(n, hi));
-    const label = f.chain > 1 ? f.chain + " 连消 ×" + f.multiplier : f.closing ? "收尾" : "";
+    const label = f.chain > 1 ? f.chain + " 连消 ×" + f.multiplier : f.closing ? "最后一波" : "";
     return [{
       id: ++this._seq, label, points: f.points, big: f.chain >= 3 || f.gone.length >= 9,
       x: clamp(x / f.gone.length, 1.3, W - 1.3) * this.data.cell,
@@ -244,8 +253,10 @@ Page({
   wave(frames, index) {
     const f = frames[index];
     const made = f.created[0];
-    const name = made == null ? "" : this.data.cats[f.grid[made].cat].name;
-    const note = f.extra ? "加 " + f.extra + " 步" : name ? name + " · 特殊猫" : this.data.note;
+    // 刚变出特殊猫时说清变成了哪种
+    const special = made == null ? null : f.grid[made];
+    const name = special ? this.data.cats[special.cat].name + "变成" + (KIND[special.fx] || "特殊猫") : "";
+    const note = f.extra ? "+" + f.extra + " 步" : name || this.data.note;
     const effects = f.effects.map(({ pos, fx }, id) => ({ id, x: pos % W, y: Math.floor(pos / W), fx }));
     this.setData({
       motion: "pop", tiles: this.tiles(f.grid, f, false), effects,
@@ -260,7 +271,7 @@ Page({
       this._timer = setTimeout(() => {
         if (index + 1 < frames.length) return this.wave(frames, index + 1);
         if (f.shuffle) {
-          this.setData({ motion: "shuffle", tiles: this.tiles(f.shuffle), note: "自动洗牌" });
+          this.setData({ motion: "shuffle", tiles: this.tiles(f.shuffle), note: "没得消了，洗牌" });
           this._timer = setTimeout(() => this.settled(), FALL);
         } else this.settled();
       }, FALL);
@@ -269,9 +280,9 @@ Page({
 
   settled() {
     const s = this._state;
-    if (s.mode === "matchEndless" && s.bestStep > this.data.stats[0].num) setStat(this, "peak", s.bestStep, true);
     if (s.over || this._expired || (s.mode === "matchTimed" && !this.seconds())) return this.end();
     this.setData({ busy: false, ...this.shelf(s.grid) });
+    if (this._refilled) this.setData({ note: "道具已补满" });
     this._notice = setTimeout(() => this.setData({ note: "" }), 1100);
   },
 

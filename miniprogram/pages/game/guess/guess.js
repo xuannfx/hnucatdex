@@ -36,7 +36,7 @@ Page({
     picked: "",
     reveal: null, // { correct, name, colour, note }
     gone: false, // 翻面看完后卡片往上飞走
-    combo: 0, // 连对 ×n 浮字（≥2 才显示），每次变化重新播一次
+    popup: [],
     limitMs: 10000,
     streak: 0,
     lives: R.MODES.challenge.lives,
@@ -72,7 +72,7 @@ Page({
     this._spent = res.ms || 0;
     const index = res.index || 0;
     this.setData({
-      qIndex: index, combo: 0, card: null, picked: "", reveal: null,
+      qIndex: index, popup: [], card: null, picked: "", reveal: null,
       streak: res.streak || (saved ? saved.streak : 0),
       lives: res.lives == null ? R.MODES.challenge.lives : res.lives,
       rightCount: res.correct || 0, confirmQuit: !!index,
@@ -199,18 +199,20 @@ Page({
     }));
     const lives = this.data.mode === "challenge" ? res.lives : this.data.lives;
     const recovered = lives > this.data.lives;
+    const streak = correct ? this.data.streak + 1 : 0;
     this.setData({
+      popup: correct ? [{
+        id: this.data.qIndex, x: 0, y: 0, points: "1 题",
+        label: streak >= 2 ? streak + " 连对" : "", big: streak >= 3,
+      }] : [],
       "card.options": options,
       reveal: { correct, recovered, timeout: pick === null || !!res.timeout, name: res.name, colour: res.colour, note: res.note },
-      streak: correct ? this.data.streak + 1 : 0,
+      streak,
       rightCount: this.data.rightCount + (correct ? 1 : 0),
       lives,
     });
     this._maxStreak = Math.max(this._maxStreak, this.data.streak);
     this.hud(recovered || (!correct && this.data.mode === "challenge") ? "lives" : (correct ? "right" : "streak"));
-
-    if (correct && this.data.streak >= 2) this.setData({ combo: this.data.streak });
-    else if (!correct) this.setData({ combo: 0 });
 
     this._elapsed = 0;
     this.saveProgress();

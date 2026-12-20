@@ -16,11 +16,7 @@
   <view class="game-grid">
     <view class="game-tile pressable" wx:for="{{games}}" wx:key="id" data-path="{{item.path}}" bindtap="openGame"
       hover-class="pressed" hover-stay-time="0" aria-role="button" aria-label="打开{{item.title}}">
-      <view wx:if="{{item.id === 'match3'}}" class="game-icon game-match" aria-hidden="true">
-        <text class="iconfont icon-cat"></text><text class="iconfont icon-sparkles"></text>
-        <text class="iconfont icon-cat"></text><text class="iconfont icon-cat"></text>
-      </view>
-      <image wx:else class="game-icon" src="{{item.icon}}"></image>
+      <image class="game-icon" src="{{item.icon}}"></image>
       <text class="game-title">{{item.title}}</text>
       <!-- 最好成绩单独一行，四张卡上下对齐，一眼能比 -->
       <view class="game-best">

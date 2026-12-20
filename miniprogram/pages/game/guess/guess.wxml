@@ -22,14 +22,12 @@
 
 <view wx:else class="play">
   <game-hud id="hud" title="猜猜我是谁" mode="{{mode}}" paused="{{paused}}" loading="{{starting}}" confirm-quit="{{confirmQuit}}"
-    bind:pause="onPause" bind:continue="onContinue" bind:exit="onExit" bind:settle="onSettle" />
+    bind:pause="onPause" bind:back="onBackGesture" bind:continue="onContinue" bind:exit="onExit" bind:settle="onSettle" />
 
   <template is="stats" data="{{stats, cls: 'is-sm'}}" />
 
   <view class="stage" wx:if="{{card}}">
-    <!-- 连对 ×n：每次变化重新播一次 -->
-    <view wx:for="{{combo >= 2 ? [combo] : []}}" wx:key="*this" class="combo">连对 ×{{item}}</view>
-
+    <view class="answer-gain"><template is="scoreFloat" data="{{popup}}" /></view>
     <!-- 卡组：身后两张卡背斜着错开，像一叠牌 -->
     <view class="deck">
       <image class="deck-back deck-back-2" src="../images/card-back-tall.png" mode="scaleToFill"></image>

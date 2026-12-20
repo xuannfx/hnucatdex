@@ -81,31 +81,6 @@
   display: block;
 }
 
-.game-match {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 4rpx;
-  color: var(--color-primary);
-  transform: rotate(-6deg);
-}
-
-.game-match .iconfont {
-  box-sizing: border-box;
-  height: 46rpx;
-  border: 4rpx solid currentColor;
-  border-radius: var(--radius-sm);
-  background: var(--color-achievement-gold-bg);
-  box-shadow: 0 3rpx 0 currentColor;
-  font-size: 36rpx;
-  line-height: 38rpx;
-  text-align: center;
-}
-
-.game-match .icon-sparkles {
-  transform: translate(5rpx, -5rpx) rotate(12deg);
-  background: var(--color-yellow);
-}
-
 .game-title {
   margin-top: var(--space-sm);
   font-size: var(--font-size-headline);
@@ -126,7 +101,14 @@
   color: var(--color-text-muted);
 }
 
+/* 「纪录」两个字不折行；成绩太长时省略，卡片高度保持一致 */
+.game-best > text:first-child { flex-shrink: 0; }
 .game-best-num {
+  min-width: 0;
+  margin-left: var(--space-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--font-size-headline);
   font-weight: 700;
   font-variant-numeric: tabular-nums;

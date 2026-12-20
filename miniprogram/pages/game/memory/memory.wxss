@@ -19,9 +19,9 @@ page {
   align-items: center;
   justify-content: center;
 }
-.mtoast { top: 16rpx; }
 
 .board {
+  position: relative;
   display: grid;
   gap: 10px;
 }

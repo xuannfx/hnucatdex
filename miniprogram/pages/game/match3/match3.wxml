@@ -21,7 +21,7 @@
 
 <view wx:else class="play">
   <game-hud id="hud" title="猫咪消消乐" mode="{{mode}}" paused="{{paused}}" loading="{{starting}}" confirm-quit="{{confirmQuit}}"
-    bind:pause="onPause" bind:continue="onContinue" bind:exit="onExit" bind:settle="onSettle" />
+    bind:pause="onPause" bind:back="onBackGesture" bind:continue="onContinue" bind:exit="onExit" bind:settle="onSettle" />
 
   <template is="stats" data="{{stats, cls: 'is-sm'}}" />
 
@@ -41,10 +41,7 @@
         </view>
       </view>
       <view wx:for="{{effects}}" wx:key="id" class="burst {{item.fx}}" style="left:{{item.x * cell}}px;top:{{item.y * cell}}px;width:{{cell}}px;height:{{cell}}px;"></view>
-      <view wx:for="{{popup}}" wx:key="id" class="score-float {{item.big ? 'big-score' : ''}}" style="left:{{item.x}}px;top:{{item.y}}px;">
-        <text wx:if="{{item.label}}" class="chain">{{item.label}}</text>
-        <text class="gain">+{{item.points}}</text>
-      </view>
+      <template is="scoreFloat" data="{{popup}}" />
     </view>
     <view class="shelf" style="width:{{cell * 6}}px;">
       <view class="specials">
@@ -53,13 +50,17 @@
           <text class="iconfont {{item.icon}}"></text>{{item.label}}<text class="count">{{item.count}}</text>
         </view>
       </view>
-      <view class="tools">
-        <view wx:for="{{tools}}" wx:key="key" class="st-pill st-btn tool {{tool === item.key ? 'armed' : ''}} {{available[item.key] ? '' : 'spent'}}"
-          data-key="{{item.key}}" bindtap="onTool" aria-role="button" aria-label="{{item.label}} 剩余 {{available[item.key]}} 次">
-          <text class="iconfont {{item.icon}}"></text>{{item.label}}<text class="count">{{available[item.key]}}</text>
-        </view>
+    </view>
+  </view>
+
+  <!-- 道具固定在底部拇指区；说明字贴在道具上方，点哪个道具就在它头上说 -->
+  <view class="dock">
+    <view class="note">{{note}}</view>
+    <view class="tools">
+      <view wx:for="{{tools}}" wx:key="key" class="st-pill st-btn tool {{tool === item.key ? 'armed' : ''}} {{available[item.key] ? '' : 'spent'}}"
+        data-key="{{item.key}}" bindtap="onTool" aria-role="button" aria-label="{{item.label}} 剩余 {{available[item.key]}} 次">
+        <text class="iconfont {{item.icon}}"></text>{{item.label}}<text class="count">{{available[item.key]}}</text>
       </view>
-      <view class="note">{{note || '点上排定位特殊猫 · 下排道具各一次'}}</view>
     </view>
   </view>
 </view>

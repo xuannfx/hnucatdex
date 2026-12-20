@@ -243,20 +243,32 @@ check(R.resultGap('merge', {score: 100, top: 5}, {score: 100, top: 4}).better, '
     '，得分中位 ' + pct(scores, .5) + '，前 10% ' + pct(scores, .9) + '，自动洗牌 ' + shuffles + ' 次')
 }
 
-// 四种消消乐共用棋盘，道具与交换按操作顺序回放。
+// 三种消消乐共用棋盘，道具与交换按操作顺序回放。
 {
-  const classic = R.matchNew(1, 'matchClassic'), moves = []
-  while (!classic.over && moves.length < 500) {
-    const pair = R.matchHint(classic.grid)
+  const classic = R.matchNew(1, 'matchFree'), moves = [['shuffle'], ['hammer', 0], ['swap', 0, 41]]
+  for (const op of moves) check(R.matchAction(classic, op), '经典使用道具')
+  let peak = classic.bestStep, shuffled = false, refills = 0
+  for (let i = 1; i <= 600; i++) {
+    const pair = R.matchHint(classic.grid), before = classic.score, grid = classic.grid
+    const removed = classic.removed
+    if (!pair || !R.matchAction(classic, pair)) throw Error('经典有效交换失败')
     moves.push(pair)
-    if (!R.matchAction(classic, pair)) throw Error('经典有效交换失败')
-    if (moves.length === 20) check(classic.kinds === 6, '经典引入第六只猫')
-    if (moves.length === 40) check(classic.kinds === 7, '经典引入第七只猫')
+    if (grid !== classic.grid) shuffled = true
+    peak = Math.max(peak, classic.score - before)
+    if (i === 20) check(classic.kinds === 6, '经典引入第六只猫')
+    if (i === 40) check(classic.kinds === 7, '经典引入第七只猫')
+    if (Math.floor(removed / 100) < Math.floor(classic.removed / 100)) {
+      check(Object.values(classic.tools).every(n => n === 1), '补满道具且不叠加')
+      check(R.matchAction(classic, ['shuffle']), '道具补满可用')
+      moves.push(['shuffle'])
+      refills++
+    } else check(!classic.tools.shuffle, '消除不足不补充')
   }
-  check(classic.over && !R.matchHint(classic.grid) && classic.moves > 40, '经典无路结束')
-  check(!R.matchAction(classic, ['shuffle']) && R.replayMatch(1, moves, false, 'matchClassic').score === classic.score, '经典禁止终局后洗牌')
+  check(shuffled && refills > 1 && !classic.over && classic.bestStep === peak, '经典死局自动洗牌和单步最高分')
+  check(JSON.stringify(R.restoreMatch(1, moves, 'matchFree').state) === JSON.stringify(classic), '经典长局续玩还原')
+  check(R.replayMatch(1, moves, true, 'matchFree').score === classic.score, '经典主动结算')
 
-  for (const mode of ['match3', 'matchClassic', 'matchEndless', 'matchTimed']) {
+  for (const mode of ['match3', 'matchFree', 'matchTimed']) {
     const s = R.matchNew(17, mode), log = []
     let at = 0
     const action = a => mode === 'matchTimed' ? [at += 500, ...a] : a
@@ -280,17 +292,8 @@ check(R.resultGap('merge', {score: 100, top: 5}, {score: 100, top: 4}).better, '
     check(early.ok && early.score === s.score && early.bestStep === s.bestStep, mode + ' 道具主动交卷')
   }
 
-  const endless = R.matchNew(3, 'matchEndless'), log = []
-  let peak = 0
-  for (let i = 0; i < 600; i++) {
-    const pair = R.matchHint(endless.grid), before = endless.score
-    if (!pair || !R.matchAction(endless, pair)) throw Error('无尽模式中断')
-    peak = Math.max(peak, endless.score - before)
-    log.push(pair)
-  }
-  check(!endless.over && endless.bestStep === peak && R.replayMatch(3, log, true, 'matchEndless').score === endless.score, '无尽跨 600 步回放')
-  check(R.resultGap('matchEndless', { bestStep: 400, maxCombo: 2, score: 400 }, { bestStep: 300, maxCombo: 9, score: 9000 }).better, '无尽只比单步与连消')
-  check(!R.resultGap('matchEndless', { bestStep: 400, maxCombo: 2 }, { bestStep: 400, maxCombo: 2, score: 9000 }), '无尽总分不破同分')
+  check(R.resultGap('matchFree', { score: 9000, maxCombo: 2, removed: 1 }, { score: 400, maxCombo: 9, removed: 99 }).better, '经典比总分')
+  check(R.resultGap('matchFree', { score: 400, maxCombo: 9, removed: 1 }, { score: 400, maxCombo: 2, removed: 1 }).better, '经典同分比连消')
   const timed = R.matchNew(1, 'matchTimed'), last = [59999, ...R.matchHint(timed.grid)]
   check(R.replayMatch(1, [last], false, 'matchTimed', 60000).ok, '限时最后一刻允许连锁')
   check(!R.replayMatch(1, [last], false, 'matchTimed', 59999).ok, '未到时不可自然交卷')
@@ -301,7 +304,7 @@ check(R.resultGap('merge', {score: 100, top: 5}, {score: 100, top: 4}).better, '
 
 // ---------- 星级和竞技成绩 ----------
 for (const [mode, conf] of Object.entries(R.MODES)) {
-  check(R.versionFor(mode) === (['challenge', 'merge'].includes(mode) || conf.game === 'match3' ? 4 : conf.game === 'puzzle' ? 3 : 2), mode + ' 成绩版本')
+  check(R.versionFor(mode) === (mode === 'matchFree' ? 5 : ['challenge', 'merge'].includes(mode) || conf.game === 'match3' ? 4 : conf.game === 'puzzle' ? 3 : 2), mode + ' 成绩版本')
   if (!conf.thresholds) {
     check(R.stars(mode, {}) === 0, mode + ' 不评星')
     continue

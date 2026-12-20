@@ -12,7 +12,6 @@ function value(mode, row, final) {
   if (!row || !row.ms) return '';
   if (mode === 'sprint') return row.correct + '/10';
   if (mode === 'challenge') return row.correct + ' 题';
-  if (mode === 'matchEndless') return '单步 ' + row.bestStep + ' 分';
   if (mode === 'merge' || mode.indexOf('match') === 0) return row.score + ' 分';
   return row.moves + (mode.indexOf('memory') === 0 ? ' 轮' : ' 步');
 }
@@ -21,8 +20,7 @@ function meta(mode, row, final) {
   if (!row || !row.ms) return '';
   var t = time(row.ms);
   if (mode === 'merge') return '最高 Lv.' + row.top + ' · ' + row.moves + ' 步';
-  if (mode === 'matchEndless') return '最长 ' + row.maxCombo + ' 连消' + (final ? ' · 总分 ' + row.score : '');
-  if (mode.indexOf('match') === 0) return '最长 ' + row.maxCombo + ' 连消 · 消除 ' + row.removed + ' 只';
+  if (mode.indexOf('match') === 0) return '最高 ' + row.maxCombo + ' 连消';
   if (mode === 'challenge' || mode === 'sprint') {
     if (!final) return mode === 'sprint' ? t : '连对 ' + row.maxStreak + ' · ' + t;
     return t + ' · 最长连对 ' + row.maxStreak + ' 题';

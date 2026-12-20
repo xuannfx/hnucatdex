@@ -3,15 +3,7 @@
 <view class="gr">
   <!-- 游戏横幅：插画 + 描边大标题，问号贴在右上角 -->
   <view class="st-card gr-hero">
-    <view wx:if="{{game === 'match3'}}" class="gr-hero-img gr-match" aria-hidden="true">
-      <view class="gr-strip">
-        <text class="iconfont icon-cat"></text>
-        <text class="iconfont icon-cat"></text>
-        <text class="iconfont icon-cat"></text>
-        <text class="iconfont icon-sparkles"></text>
-      </view>
-    </view>
-    <image wx:else class="gr-hero-img" src="/pages/game/images/banner-{{game}}.png" mode="aspectFill"></image>
+    <image class="gr-hero-img" src="/pages/game/images/banner-{{game}}.png" mode="aspectFill"></image>
     <view class="gr-hero-title" aria-role="heading">{{title}}</view>
     <view wx:if="{{howto.length}}" class="st-round gr-help" bindtap="openHowto" aria-role="button" aria-label="怎么玩">
       <text class="iconfont icon-question-mark"></text>
