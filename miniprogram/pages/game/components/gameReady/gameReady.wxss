@@ -143,3 +143,17 @@
   line-height: var(--leading-body);
   color: var(--color-text-main);
 }
+
+/* 排行下方的反馈入口：安静的文字链接 */
+.gr-feedback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  margin: var(--space-lg) auto 0;
+  padding: var(--space-sm) var(--space-md);
+  width: fit-content;
+  font-size: var(--font-size-footnote);
+  color: var(--st-ink2);
+}
+.gr-feedback:active { opacity: 0.6; }

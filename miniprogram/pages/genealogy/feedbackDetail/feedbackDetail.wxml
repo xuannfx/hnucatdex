@@ -3,7 +3,7 @@
 <view class="form-page">
   <form bindsubmit="bindSubmit" wx:if="{{canFeedback}}">
     <view class="form-section" wx:if="{{!isAuth}}">
-      <profile-prompt context="为「{{cat ? cat.name : text_cfg.app_name}}」反馈信息" bind:edit="getUInfo" />
+      <profile-prompt context="为「{{cat ? cat.name : (game ? game.name : text_cfg.app_name)}}」反馈信息" bind:edit="getUInfo" />
     </view>
     <block wx:else>
       <view class="form-section form-context">
@@ -12,7 +12,7 @@
         <view wx:else class="context-avatar user-avatar-silhouette"></view>
         <view class="context-copy">
           <view>{{user.userInfo.nickName}}</view>
-          <view class="field-hint">正在为「{{cat ? cat.name : text_cfg.app_name}}」{{photo ? '的这张照片' : ''}}反馈信息</view>
+          <view class="field-hint">正在为「{{cat ? cat.name : (game ? game.name : text_cfg.app_name)}}」{{photo ? '的这张照片' : ''}}反馈信息</view>
         </view>
         <button class="profile-edit-button" bindtap="getUInfo" aria-label="修改个人信息"><text class="iconfont icon-edit"></text></button>
       </view>
@@ -23,7 +23,7 @@
           <image class="feedback-photo" src="{{photo.thumb}}" mode="aspectFill" bindtap="previewPhoto" aria-label="查看这张照片" />
         </block>
         <view class="field-label field-required {{photo.thumb ? 'spaced-label' : ''}}">{{text_cfg.feedback_detail.feedback_title}}</view>
-        <textarea class="description-input long-input" placeholder="{{text_cfg.feedback_detail.feedback_tip}}" name="feedbackInfo" maxlength="{{maxlength}}" bindinput="bindInput" data-name="feedbackInfo"></textarea>
+        <textarea class="description-input long-input" placeholder="{{game ? '游戏问题、猫猫信息纠错、照片归属权等~' : text_cfg.feedback_detail.feedback_tip}}" name="feedbackInfo" maxlength="{{maxlength}}" bindinput="bindInput" data-name="feedbackInfo"></textarea>
         <view class="field-counter">{{text_cfg.feedback_detail.input_length_tip}}：{{feedbackLength}}/{{maxlength}}</view>
         <view class="field-label spaced-label">{{text_cfg.feedback_detail.contract_title}}</view>
         <input class="field-input" placeholder="{{text_cfg.feedback_detail.contract_tip}}" name="contactInfo" maxlength="30" bindinput="bindInput" data-name="contactInfo" />

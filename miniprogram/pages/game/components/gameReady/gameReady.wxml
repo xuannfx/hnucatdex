@@ -32,6 +32,11 @@
   </view>
 
   <rank-block id="rank" game="{{game}}" mode="{{mode}}" refresh-key="{{refreshKey}}" />
+
+  <!-- 反馈：带上是哪个游戏 -->
+  <view class="gr-feedback" bindtap="onFeedback" aria-role="link">
+    <text class="iconfont icon-message-report"></text>反馈问题
+  </view>
 </view>
 
 <view class="gr-bar">

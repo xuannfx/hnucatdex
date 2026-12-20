@@ -45,6 +45,11 @@ Component({
   },
 
   methods: {
+    onFeedback() {
+      wx.navigateTo({
+        url: '/pages/genealogy/feedbackDetail/feedbackDetail?game=' + this.data.game + '&game_name=' + encodeURIComponent(this.data.title),
+      });
+    },
     onMode(e) {
       if (this.data.loading) return;
       const mode = e.currentTarget.dataset.key;

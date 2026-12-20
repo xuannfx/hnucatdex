@@ -16,6 +16,7 @@ Page({
     feedbackLength: 0,
     maxlength: 300,
     cat: undefined,
+    game: null,     // 从小游戏准备页进来：{ key, name }
     photo: null,    // 从喵影「反馈照片问题」进来时，反馈的是哪张照片 { _id, thumb }
     text_cfg: text_cfg
   },
@@ -29,6 +30,10 @@ Page({
       this.setData({
         cat: catRes
       });
+    }
+
+    if (options.game) {
+      this.setData({ game: { key: options.game, name: decodeURIComponent(options.game_name || '') || options.game } });
     }
 
     if (options.photo_id) {
@@ -56,7 +61,8 @@ Page({
   onShareAppMessage: function () {
     const pagesStack = getCurrentPages();
     const path = getCurrentPath(pagesStack);
-    const share_text = `来给${this.data.cat.name}反馈信息 - ${text_cfg.app_name}`;
+    const subject = this.data.cat ? this.data.cat.name : (this.data.game ? this.data.game.name : text_cfg.app_name);
+    const share_text = `来给${subject}反馈信息 - ${text_cfg.app_name}`;
     return shareTo(share_text, path);
   },
 
@@ -137,6 +143,10 @@ Page({
     }
     if (this.data.photo) {
       data.photo_id = this.data.photo._id;
+    }
+    if (this.data.game) {
+      data.game = this.data.game.key;
+      data.game_name = this.data.game.name;
     }
     const res = await api.curdOp({
       operation: "add",
