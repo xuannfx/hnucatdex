@@ -66,6 +66,7 @@
     {
       "root": "pages/adoption",
       "pages": [
+        "waiting/waiting",
         "applyAdoption/applyAdoption"
       ]
     },

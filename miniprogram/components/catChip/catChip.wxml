@@ -7,7 +7,7 @@
       <view wx:else class="cat-chip-avatar cat-avatar-initial cat-chip-initial">{{av.cat(item.name)}}</view>
     </block>
   </view>
-  <text class="cat-chip-name">{{label}}</text>
+  <text wx:if="{{variant !== 'avatars'}}" class="cat-chip-name">{{label}}</text>
   <text wx:if="{{arrow && !removable}}" class="iconfont {{multi ? 'icon-chevron-down' : 'icon-chevron-right'}} cat-chip-arrow"></text>
   <view wx:if="{{removable}}" class="cat-chip-remove" catchtap="remove" aria-role="button" aria-label="取消关联{{label}}">
     <text class="iconfont icon-x"></text>
@@ -21,7 +21,7 @@
     <template is="chip-body" data="{{stack, label, arrow, removable, multi: list.length > 1}}" />
   </view>
   <view wx:else class="cat-chip {{size}} {{variant}} {{list.length > 1 ? 'multi' : ''}}">
-    <template is="chip-body" data="{{stack, label, arrow: arrow && variant !== 'inline', removable, multi: list.length > 1}}" />
+    <template is="chip-body" data="{{stack, label, variant, arrow: arrow && variant !== 'inline' && variant !== 'avatars', removable, multi: list.length > 1}}" />
   </view>
   <cat-sheet wx:if="{{link && list.length > 1}}" show="{{showSheet}}" cats="{{list}}" bind:close="closeSheet" />
 </block>

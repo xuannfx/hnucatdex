@@ -17,6 +17,7 @@ Component({
     size: { type: String, value: "md" },
     // chip：可点的胶囊（默认）；inline：纯展示，无底色无箭头、头像与文字等高，
     // 用在列表的元信息行里（整张卡片才是点击目标）。多只时文字只写「N 只」以省宽度。
+    // avatars：只展示传入的头像，数量和旁边的文案由调用方控制。
     variant: { type: String, value: "chip" },
   },
 
@@ -32,7 +33,7 @@ Component({
       const list = (Array.isArray(cats) && cats.length ? cats : (cat ? [cat] : [])).filter(c => c && c.name);
       const multiLabel = variant === "inline" ? `${list.length} 只` : `${list[0] && list[0].name}等 ${list.length} 只`;
       const label = list.length > 1 ? multiLabel : (list[0] ? list[0].name : "");
-      this.setData({ list, stack: list.slice(0, MAX_STACK), label });
+      this.setData({ list, stack: variant === 'avatars' ? list : list.slice(0, MAX_STACK), label });
     },
   },
 

@@ -1,0 +1,12 @@
+<import src="../../genealogy/catCard.wxml" />
+<page-nav title="待领养" />
+<view class="waiting-list">
+  <view class="waiting-caption t-subhead" wx:if="{{catsMax}}">现在有{{catsMax}}只猫猫待领养哦～</view>
+  <block wx:for="{{cats}}" wx:key="_id">
+    <template is="catCard" data="{{item, index, catsMax, photoPopWeight, text_cfg, adopt_desc, hasMenu}}" />
+  </block>
+  <view wx:if="{{failed}}" class="waiting-state t-subhead" bindtap="loadMore" aria-role="button">加载失败，点此重试</view>
+  <view wx:elif="{{loading}}" class="waiting-state t-subhead">加载中…</view>
+  <view wx:elif="{{!cats.length}}" class="waiting-state t-subhead">暂时没有待领养的猫猫</view>
+</view>
+<template is="catMenu" data="{{cardMenu}}" />

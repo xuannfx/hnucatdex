@@ -1,0 +1,18 @@
+@import "../../genealogy/catCard.wxss";
+
+.waiting-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.waiting-caption {
+  padding: var(--space-md) 0 var(--space-lg);
+  color: var(--color-text-muted);
+}
+
+.waiting-state {
+  padding: var(--space-empty) 0;
+  color: var(--color-text-muted);
+}

@@ -148,3 +148,19 @@
 .cat-chip.lg .cat-chip-name {
   font-size: var(--font-size-body);
 }
+
+/* 仅头像：外圈不占用图片尺寸，叠放间距沿用普通多猫标签。 */
+.cat-chip.avatars {
+  height: auto;
+  padding: 0;
+  background: transparent;
+}
+.cat-chip.avatars::after {
+  display: none;
+}
+.cat-chip.avatars .cat-chip-avatar {
+  width: var(--entry-circle, 48rpx);
+  height: var(--entry-circle, 48rpx);
+  border: 0;
+  box-shadow: 0 0 0 var(--space-xxs) var(--color-bg-page);
+}

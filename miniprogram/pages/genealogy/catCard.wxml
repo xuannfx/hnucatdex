@@ -1,0 +1,89 @@
+<wxs src="/utils/catStatus.wxs" module="cs" />
+<template name="catCard">
+  <view class="card" hover-class="card-pressed" hover-start-time="0" hover-stay-time="0"
+        bindtap="clickCatCard" bindlongpress="showCatMenu" data-index="{{index}}">
+    <view class='image {{item.to_star? "to_star": ""}} {{!item.photo_count_best ? "no-photo" : ""}}'>
+      <!-- 无封面：暖色插画铺满占位区，有照片的猫不渲染 -->
+      <image wx:if='{{!item.photo_count_best}}' class='no-cover-art' src='/pages/public/images/card/no_cover.jpg' mode='aspectFill'></image>
+      <image wx:if="{{item.photo}}" src="{{item.photo.photo_compressed || item.photo.photo_id}}" mode="aspectFill"></image>
+      <!-- 新照片：左上角磨砂胶囊，查看详情后消失 -->
+      <view class='photo-chip new-photo' wx:if="{{item.mphoto_new}}"><view class='new-dot'></view>{{text_cfg.genealogy.new_photo_tip}}<text class='new-photo-time' wx:if="{{item.mphoto_ago}}">· {{item.mphoto_ago}}</text></view>
+      <view wx:if="{{hasMenu}}" id="card-more-{{index}}" class="card-more" hover-class="more-pressed" hover-stop-propagation
+            catchtap="showCatMenu" data-index="{{index}}" aria-role="button" aria-label="{{item.name}}的更多操作">
+        <view class="photo-chip iconfont icon-dots"></view>
+      </view>
+
+      <!-- 照片底部渐隐：名字 / 状态·花色·位置 / 拍摄者 -->
+      <view class='photo-overlay'>
+        <view class='overlay-head'>
+          <text class='name'>{{item.name}}</text>
+          <block wx:if='{{item.gender}}'>
+            <image mode='aspectFill' class='gender' wx:if='{{item.gender === "公"}}' src="/pages/public/images/card/card/male.png"></image>
+            <image mode='aspectFill' class='gender' wx:if='{{item.gender === "母"}}' src="/pages/public/images/card/card/female.png"></image>
+          </block>
+          <view class='overlay-counts'>
+            <view class='count'>
+              <view class='iconfont icon-flame'></view>
+              <text>{{item.popularity + (item.photo_count_total? item.photo_count_total * photoPopWeight: 0) }}</text>
+            </view>
+            <view class='count' wx:if="{{item.comment_count}}">
+              <view class='iconfont icon-note'></view>
+              <text>{{item.comment_count}}</text>
+            </view>
+          </view>
+        </view>
+        <view class='overlay-chips'>
+          <view class="cat-status-rows" wx:if="{{cs.list(item, 'list', text_cfg, adopt_desc).length}}" aria-label="{{cs.label(cs.list(item, 'list', text_cfg, adopt_desc))}}">
+            <view wx:for="{{cs.rows(item, 'list', text_cfg, adopt_desc)}}" wx:for-item="row" wx:key="key"
+                  class="cat-status-list cat-status-joined">
+              <view wx:for="{{row.items}}" wx:for-item="status" wx:key="key"
+                    class="tag cat-status-tag status-{{status.tone}}"><text>{{status.text}}</text></view>
+            </view>
+          </view>
+          <view class='tag overlay-chip' wx:if="{{item.colour}}">{{item.colour}}</view>
+          <view class='tag overlay-chip' wx:if="{{item.campus || item.area}}"><view class='iconfont icon-map-pin'></view>{{item.campus}}{{item.area}}</view>
+        </view>
+        <view class='overlay-credit' wx:if='{{!item.photo_count_best || item.photo_count_best === 0}}'>{{text_cfg.genealogy.no_photo_tip}}</view>
+        <view class='overlay-credit' wx:else>{{item.photo.photo_id? (text_cfg.genealogy.photo_by_tip + (item.photo.photographer ||(item.photo.userInfo? item.photo.userInfo.nickName: text_cfg.genealogy.photo_by_unknow_tip))): text_cfg.genealogy.photo_loading_tip}}</view>
+      </view>
+    </view>
+
+    <view class='info'>
+      <view class='line t-subhead' wx:if="{{item.birthday}}">
+        <view class='iconfont icon-cake'></view>
+        <text>{{item.birthday}}</text>
+      </view>
+      <view class='line t-subhead' wx:if="{{item.traits_string}}">
+        <view class='iconfont icon-mood-smile'></view>
+        <text>{{item.traits_string}}</text>
+      </view>
+      <view class='line t-subhead' wx:if="{{item.habit}}">
+        <view class='iconfont icon-heart'></view>
+        <text>{{item.habit}}</text>
+      </view>
+      <!-- 上方无任何信息行时去掉分割线与上留白，只留底栏页码 -->
+      <view class='info-foot {{(item.birthday || item.traits_string || item.habit) ? "" : "no-detail"}}'>
+        <view class="stars" wx:if="{{item.rating}}">
+          <view class="one-star {{item.rating.avgScore >= j+1 ? '' : 'gray'}}"  wx:for="*****" wx:key="*this" wx:for-item="y" wx:for-index="j">
+            <image src="/pages/public/images/button/rating_star.svg" mode="aspectFill"/>
+          </view>
+          <view class="score">{{item.rating.avgScoreDisp || '0.0'}}</view>
+        </view>
+        <view class='index t-caption1'>{{index+1}} / {{catsMax}}</view>
+      </view>
+    </view>
+  </view>
+</template>
+
+<template name="catMenu">
+  <view class="cat-menu-layer {{cardMenu.show ? 'open' : ''}}"
+        aria-hidden="{{!cardMenu.show}}" catchtap="closeCatMenu" catchtouchmove="stopMenuScroll">
+    <view wx:if="{{cardMenu}}" class="cat-menu" style="left: {{cardMenu.x}}px; top: {{cardMenu.y}}px; transform-origin: {{cardMenu.origin}}">
+      <view wx:for="{{cardMenu.actions}}" wx:key="path" class="cat-menu-item t-body press-row {{item.manage ? 'manage' : ''}}"
+            hover-class="press-row-hover" hover-start-time="0" catchtap="selectCatAction" data-index="{{index}}" aria-role="button">
+        <text>{{item.name}}</text>
+        <text class="iconfont {{item.icon}}"></text>
+      </view>
+    </view>
+  </view>
+</template>

@@ -1,0 +1,359 @@
+@import "/pages/public/wxss/pressRow.wxss";
+@import "/pages/public/wxss/tag.wxss";
+
+.card {
+  position: relative;
+  z-index: 1;
+  width: calc(100% - 2 * var(--space-lg));
+  flex-shrink: 0;
+  margin-bottom: var(--space-2xl);
+  border-radius: var(--radius-xl);
+  box-sizing: border-box;
+  background-color: var(--color-surface);
+  /* 均匀轻投影，不再向右下偏移 */
+  box-shadow: var(--shadow-card);
+  font-size: var(--font-size-footnote);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.card.card-pressed {
+  /* 大卡片使用公共按压幅度的一半，减少动态效果时随全局变量归零。 */
+  transform: scale(calc((1 + var(--press-scale)) / 2));
+}
+
+.card view.image {
+  --chip-size: 48rpx;
+  --chip-inset: var(--space-md);
+  position: relative;
+  height: 590rpx;
+  overflow: hidden;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background-color: var(--color-gray-light);
+  background-image: var(--img-default);
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: 50% 50%;
+}
+
+/* 无封面照片：暖色插画铺满占位区（aspectFill），文字压在底部渐隐层上 */
+.card view.image.no-photo {
+  height: 240rpx;
+  background-image: none;
+}
+
+.card view.image.no-photo .no-cover-art {
+  height: 100%;
+}
+
+.card view.image.no-photo .photo-overlay {
+  padding-top: var(--space-lg);
+}
+
+.card view.image > image {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+}
+
+.card view.image.to_star > image {
+  filter: grayscale(100%);
+}
+
+/* 照片上的磨砂胶囊：左上「新照片」、右上更多操作 */
+.photo-chip {
+  position: absolute;
+  top: var(--chip-inset);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  height: var(--chip-size);
+  padding: 0 var(--space-sm) 0 var(--space-sm);
+  border: 1rpx solid var(--glass-dark-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--glass-dark-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-caption1);
+  font-weight: 600;
+  box-sizing: border-box;
+  box-shadow: var(--glass-dark-specular);
+}
+
+.photo-chip.new-photo {
+  left: var(--chip-inset);
+}
+
+.new-dot {
+  width: 12rpx;
+  height: 12rpx;
+  margin-right: var(--space-xs);
+  border-radius: 50%;
+  background-color: var(--color-dot);
+}
+
+.new-photo-time {
+  margin-left: var(--space-xs);
+  font-weight: 400;
+  opacity: 0.8;
+}
+
+.card-more {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  right: 0;
+  width: 96rpx;
+  height: 96rpx;
+}
+
+.card-more .photo-chip {
+  right: var(--chip-inset);
+  width: var(--chip-size);
+  padding: 0;
+  justify-content: center;
+  font-size: 36rpx;
+}
+
+.card-more.more-pressed .photo-chip {
+  background-color: var(--glass-dark-bg-active);
+}
+
+/* 照片底部渐隐：名字、状态胶囊、拍摄者压在上面 */
+.photo-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: 92rpx var(--space-lg) var(--space-md);
+  background: var(--grad-photo-overlay);
+  color: var(--color-text-inverse);
+}
+
+.overlay-head {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.overlay-head .name {
+  max-width: 300rpx;
+  overflow: hidden;
+  font-size: var(--font-size-title2);
+  font-weight: 700;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.overlay-head image.gender {
+  flex-shrink: 0;
+  width: 28rpx;
+  height: 28rpx;
+  margin-left: var(--space-xs);
+}
+
+.overlay-counts {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-md);
+  margin-left: auto;
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-footnote);
+  font-weight: 600;
+}
+
+.overlay-counts .count {
+  display: flex;
+  align-items: center;
+}
+
+/* 热度、留言图标压在照片上，和数字一样用白色 */
+.overlay-counts .iconfont {
+  margin-right: var(--space-xs);
+  color: var(--color-text-inverse);
+  font-size: 26rpx;
+  line-height: 1;
+}
+
+.overlay-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.overlay-chips .cat-status-rows {
+  display: flex;
+}
+
+/* 花色、位置：白色半透明胶囊 */
+/* 尺寸同猫猫状态，只换成玻璃底、沿用照片上的白字 */
+.overlay-chip {
+  background-color: var(--glass-light-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: inherit;
+  font-size: var(--font-size-caption1);
+  line-height: 1.4;
+  box-shadow: var(--glass-dark-specular);
+}
+
+.overlay-chip .iconfont {
+  margin-right: var(--space-xs);
+  font-size: 22rpx;
+  line-height: 1;
+}
+
+.overlay-credit {
+  color: var(--color-text-inverse-secondary);
+  font-size: var(--font-size-caption2);
+}
+
+/* 照片下方：生日、特征、性格逐行，底栏左评分右序号 */
+.card .info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-lg) var(--space-lg) var(--space-lg);
+}
+
+.card .line {
+  display: flex;
+  align-items: flex-start;
+  color: var(--color-text-secondary);
+}
+
+.card .line .iconfont {
+  flex-shrink: 0;
+  margin-right: var(--space-sm);
+  color: var(--color-text-muted);
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.info-foot {
+  display: flex;
+  align-items: center;
+  min-height: 36rpx;
+  padding-top: var(--space-sm);
+  border-top: 1rpx solid var(--color-border);
+}
+
+/* 上方没有生日/特征/性格行时，分割线与上留白都多余，底栏直接展示页码 */
+.info-foot.no-detail {
+  padding-top: 0;
+  border-top: none;
+}
+
+.info-foot .index {
+  margin-left: auto;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 猫猫评分 */
+.stars {
+  width: 220rpx;
+  height: 30rpx;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.one-star {
+  width: 30rpx;
+  height: 30rpx;
+}
+
+.one-star.gray {
+  filter: grayscale(100%);
+  opacity: 0.3;
+}
+
+.one-star image {
+  width: 100%;
+  height: 100%;
+}
+
+.score {
+  margin-left: var(--space-md);
+  width: 30rpx;
+  text-align: center;
+  color: var(--color-primary);
+  font-weight: bold;
+}
+
+/* 只接收菜单外的点击，不给页面叠加底色。 */
+.cat-menu-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.cat-menu-layer.open {
+  pointer-events: auto;
+  opacity: 1;
+  transition-duration: var(--duration-base);
+}
+
+.cat-menu {
+  position: absolute;
+  width: 332rpx;
+  box-sizing: border-box;
+  padding: 0 var(--space-sm);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--material-thick);
+  -webkit-backdrop-filter: var(--material-blur);
+  backdrop-filter: var(--material-blur);
+  box-shadow: var(--glass-specular), var(--shadow-float);
+}
+
+.cat-menu-layer.open .cat-menu {
+  animation: cat-menu-in var(--duration-base) var(--ease-out);
+}
+
+@keyframes cat-menu-in {
+  from { transform: scale(0.95); }
+  to { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cat-menu-layer.open .cat-menu { animation: none; }
+}
+
+.cat-menu-item.press-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 96rpx;
+  padding: 0 var(--space-lg);
+  border-radius: 0;
+  box-sizing: border-box;
+  color: var(--color-text-main);
+}
+
+.cat-menu-item + .cat-menu-item {
+  border-top: 1rpx solid var(--color-border);
+}
+
+.cat-menu-item + .manage {
+  border-top-width: 8rpx;
+}
+
+.cat-menu-item .iconfont {
+  font-size: 36rpx;
+}

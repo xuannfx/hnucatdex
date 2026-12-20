@@ -9,18 +9,15 @@ import {
 import {
   getAvatar,
   getCatBrief,
-  catIdsOf,
-  getVisitedDate
+  toCatBrief,
+  catIdsOf
 } from "../../utils/cat";
-import {
-  getCatCommentCount,
-  getCatCommentCounts
-} from "../../utils/comment";
-import { getUserInfo } from "../../utils/user";
+import { getCatCommentCounts } from "../../utils/comment";
+import { cardData, cardMethods, prepareCat, waitingQuery, waitingSort } from "./catCard";
 import cache from "../../utils/cache";
 import config from "../../config";
 import { loadFilter, getGlobalSettings, showTab, setTabBarCollapsed } from "../../utils/page";
-import { isManagerAsync, checkCanShowNews, checkCanUpload, checkCanComment, checkCanUseMap, checkCanAds } from "../../utils/user";
+import { checkCanShowNews, checkCanUseMap, checkCanAds } from "../../utils/user";
 import { signCosUrl } from "../../utils/common";
 
 const tipInterval = 24; // 提示间隔时间 hours
@@ -37,6 +34,7 @@ const SORT_SPECS = {
 };
 
 Page({
+  ...cardMethods,
   data: {
     cats: [],
     filters: [],
@@ -74,31 +72,20 @@ Page({
     catsMax: 0,
     loading: false,
     loadnomore: false,
-    adopt_desc: config.cat_status_adopt,
+    ...cardData,
     adopt_count: 0,
+    adoptCats: [],
+    adoptLabel: '',
     ad_show: {},
     ad: {},
     newsList: [],
     newsImage: "",
-    text_cfg: config.text,
-    // 卡片展开：当前展开的卡片索引，-1 表示无；展开后加 wide 样式、滚动到顶部、显示动作按钮
-    expandedCatIndex: -1,
-    // scroll-view 的 scroll-top，展开时计算带余量的目标值平滑滚动，避免顶部被遮挡
-    targetScrollTop: 0,
-    // 是否管理员（控制展开卡片右上角"管理"按钮显示）
-    isManager: false,
-    // 功能开关：是否可上传照片 / 是否可使用便利贴墙（由 pageSettings 决定）
-    // 广告位是否展示：审核模式下全部隐藏，和上传/便利贴一样判定完再出现
-    canAds: false,
-    // 先按不可用渲染，判断回来再放出来，避免受限功能先闪一下
-    canUpload: false,
-    canComment: false
+    canAds: false
   },
 
   jsData: {
     catsStep: 1,
     loadingLock: 0,
-    pageLoadingLock: false,
     // 本地算序缓存（留言数 / 热力值），筛选或排序一变就由 clearOrderCache 作废
     notesOrder: null,
     popOrder: null,
@@ -114,7 +101,6 @@ Page({
       this.jsData = {
         catsStep: 1,
         loadingLock: 0,
-        pageLoadingLock: false,
         pendingScene: null
       };
     }
@@ -177,6 +163,9 @@ Page({
     // 先把设置拿到
     this.jsData.catsStep = settings['catsStep'] || 1;
     
+    this.loadCardMenu();
+    this.loadWaitingPreview();
+
     // 启动加载
     await Promise.all([
       this.loadRecognize(),
@@ -204,19 +193,6 @@ Page({
     // 添加事件监听
     app.globalData.eventBus.$on('photoProcessed', this.handlePhotoProcessed);
 
-    // 检查管理员身份（控制展开卡片"管理"按钮显示）
-    // 同时检查上传照片和便利贴墙功能是否对当前用户开放
-    try {
-      const [isManager, canUpload, canComment] = await Promise.all([
-        isManagerAsync(),
-        checkCanUpload(),
-        checkCanComment(),
-      ]);
-      this.setData({ isManager: !!isManager, canUpload: !!canUpload, canComment: !!canComment });
-    } catch (e) {
-      console.warn('检查用户权限失败:', e.message);
-    }
-
     // 处理待处理的scene参数
     if (this.jsData.pendingScene) {
       this.handlePendingScene();
@@ -238,7 +214,7 @@ Page({
         return;
       }
       const _id = cat_res[0]._id;
-      this.clickCatCard(_id, true);
+      this.toDetailPage(_id);
     }
     this.jsData.pendingScene = null;
   },
@@ -265,27 +241,9 @@ Page({
     });
     
     if (updatedCat) {
-      // 清除该猫的图片尺寸缓存，使 bindImageLoaded 重新计算 panDistance
-      if (this.jsData.imageSizeMap) delete this.jsData.imageSizeMap[catId];
-      this.setData({ [`cats[${index}]`]: updatedCat });
-      this.loadCatPhoto(updatedCat, index);
+      this.setData({ [`cats[${index}]`]: prepareCat(updatedCat) });
+      this.loadCatsPhoto([updatedCat], index);
     }
-  },
-
-  loadCatPhoto: async function (cat, index) {
-    const photo = await getAvatar(cat._id, { bestOnly: true });
-    if (!photo) return;
-    
-    if (!photo.userInfo) {
-      photo.userInfo = (await getUserInfo(photo._openid)).userInfo;
-    }
-    
-    const commentCount = await getCatCommentCount(cat._id);
-    
-    this.setData({
-      [`cats[${index}].photo`]: photo,
-      [`cats[${index}].comment_count`]: commentCount
-    });
   },
 
   onShow: function () {
@@ -441,7 +399,6 @@ Page({
   checkNeedLoad() {
     if (this.data.cats.length >= this.data.catsMax) {
       this.setData({ loadnomore: true });
-      this.jsData.pageLoadingLock = false;
       return false;
     }
     return true;
@@ -458,26 +415,17 @@ Page({
     
     if (this.jsData.loadingLock !== nowLoadingLock) return false;
     
-    // 重置图片尺寸缓存，避免同尺寸图片被防重入跳过导致 panDistance 不重新计算
-    this.jsData.imageSizeMap = {};
-
     this.setData({
       cats: [],
-      expandedCatIndex: -1,
-      // 列表清空后自然回到顶部（scroll-top 可能本来就是 0、不会触发滚动事件），通知搜索栏展开
-      targetScrollTop: 0,
+      // 列表清空后自然回到顶部，通知搜索栏展开
       navReset: this.data.navReset + 1,
+      loading: false,
       catsMax: cat_count,
       loadnomore: false,
     });
     
-    await Promise.all([
-      this.loadMoreCats(),
-      this.countWaitingAdopt(),
-      this.setFCampusCache()
-    ]);
-    
-    this.unlockBtn();
+    this.setFCampusCache();
+    await this.loadMoreCats();
   },
 
   async loadMoreCats() {
@@ -513,27 +461,7 @@ Page({
     
     if (this.jsData.loadingLock !== nowLoadingLock) return false;
     
-    const today = new Date();
-    new_cats.forEach(d => {
-      d.photo = undefined; // 首图稍后由 loadCatPhoto 按需拉取
-      // 卡片上花色单独成胶囊，特征行只放其余描述
-      d.traits_string = [].concat(d.characteristics || []).filter(Boolean).join('，'); // 可能是数组也可能是字符串
-      
-      if (d.mphoto) {
-        const modified_date = new Date(d.mphoto);
-        const delta_days = (today - modified_date) / (1000 * 3600 * 24);
-        d.mphoto_new = delta_days < 7;
-        d.mphoto_ago = formatShortDate(modified_date, today);
-        
-        const visit_date = getVisitedDate(d._id);
-        if (visit_date >= modified_date) {
-          d.mphoto_new = false;
-        }
-      } else {
-        d.mphoto_new = false;
-      }
-    });
-    
+    new_cats.forEach(prepareCat);
     const updatedCats = [...cats, ...new_cats];
     await this.setData({
       cats: updatedCats,
@@ -541,7 +469,7 @@ Page({
       loadnomore: updatedCats.length === this.data.catsMax
     });
 
-    await this.loadCatsPhoto();
+    await this.loadCatsPhoto(new_cats, cats.length);
   },
 
   // 按给定的 id 顺序取回猫文档：$in 的返回顺序不保证，要按列表重排
@@ -630,88 +558,7 @@ Page({
     return this.jsData.popOrder;
   },
 
-  async loadCatsPhoto() {
-    const nowLoadingLock = this.jsData.loadingLock;
-    const cats = this.data.cats;
-    
-    const cat2photos = {};
-    const cat2commentCount = {};
-    
-    await Promise.all(cats.map(async cat => {
-      if (cat.photo === undefined) {
-        const photo = await getAvatar(cat._id, { bestOnly: true });
-        if (photo) {
-          if (!photo.userInfo) {
-            try {
-              const userInfoRes = await getUserInfo(photo._openid);
-              photo.userInfo = userInfoRes.userInfo;
-            } catch (e) {
-              console.error("获取用户信息失败:", e);
-            }
-          }
-          cat2photos[cat._id] = photo;
-          cat2commentCount[cat._id] = await getCatCommentCount(cat._id);
-        }
-      }
-    }));
-    
-    if (this.jsData.loadingLock !== nowLoadingLock) return false;
-    
-    // 路径式更新：只更新有新照片的猫项，避免全量 setData 触发整个 wx:for 重 diff，
-    // 否则现有猫 image 的 class/style 会被重新应用，CSS animation 重启导致照片闪动
-    const updates = {};
-    let hasUpdate = false;
-    cats.forEach((c, i) => {
-      if (cat2photos[c._id]) {
-        updates[`cats[${i}].photo`] = cat2photos[c._id];
-        updates[`cats[${i}].comment_count`] = cat2commentCount[c._id];
-        hasUpdate = true;
-      }
-    });
-    if (hasUpdate) {
-      this.setData(updates);
-    }
-  },
-
-  bindImageLoaded(e) {
-    const idx = e.currentTarget.dataset.index;
-    const detail = e && e.detail;
-    const cat = this.data.cats[idx];
-
-    // 防重入：同一只猫、同一尺寸的图片已处理过则跳过，
-    // 避免下拉加载时 image 重新触发 bindload 导致重复 setData，CSS animation 重启闪动
-    if (cat && detail && detail.width && detail.height) {
-      if (!this.jsData.imageSizeMap) this.jsData.imageSizeMap = {};
-      const last = this.jsData.imageSizeMap[cat._id];
-      if (last && last.w === detail.width && last.h === detail.height) {
-        return;
-      }
-      this.jsData.imageSizeMap[cat._id] = { w: detail.width, h: detail.height };
-    }
-
-    const update = { [`cats[${idx}].imageLoaded`]: true };
-    if (detail && detail.width && detail.height) {
-      try {
-        const sysInfo = wx.getWindowInfo();
-        const rpxToPx = sysInfo.windowWidth / 750;
-        // 滚动仅作用于展开（wide）卡片：宽 700rpx、图高 500rpx；
-        // widthFix 模式下图片按 700rpx 宽等比缩放，超出 500rpx 的部分即需移动距离
-        const containerWidthPx = 700 * rpxToPx;
-        const containerHeightPx = 500 * rpxToPx;
-        const scaledHeight = detail.height * (containerWidthPx / detail.width);
-        const distance = Math.max(0, scaledHeight - containerHeightPx);
-        update[`cats[${idx}].panDistance`] = Math.round(distance);
-        if (distance > 0) {
-          update[`cats[${idx}].panDuration`] = Math.min(12, Math.max(3, Math.round(distance / 30)));
-        }
-      } catch (err) {
-        console.warn('计算卡片照片移动距离失败:', err.message);
-      }
-    }
-    this.setData(update);
-  },
-
-  // 校区行最前面的地图按钮：没权限先引导申请；有选中的校区就让地图直接停在那个校区
+  // 喵地图沿用筛选面板中选中的校区。
   async goMap() {
     if (!await checkCanUseMap()) {
       wx.showModal({
@@ -733,109 +580,6 @@ Page({
 
   clickRecognize(e) {
     wx.navigateTo({ url: '/pages/packageA/pages/recognize/recognize' });
-  },
-
-  clickCatCard(e, isCatId) {
-    const cat_id = isCatId ? e : e.currentTarget.dataset.cat_id;
-    const index = this.data.cats.findIndex(cat => cat._id == cat_id);
-
-    // scene 深链（isCatId=true）直接跳详情，不走展开（无列表数据，不带首屏缓存）
-    if (isCatId) {
-      this.toDetailPage(cat_id);
-      return;
-    }
-
-    if (index === -1) return;
-    this.toggleExpand(index);
-  },
-
-  // 展开/收起卡片：展开时加 wide 样式 + 平滑滚动到顶部 + 显示动作按钮；再次点击进入详情相册
-  toggleExpand(index) {
-    if (this.data.expandedCatIndex === index) {
-      // 再次点击同一张展开卡片 → 进入详情相册（带列表数据做首屏秒开）
-      const cat = this.data.cats[index];
-      if (cat) {
-        this.toDetailPage(cat._id, cat);
-      }
-      return;
-    }
-    // 展开新卡片（自动收起旧的）
-    this.setData({ expandedCatIndex: index });
-
-    // 计算带余量的 scrollTop：用 selectorQuery 获取 card 相对 scroll-view 的位置，
-    // 减去顶部余量（40rpx），避免 card 顶部贴 scroll-view 顶部过近被上方 #search 阴影遮挡
-    wx.nextTick(() => {
-      const query = wx.createSelectorQuery();
-      query.select('#card-' + index).boundingClientRect();
-      query.select('.cards').scrollOffset();
-      query.select('.cards').boundingClientRect();
-      query.exec(res => {
-        if (!res || !res[0] || !res[1] || !res[2]) return;
-        const cardRect = res[0];        // card 相对视口的位置
-        const scrollInfo = res[1];      // scroll-view 当前 scrollTop
-        const svRect = res[2];          // scroll-view 相对视口的位置
-        // card 在 scroll-view 内容流中的偏移
-        const cardOffsetTop = cardRect.top - svRect.top + scrollInfo.scrollTop;
-        // 卡片停在「滚到位后」顶部遮挡的下沿往下 24rpx：滚到位后搜索栏收起则遮到导航栏下沿，展开则到搜索栏下沿
-        const rpxToPx = wx.getWindowInfo().windowWidth / 750;
-        const { navOn, navOff, navBottom, searchBottom, navCollapsed } = this.jsData;
-        let targetScrollTop = Math.max(0, cardOffsetTop - 24 * rpxToPx - searchBottom);
-        if (targetScrollTop > navOn || (navCollapsed && targetScrollTop >= navOff)) {
-          targetScrollTop = Math.max(0, cardOffsetTop - 24 * rpxToPx - navBottom);
-        }
-        this.setData({ targetScrollTop });
-      });
-    });
-  },
-
-  // 跳转详情页：cat 存在时先写入 globalData，详情页 onLoad 同步读取、立即渲染首屏，
-  // 再由 loadCat 从数据库拉全量数据刷新；写操作很小，不影响跳转动画
-  toDetailPage(cat_id, cat) {
-    app.globalData.pendingCatDetail = cat ? { cat, ts: Date.now() } : null;
-    wx.navigateTo({ url: `/pages/genealogy/detailCat/detailCat?cat_id=${cat_id}` });
-  },
-
-  // 展开卡片"猫猫详情"按钮
-  clickDetailBtn(e) {
-    const cat_id = e.currentTarget.dataset.cat_id;
-    if (!cat_id) return;
-    // 点击"猫猫详情"后才消除"新图"标签；卡片保持展开，返回时无需重新点开
-    const index = this.data.cats.findIndex(cat => cat._id == cat_id);
-    if (index !== -1) {
-      this.setData({ [`cats[${index}].mphoto_new`]: false });
-    }
-    this.toDetailPage(cat_id, this.data.cats[index]);
-  },
-
-  // 展开卡片"上传喵照"按钮（卡片保持展开）
-  clickUploadBtn(e) {
-    const cat_id = e.currentTarget.dataset.cat_id;
-    if (!cat_id) return;
-    wx.navigateTo({ url: `/pages/genealogy/addPhoto/addPhoto?cat_id=${cat_id}` });
-  },
-
-  // 展开卡片"便利贴墙"按钮（卡片保持展开）
-  clickCommentBtn(e) {
-    const cat_id = e.currentTarget.dataset.cat_id;
-    if (!cat_id) return;
-    wx.navigateTo({ url: `/pages/genealogy/commentBoard/commentBoard?cat_id=${cat_id}` });
-  },
-
-  // 展开卡片"管理"按钮（右上角，仅管理员可见；卡片保持展开）
-  async clickManageBtn(e) {
-    const cat_id = e.currentTarget.dataset.cat_id;
-    if (!cat_id) return;
-    if (!(await isManagerAsync())) return;
-    wx.navigateTo({ url: `/pages/manage/catManage/catManage?cat_id=${cat_id}&activeTab=info` });
-  },
-
-  async bindManageCat(e) {
-    if (await isManagerAsync()) {
-      const cat_id = e.currentTarget.dataset.cat_id;
-      wx.navigateTo({
-        url: `/pages/manage/catManage/catManage?cat_id=${cat_id}&activeTab=info`,
-      });
-    }
   },
 
   // 过滤器相关函数
@@ -1175,7 +919,6 @@ Page({
     // 检查是否有用户定义的过滤条件
     const hasUserFilters = conditions.length > 0;
     // 筛选按钮角标：生效的筛选维度数（校区、花色、状态各算一个）。
-    // 校区也计入：上滑后校区行会滚出屏幕，且筛选卡片的「校区」标签同样显示数量
     const filters_count = filters.filter(mainF => (
       mainF.key === 'status' ? this.buildStatusConditions(mainF).length > 0 : !mainF.category?.[0]?.all_active
     )).length;
@@ -1209,10 +952,8 @@ Page({
       const picked = this.data.sorts.find(s => s.key === key);
       this.setData({ sort_key: key, sort_name: picked ? picked.name : '推荐' });
     }
-    this.lockBtn();
     this.reloadCats();
     this.fHide();
-    this.unlockBtn();
   },
 
   // ---------- 排序页签（在筛选卡片里，跟筛选一起点「完成」生效） ----------
@@ -1235,20 +976,6 @@ Page({
       }))
     }));
     
-    this.setData({ filters });
-    await this.fConfirm();
-  },
-  
-  fClickCampus: async function(e) {
-    if (this.jsData.pageLoadingLock) return false;
-    // 外显校区是单选：只亮点中的那个，再点已选中的不取消
-    const index = e.currentTarget.dataset.index;
-    const filters = this.data.filters;
-    if (filters[0].category[index]?.all_active) return false;
-    filters[0].category.forEach((c, i) => {
-      c.all_active = i === index;
-      c.items.forEach(item => { item.active = false; });
-    });
     this.setData({ filters });
     await this.fConfirm();
   },
@@ -1306,71 +1033,34 @@ Page({
     this.changeState(e.currentTarget.dataset.ad_id, false);
   },
   
-  async countWaitingAdopt() {
-    const target = config.cat_status_adopt_target;
-    const value = config.cat_status_adopt.indexOf(target);
-    const { result: adopt_count } = await app.cloud.db.collection('cat').count({ adopt: value, deleted: { $ne: 1 } });
-    this.setData({ adopt_count });
+  // 全校预览只在首页初始化时读取，不随本地筛选反复查头像。
+  async loadWaitingPreview() {
+    try {
+      const db = app.cloud.db.collection('cat');
+      const { result: count } = await db.count(waitingQuery);
+      if (!count) return;
+      const fallback = `${count}只猫猫等待领养中～`;
+      this.setData({ adopt_count: count, adoptLabel: fallback });
+      const { result: cats } = await db.find(waitingQuery, {
+        projection: { _id: 1, name: 1 }, sort: waitingSort, limit: 5
+      });
+      const names = cats.map(c => c.name);
+      let label = fallback;
+      if (names[0]) {
+        if (count === 1) label = `${names[0]}正在等待领养～`;
+        else if (count === 2 && names[1]) label = `${names.join('和')}正在等待领养～`;
+        else if (count === 3) label = `${names[0]}等${fallback}`;
+      }
+      this.setData({ adoptCats: cats, adoptLabel: label.length <= 14 ? label : fallback });
+      const photos = await getAvatar(cats.map(c => c._id));
+      this.setData({ adoptCats: cats.map((cat, i) => toCatBrief(cat, photos[i])) });
+    } catch (error) {
+      console.warn('待领养预览加载失败', error);
+    }
   },
 
-  async clickAdoptBtn() {
-    if (this.jsData.pageLoadingLock) return false;
-    this.lockBtn();
-    
-    const filters = [...this.data.filters];
-    // 查找 status 过滤器的索引
-    const status_filter_index = filters.findIndex(f => f.key === "status");
-    if (status_filter_index === -1) {
-      this.unlockBtn();
-      return false;
-    }
-    
-    // 查找领养状态子类别的索引
-    const adopt_category_index = filters[status_filter_index].category.findIndex(
-      category => category.name === "领养状态"
-    );
-    if (adopt_category_index === -1) {
-      this.unlockBtn();
-      return false;
-    }
-    
-    const target_status = config.cat_status_adopt_target;
-    const adoptCategory = filters[status_filter_index].category[adopt_category_index];
-    
-    // 查找目标状态在子类别中的索引
-    const target_index = adoptCategory.items.findIndex(item => item.name === target_status);
-    
-    if (target_index === -1) {
-      console.log("[点击领养按钮] 找不到目标领养状态");
-      this.unlockBtn();
-      return false;
-    }
-    
-    if (adoptCategory.items[target_index].active) {
-      // 已经激活了
-      this.unlockBtn();
-      return false;
-    }
-    
-    // 重置所有状态选项
-    for (let i = 0; i < filters[status_filter_index].category.length; i++) {
-      const category = filters[status_filter_index].category[i];
-      category.all_active = false; // 全部设为false，包括全部状态
-      
-      if (category.items) {
-        for (let j = 0; j < category.items.length; j++) {
-          category.items[j].active = false;
-        }
-      }
-    }
-    
-    // 激活目标领养状态
-    adoptCategory.items[target_index].active = true;
-    
-    this.setData({ filters });
-    
-    await Promise.all([this.reloadCats(), this.showFilterTip()]);
-    this.unlockBtn();
+  openWaiting() {
+    wx.navigateTo({ url: '/pages/adoption/waiting/waiting' });
   },
 
   async showFilterTip() {
@@ -1471,14 +1161,6 @@ Page({
     if (news_id) {
       cache.setCacheItem(`visit-news-${news_id}`, true, cache.cacheTime.genealogyNews);
     }
-  },
-
-  lockBtn() {
-    this.jsData.pageLoadingLock = true;
-  },
-  
-  unlockBtn() {
-    this.jsData.pageLoadingLock = false;
   },
 
   setFCampusCache: function() {

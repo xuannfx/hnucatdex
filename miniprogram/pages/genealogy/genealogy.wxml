@@ -1,7 +1,6 @@
 <!--miniprogram/pages/genealogy/genealogy.wxml-->
 
-<!-- 猫猫状态标签：文案与色调统一由 catStatus.wxs 产出 -->
-<wxs src="/utils/catStatus.wxs" module="cs" />
+<import src="./catCard.wxml" />
 <!-- 滚过阈值后把搜索栏收进胶囊那一行 -->
 <wxs src="./collapseNav.wxs" module="nav" />
 
@@ -95,111 +94,24 @@
 </view>
 
 
-<scroll-view enable-flex='1' class='cards' scroll-y='true' enable-back-to-top='true' bindscrolltolower='onReachBottom' bindscroll='{{nav.onScroll}}' bindscrolltoupper='{{nav.onTop}}' upper-threshold='{{navM.off}}' data-m='{{navM}}' lower-threshold='{{main_lower_threshold}}' scroll-top='{{targetScrollTop}}' scroll-with-animation='true'>
+<scroll-view enable-flex='1' class='cards' scroll-y='true' enable-back-to-top='true' bindscrolltolower='onReachBottom' bindscroll='{{nav.onScroll}}' bindscrolltoupper='{{nav.onTop}}' upper-threshold='{{navM.off}}' data-m='{{navM}}' lower-threshold='{{main_lower_threshold}}'>
   <!-- 给浮动搜索栏让出位置 -->
   <view class='search-spacer'></view>
-  <!-- 校区外显筛选：喵地图是这一排的第一项，一道细竖线把它和校区筛选分开；整排一起横滑、在屏幕边缘自然裁切，不做固定和渐隐 -->
-  <scroll-view class="h-filter-list h-filter-scroll campus-scroll" scroll-x="1" enhanced="1" show-scrollbar="{{false}}" wx:if="{{filters[0].category.length > 1}}">
-    <view class="h-filter-content">
-      <!-- 按地点看猫，和校区筛选是同一件事的另一种看法；带上当前选中的校区 -->
-      <view class="map-entry pressable" bindtap="goMap" aria-role="button" aria-label="喵地图">
-        <view class="map-entry-icon"><view class="iconfont icon-map"></view></view>
-        <text>喵地图</text>
-      </view>
-      <view class="h-filter-sep" aria-hidden="true"></view>
-      <view class='h-filter-item {{item.all_active? "active": ""}}'  bindtap='fClickCampus' data-index='{{index}}' data-filters_sub="0"
-            wx:for="{{filters[0].category}}" wx:key="name">
-            <view class="iconfont icon-map-pin"></view>
-            {{item.name}}
-      </view>
+  <view class="explore-row">
+    <view class="map-entry pressable" bindtap="goMap" aria-role="button" aria-label="喵地图">
+      <view class="map-entry-icon"><view class="iconfont icon-map"></view></view>
+      <text>喵地图</text>
     </view>
-  </scroll-view>
+    <view wx:if="{{adopt_count}}" class="explore-separator" aria-hidden="true"></view>
+    <view wx:if="{{adopt_count}}" class="adopt-entry press-row t-footnote" bindtap="openWaiting" hover-class="press-row-hover" hover-start-time="0" aria-role="button" aria-label="{{adoptLabel}}">
+      <cat-chip wx:if="{{adoptCats.length}}" class="adopt-faces" cats="{{adoptCats}}" variant="avatars" link="{{false}}" aria-hidden="true" />
+      <text class="adopt-label">{{adoptLabel}}</text>
+      <text class="iconfont icon-chevron-right"></text>
+    </view>
+  </view>
 
   <block wx:for='{{cats}}' wx:key="_id">
-    <view class='card {{expandedCatIndex === index ? "wide" : ""}}' id="card-{{index}}" bindtap='clickCatCard' bindlongpress='bindManageCat' data-cat_id='{{item._id}}' data-index='{{index}}'>
-      <view class='image {{item.to_star? "to_star": ""}} {{!item.photo_count_best ? "no-photo" : ""}}'>
-        <!-- 无封面：暖色插画铺满占位区，有照片的猫不渲染 -->
-        <image wx:if='{{!item.photo_count_best}}' class='no-cover-art' src='/pages/public/images/card/no_cover.jpg' mode='aspectFill'></image>
-        <image
-          bindload="bindImageLoaded"
-          mode='{{expandedCatIndex === index && item.panDistance > 0 ? "widthFix" : "aspectFill"}}'
-          src='{{item.photo.photo_compressed || item.photo.photo_id}}'
-          data-index="{{index}}"
-          class="{{expandedCatIndex === index && item.panDistance > 0 ? 'pan-animate' : 'mode-fill'}}"
-          style="--pan-distance: {{item.panDistance || 0}}px; --pan-duration: {{item.panDuration || 6}}s;"
-        ></image>
-        <!-- 新照片：左上角磨砂胶囊，点「详情相册」后消失 -->
-        <view class='photo-chip new-photo' wx:if="{{item.mphoto_new}}"><view class='new-dot'></view>{{text_cfg.genealogy.new_photo_tip}}<text class='new-photo-time' wx:if="{{item.mphoto_ago}}">· {{item.mphoto_ago}}</text></view>
-        <!-- 展开时右上角"管理"按钮（仅管理员） -->
-        <view wx:if="{{expandedCatIndex === index && isManager}}" class="photo-chip card-manage-btn" catchtap='clickManageBtn' data-cat_id='{{item._id}}'>管理</view>
-
-        <!-- 照片底部渐隐：名字 / 状态·花色·位置 / 拍摄者 -->
-        <view class='photo-overlay'>
-          <view class='overlay-head'>
-            <text class='name'>{{item.name}}</text>
-            <block wx:if='{{item.gender}}'>
-              <image mode='aspectFill' class='gender' wx:if='{{item.gender === "公"}}' src="/pages/public/images/card/card/male.png"></image>
-              <image mode='aspectFill' class='gender' wx:if='{{item.gender === "母"}}' src="/pages/public/images/card/card/female.png"></image>
-            </block>
-            <view class='overlay-counts'>
-              <view class='count'>
-                <view class='iconfont icon-flame'></view>
-                <text>{{item.popularity + (item.photo_count_total? item.photo_count_total * photoPopWeight: 0) }}</text>
-              </view>
-              <view class='count' wx:if="{{item.comment_count}}">
-                <view class='iconfont icon-note'></view>
-                <text>{{item.comment_count}}</text>
-              </view>
-            </view>
-          </view>
-          <view class='overlay-chips'>
-            <view class="cat-status-rows" wx:if="{{cs.list(item, 'list', text_cfg, adopt_desc).length}}" aria-label="{{cs.label(cs.list(item, 'list', text_cfg, adopt_desc))}}">
-              <view wx:for="{{cs.rows(item, 'list', text_cfg, adopt_desc)}}" wx:for-item="row" wx:key="key"
-                    class="cat-status-list cat-status-joined">
-                <view wx:for="{{row.items}}" wx:for-item="status" wx:key="key"
-                      class="tag cat-status-tag status-{{status.tone}}"><text>{{status.text}}</text></view>
-              </view>
-            </view>
-            <view class='tag overlay-chip' wx:if="{{item.colour}}">{{item.colour}}</view>
-            <view class='tag overlay-chip' wx:if="{{item.campus || item.area}}"><view class='iconfont icon-map-pin'></view>{{item.campus}}{{item.area}}</view>
-          </view>
-          <view class='overlay-credit' wx:if='{{!item.photo_count_best || item.photo_count_best === 0}}'>{{text_cfg.genealogy.no_photo_tip}}</view>
-          <view class='overlay-credit' wx:else>{{item.photo.photo_id? (text_cfg.genealogy.photo_by_tip + (item.photo.photographer ||(item.photo.userInfo? item.photo.userInfo.nickName: text_cfg.genealogy.photo_by_unknow_tip))): text_cfg.genealogy.photo_loading_tip}}</view>
-        </view>
-      </view>
-
-      <view class='info'>
-        <view class='line' wx:if="{{item.birthday}}">
-          <view class='iconfont icon-cake'></view>
-          <text>{{item.birthday}}</text>
-        </view>
-        <view class='line' wx:if="{{item.traits_string}}">
-          <view class='iconfont icon-mood-smile'></view>
-          <text>{{item.traits_string}}</text>
-        </view>
-        <view class='line' wx:if="{{item.habit}}">
-          <view class='iconfont icon-heart'></view>
-          <text>{{item.habit}}</text>
-        </view>
-        <!-- 上方无任何信息行时去掉分割线与上留白，只留底栏页码 -->
-        <view class='info-foot {{(item.birthday || item.traits_string || item.habit) ? "" : "no-detail"}}'>
-          <view class="stars" wx:if="{{item.rating}}">
-            <view class="one-star {{item.rating.avgScore >= j+1 ? '' : 'gray'}}"  wx:for="*****" wx:key="*this" wx:for-item="y" wx:for-index="j">
-              <image src="/pages/public/images/button/rating_star.svg" mode="aspectFill"/>
-            </view>
-            <view class="score">{{item.rating.avgScoreDisp || '0.0'}}</view>
-          </view>
-          <view class='index'>{{index+1}} / {{catsMax}}</view>
-        </view>
-
-        <!-- 展开时底部动作按钮：上传喵照（可选）/ 便利贴墙（可选）/ 详情相册（始终显示，主操作） -->
-        <view wx:if="{{expandedCatIndex === index}}" class="card-action-row">
-          <button wx:if="{{canUpload}}" class="form-button medium card-action-btn" catchtap='clickUploadBtn' data-cat_id='{{item._id}}'>上传喵照</button>
-          <button wx:if="{{canComment}}" class="form-button medium card-action-btn" catchtap='clickCommentBtn' data-cat_id='{{item._id}}'>便利贴墙</button>
-          <button class="form-button medium primary card-action-btn" catchtap='clickDetailBtn' data-cat_id='{{item._id}}'>详情相册</button>
-        </view>
-      </view>
-    </view>
+    <template is="catCard" data="{{item, index, catsMax, photoPopWeight, text_cfg, adopt_desc, hasMenu}}" />
     <view wx:if="{{adStep && canAds && (index+1)%adStep===0}}" class="card-ad {{ad_show['ad-'+(index+1)]? '': 'hidden'}}">
       <ad-custom class="card-ad-inner" unit-id="{{ad.banner}}" ad-intervals="120"
       bind:load="adLoad" bind:error="adError" data-ad_id='ad-{{(index+1)}}'></ad-custom>
@@ -216,11 +128,6 @@
   <view class="tab-bar-spacer"></view>
 </scroll-view>
 
-<!-- 漂浮的领养logo -->
-<view wx:if="{{adopt_count}}" id="find-adopt" bindtap="clickAdoptBtn">
-  <image class="logo shake" src="/pages/public/images/button/find_adopt.gif"></image>
-  <view class="count">{{adopt_count}}{{text_cfg.genealogy.adopt_btn}}</view>
-</view>
 <!-- 公告弹窗 -->
 <view class="news-container">
   <newsModal id='newsModal' 
@@ -239,3 +146,4 @@
 </view>
 
 </view>
+<template is="catMenu" data="{{cardMenu}}" />
