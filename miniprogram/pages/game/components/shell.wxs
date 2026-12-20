@@ -12,27 +12,34 @@ function value(mode, row, final) {
   if (!row || !row.ms) return '';
   if (mode === 'sprint') return row.correct + '/10';
   if (mode === 'challenge') return row.correct + ' 题';
-  if (row.failed) return 'Lv.' + row.top;
+  if (mode === 'matchEndless') return '单步 ' + row.bestStep + ' 分';
+  if (mode === 'merge' || mode.indexOf('match') === 0) return row.score + ' 分';
   return row.moves + (mode.indexOf('memory') === 0 ? ' 轮' : ' 步');
 }
 
 function meta(mode, row, final) {
   if (!row || !row.ms) return '';
   var t = time(row.ms);
-  if (row.failed) return row.moves + ' 步 · ' + t + ' · 差 ' + (row.target - row.top) + ' 级';
+  if (mode === 'merge') return '最高 Lv.' + row.top + ' · ' + row.moves + ' 步';
+  if (mode === 'matchEndless') return '最长 ' + row.maxCombo + ' 连消' + (final ? ' · 总分 ' + row.score : '');
+  if (mode.indexOf('match') === 0) return '最长 ' + row.maxCombo + ' 连消 · 消除 ' + row.removed + ' 只';
   if (mode === 'challenge' || mode === 'sprint') {
     if (!final) return mode === 'sprint' ? t : '连对 ' + row.maxStreak + ' · ' + t;
     return t + ' · 最长连对 ' + row.maxStreak + ' 题';
   }
   if (!final || mode.indexOf('puzzle') === 0) return t;
   if (row.maxCombo) return t + ' · 最长连对 ' + row.maxCombo + ' 对';
-  return '合出 Lv.' + row.top + ' · ' + t;
+  return t;
 }
 
 function gap(mode, diff, improved) {
   if (!diff) return '';
   var n = diff.value;
   var prefix = improved ? '' : '距上一名 ';
+  if (diff.field === 'score' || diff.field === 'bestStep') return (improved ? '多得 ' : prefix) + n + ' 分';
+  if (diff.field === 'top') return (improved ? '提高 ' : prefix) + n + ' 级';
+  if (diff.field === 'maxCombo') return (improved ? '多连消 ' : prefix) + n + ' 次';
+  if (diff.field === 'removed') return (improved ? '多消 ' : prefix) + n + ' 只';
   if (diff.field === 'ms') return (improved ? '快了 ' : prefix) + time(n);
   if (diff.field === 'correct') return (improved ? '多对 ' : prefix) + n + ' 题';
   if (diff.field === 'maxStreak') return (improved ? '多连对 ' : '连对差 ') + n + ' 题';

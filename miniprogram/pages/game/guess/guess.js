@@ -4,7 +4,8 @@ import { text as text_cfg } from "../../../config";
 import { shareTo } from "../../../utils/utils";
 import { gameOp } from "../../../utils/cloudApi";
 import { sign } from "../../../utils/gameCats";
-import { R, stat, baseData, loadBest, showBest, start, finish, backToReady, goCat } from "../flow";
+import { round } from "../round";
+import { R, stat, baseData, finish, backToReady, goCat } from "../flow";
 
 const MODES = [
   { key: "sprint", label: "限时 10 张" },
@@ -14,13 +15,14 @@ const HOWTO = [
   { icon: "icon-cat", text: "认出照片里是哪只猫" },
   { icon: "icon-hand-finger", text: "把照片甩向它的名字，或直接点名字" },
   { icon: "icon-stopwatch", text: "先比答对题数，闯关再比最长连对" },
-  { icon: "icon-bolt", text: "错题计满时限，切后台转为练习" },
+  { icon: "icon-bolt", text: "限时模式未答的题计满时限" },
   { icon: "icon-paw-filled", text: "闯关有 5 条命，每连对 3 题回复 1 条" },
 ];
 // 名字摆在卡片四边：选项 0–3 依次在上、右、下、左
 const DIRS = ["t", "r", "b", "l"];
 
 Page({
+  ...round,
   data: Object.assign(baseData("guess", "sprint"), {
     modes: MODES,
     howto: HOWTO,
@@ -41,46 +43,42 @@ Page({
     rightCount: 0,
   }),
 
-  onLoad() {
-    loadBest(this);
-  },
-
-  onHide() {
-    if (this.data.phase === "playing") this._interrupted = true;
-  },
-
-  onUnload() {
-    this._session = null;
+  stop() {
     this.clearTimers();
+    this._questionKey = null;
   },
 
-  // ---------- 准备页 ----------
-  onModeChange(e) {
-    this.setData({ mode: e.detail.mode });
-    showBest(this);
+  snapshot() {
+    const answered = !!this.data.reveal;
+    return {
+      met: this._met.map(({ _id, name, path, correct }) => ({ _id, name, path, correct })),
+      index: this.data.qIndex + (answered ? 1 : 0),
+      questionMs: !answered && this._shownAt ? Date.now() - this._shownAt : this._elapsed,
+      streak: this.data.streak,
+      summary: "答对 " + this.data.rightCount + " 题",
+    };
   },
 
-  async onStart() {
-    const res = await start(this, { mode: this.data.mode });
-    if (!res) return;
-    this._session = res.sessionId;
-    this._interrupted = false;
-    this._maxStreak = 0;
+  async prepare(saved, paused) {
+    if (!saved) return [];
+    if (paused) return this._met;
+    return Promise.all(saved.met.map(async c => ({ ...c, photo: await sign(c.path) })));
+  },
+
+  play(res, saved, met) {
+    this._maxStreak = res.maxStreak || 0;
     this._practice = !!res.practice;
-    this._met = [];
-    this._spent = 0;
+    this._met = met;
+    this._spent = res.ms || 0;
+    const index = res.index || 0;
     this.setData({
-      phase: "playing",
-      qIndex: 0,
-      combo: 0,
-      card: null,
-      streak: 0,
-      lives: R.MODES.challenge.lives,
-      rightCount: 0,
-      confirmQuit: false,
-      "result.show": false,
+      qIndex: index, combo: 0, card: null, picked: "", reveal: null,
+      streak: res.streak || (saved ? saved.streak : 0),
+      lives: res.lives == null ? R.MODES.challenge.lives : res.lives,
+      rightCount: res.correct || 0, confirmQuit: !!index,
     });
-    this.showQuestion(0, res.question);
+    if (!res.question) return this.end();
+    this.showQuestion(index, res.question, saved && index === saved.index ? saved.questionMs : 0);
   },
 
   // ---------- 对局 ----------
@@ -104,23 +102,33 @@ Page({
     this.setData({ stats }, () => this.setData({ [`stats[${i}].fx`]: "st-bump" }));
   },
 
-  async showQuestion(i, q) {
+  async showQuestion(i, q, elapsed = 0) {
     this.clearTimers();
-    const session = this._session;
-    const [url, nextUrl] = await Promise.all([sign(q.photo), sign(q.nextPhoto)]);
-    if (session !== this._session) return;
     this._shownAt = 0;
+    this._elapsed = elapsed;
+    this._questionKey = q;
+    let url, nextUrl;
+    try {
+      [url, nextUrl] = await Promise.all([sign(q.photo), sign(q.nextPhoto)]);
+    } catch (e) {
+      if (this._questionKey !== q) return;
+      this.onPause();
+      return wx.showToast({ title: "照片加载失败，请继续重试", icon: "none" });
+    }
+    if (this._questionKey !== q || this.data.paused) return;
     this.setData({
       qIndex: i,
       card: {
-        key: `q${i}`,
+        key: `q${i}-${this._revision}`,
+        path: q.photo,
         url,
         options: q.options.map((o, k) => ({ _id: o._id, name: o.name, dir: DIRS[k], state: "" })),
       },
       nextUrl,
       limitMs: q.limitMs,
       timing: false,
-      timeLeftPct: 100,
+      timeLeftPct: Math.max(0, 100 - elapsed / q.limitMs * 100),
+      remainingMs: Math.max(0, q.limitMs - elapsed),
       hot: "",
       picked: "",
       reveal: null,
@@ -131,14 +139,14 @@ Page({
 
   // 照片加载完才开始倒计时；进度条用 CSS 按阶段过渡，不逐帧 setData
   onPhotoLoad() {
-    if (!this.data.card || this.data.timing || this.data.reveal || this.data.picked) return;
-    this._shownAt = Date.now();
+    if (this.data.paused || !this.data.card || this.data.timing || this.data.reveal || this.data.picked) return;
+    this._shownAt = Date.now() - this._elapsed;
     this.setData({ timing: true, timeLeftPct: 0 });
-    this._timeout = setTimeout(() => this.answer(null), this.data.limitMs);
+    this._timeout = setTimeout(() => this.answer(null), this.data.remainingMs);
   },
 
   onPhotoError() {
-    this._interrupted = true;
+    if (this.data.paused) return;
     if (!this._shownAt) this._shownAt = Date.now();
     this.answer(null);
   },
@@ -149,6 +157,7 @@ Page({
   },
 
   onSwipe(e) {
+    if (!this.data.card || this.data.paused) return;
     const opt = (this.data.card.options || []).find((o) => o.dir === e.dir);
     if (opt) this.answer(opt._id);
   },
@@ -158,7 +167,7 @@ Page({
   },
 
   async answer(pick) {
-    if (this.data.picked || this.data.reveal || !this.data.card) return;
+    if (this.data.paused || this.data.picked || this.data.reveal || !this.data.card) return;
     // 照片还没出来：点名字不算，等照片
     if (!this._shownAt && pick !== null) return;
     clearTimeout(this._timeout);
@@ -169,18 +178,20 @@ Page({
     const session = this._session;
     let res = null;
     try {
-      res = await gameOp({ op: "answer", sessionId: this._session, index: this.data.qIndex, pick, ms, interrupted: this._interrupted });
+      this._answer = gameOp({ op: "answer", sessionId: session, index: this.data.qIndex, pick, ms });
+      res = await this._answer;
     } catch (err) {
       console.warn("[guess] 判题失败", err);
     }
+    this._answer = null;
     if (session !== this._session) return;
     if (!res || !res.ok) {
-      wx.showToast({ title: "网络不太好，这一局先到这里", icon: "none" });
-      return this.end();
+      this.onPause();
+      return wx.showToast({ title: "判题未同步，请继续重试", icon: "none" });
     }
     this._spent += res.ms;
     this._practice = res.practice;
-    this._met.push({ _id: res.answer, name: res.name, photo: this.data.card.url, correct: res.correct });
+    this._met.push({ _id: res.answer, name: res.name, photo: this.data.card.url, path: this.data.card.path, correct: res.correct });
 
     const correct = !!res.correct;
     const options = this.data.card.options.map((o) => Object.assign({}, o, {
@@ -190,7 +201,7 @@ Page({
     const recovered = lives > this.data.lives;
     this.setData({
       "card.options": options,
-      reveal: { correct, recovered, timeout: pick === null, name: res.name, colour: res.colour, note: res.note },
+      reveal: { correct, recovered, timeout: pick === null || !!res.timeout, name: res.name, colour: res.colour, note: res.note },
       streak: correct ? this.data.streak + 1 : 0,
       rightCount: this.data.rightCount + (correct ? 1 : 0),
       lives,
@@ -201,6 +212,9 @@ Page({
     if (correct && this.data.streak >= 2) this.setData({ combo: this.data.streak });
     else if (!correct) this.setData({ combo: 0 });
 
+    this._elapsed = 0;
+    this.saveProgress();
+    if (this.data.paused || this._unloaded) return;
     // 翻面停一会儿看清名字，再往上飞走；去喵星 / 走失的猫多停一会儿，让人看清那句话
     const hold = res.note ? 2000 : 1150;
     this._next = setTimeout(() => {
@@ -212,19 +226,19 @@ Page({
     }, hold);
   },
 
-  end() {
+  end(early = false) {
     this.clearTimers();
     const seen = new Set();
     const missed = this._met.filter(c => !c.correct);
     const ordered = missed.length ? missed.concat(this._met) : this._met.slice().reverse();
     const cats = ordered.filter(c => !seen.has(c._id) && seen.add(c._id));
-    finish(this, {
+    return finish(this, {
       correct: this.data.rightCount,
       maxStreak: this._maxStreak,
-      ms: this._spent,
+      ms: this._spent + (early && this.data.mode === "sprint" ? (R.MODES.sprint.questions - this._met.length) * R.MODES.sprint.limitMs : 0),
       practice: this._practice,
       cats,
-    }, { sessionId: this._session });
+    }, { sessionId: this._session, early });
   },
 
   clearTimers() {
@@ -233,15 +247,8 @@ Page({
   },
 
   // ---------- 退出 / 结算 ----------
-  onQuit() {
-    this._session = null;
-    this.clearTimers();
-    this.setData({ phase: "ready", card: null });
-    showBest(this);
-  },
-
   onAgain() {
-    this.setData({ "result.show": false });
+    backToReady(this);
     this.onStart();
   },
 

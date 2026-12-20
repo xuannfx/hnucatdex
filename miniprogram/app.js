@@ -66,8 +66,14 @@ App({
   clearCache() {
     let clearDay = wx.getStorageSync('clear-all-cache');
     if (!clearDay || (new Date(clearDay)) < (new Date())) {
-      console.log("清理所有缓存数据");
-      wx.clearStorageSync();
+      // 对局进度有自己的有效期，启动时清缓存不能同时清掉本机存档。
+      const keys = wx.getStorageInfoSync().keys;
+      const isSave = key => /^(game-(guess|memory|match3)-|merge-v[0-9]+-)/.test(key);
+      if (keys.some(isSave)) {
+        keys.forEach(key => { if (!isSave(key)) wx.removeStorageSync(key); });
+      } else {
+        wx.clearStorageSync();
+      }
       wx.setStorageSync('clear-all-cache', getDateWithDiffHours(48));
     } else {
       console.log("缓存仍然有效，过期时间", new Date(clearDay));

@@ -78,7 +78,7 @@ const {
 //       规则见 gameRules.js（与 miniprogram/utils/gameRules.js 同一份）
 // v1.43 gameOp 按各玩法的原始成绩排名，规则版本 2，支持闯关续题和合成续局
 // v1.44 拼图固定各档打乱步数，按总步数和用时排名，其他玩法沿用原成绩
-// v1.45 猜猫闯关连对回复生命、合成咪无尽计分
+// v1.45 猜猫闯关连对回复生命、合成咪无尽计分、消消乐连锁回放、对局暂停与主动结算
 const FUNCTION_VERSION = 'v1.45'
 
 const actionMap = {

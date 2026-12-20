@@ -5,7 +5,7 @@
   flex-shrink: 0;
 }
 
-/* 退出键：和二级页返回键同款小控件玻璃（见 components/pageNav） */
+/* 暂停键：和二级页返回键同款小控件玻璃（见 components/pageNav） */
 .hud-quit {
   display: flex;
   flex-shrink: 0;
@@ -43,4 +43,35 @@
   color: var(--color-text-main, #2b211c);
   font-size: var(--font-size-headline, 30rpx);
   font-weight: 600;
+}
+
+.hud-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--st-cream);
+}
+
+.hud-menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  text-align: center;
+  width: 76%;
+  padding: var(--space-lg);
+  color: var(--st-ink);
+}
+
+.hud-heading {
+  font-size: var(--font-size-title3);
+  font-weight: 800;
+}
+
+.hud-end {
+  padding: var(--space-sm);
+  color: var(--color-text-main);
+  font-size: var(--font-size-callout);
 }

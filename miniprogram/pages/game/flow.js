@@ -22,6 +22,8 @@ function baseData(game, mode) {
     mode,
     best: null,
     starting: false,
+    paused: false,
+    resume: "",
     refreshKey: 0,
     stats: [], // 棋盘旁的数字牌，见 stat() 和 stats.wxml
     confirmQuit: false,
@@ -105,17 +107,33 @@ function timer(onTick) {
 async function finish(page, local, submitArgs) {
   const mode = page.data.mode;
   const { cats = [], practice = false, ...detail } = local;
+  let res;
+  // 主动结束要等交卷成功再清存档，断网时仍能继续。
+  if (submitArgs && submitArgs.early) {
+    page.setData({ starting: true });
+    try {
+      res = await gameOp({ op: "submit", ...submitArgs });
+    } catch (e) {
+      console.warn("[game] 主动结算失败", e);
+    }
+    page.setData({ starting: false });
+    if (!res || !res.ok) {
+      wx.showToast({ title: "结算失败，请重试", icon: "none" });
+      return;
+    }
+    if (res.partial) submitArgs = null;
+  }
+  if (page.clearSave) page.clearSave();
   page.setData({
-    phase: "over",
+    phase: "over", paused: false,
     result: {
-      show: true, pending: !!submitArgs, detail, stars: R.stars(mode, detail),
+      show: true, pending: !!submitArgs, detail, stars: detail.partial ? 0 : R.stars(mode, detail),
       practice, cats, isNew: false, best: null, rank: null, limited: false,
     },
   });
   if (!submitArgs) return;
-  let res;
   try {
-    res = await gameOp({ op: "submit", ...submitArgs });
+    if (!res) res = await gameOp({ op: "submit", ...submitArgs });
   } catch (e) {
     console.warn("[game] 交卷失败", e);
   }

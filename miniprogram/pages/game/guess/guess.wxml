@@ -11,15 +11,18 @@
     mode="{{mode}}"
     best="{{best}}"
     howto="{{howto}}"
+    resume="{{resume}}"
     loading="{{starting}}"
     refresh-key="{{refreshKey}}"
     bind:modechange="onModeChange"
     bind:start="onStart"
+    bind:continue="onContinue"
   />
 </block>
 
 <view wx:else class="play">
-  <game-hud id="hud" title="猜猜我是谁" confirm-quit="{{confirmQuit}}" bind:quit="onQuit" />
+  <game-hud id="hud" title="猜猜我是谁" mode="{{mode}}" paused="{{paused}}" loading="{{starting}}" confirm-quit="{{confirmQuit}}"
+    bind:pause="onPause" bind:continue="onContinue" bind:exit="onExit" bind:settle="onSettle" />
 
   <template is="stats" data="{{stats, cls: 'is-sm'}}" />
 
@@ -45,7 +48,7 @@
       >
         <!-- 计时条在卡片上沿 -->
         <view class="timer">
-          <view class="timer-fill {{timing ? 'is-timing' : ''}}" style="width: {{timeLeftPct}}%; transition-duration: {{timing ? limitMs : 0}}ms;"></view>
+          <view class="timer-fill {{timing ? 'is-timing' : ''}}" style="width: {{timeLeftPct}}%; transition-duration: {{timing ? remainingMs : 0}}ms;"></view>
         </view>
         <!-- 正面：相纸 + 照片 + 「这是谁？」 -->
         <view class="face face-front">

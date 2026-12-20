@@ -10,7 +10,7 @@ Component({
     // [{ key, label, sub? }]
     modes: { type: Array, value: [] },
     mode: { type: String, value: '' },
-    resume: { type: Boolean, value: false },
+    resume: { type: String, value: '' },
     best: { type: Object, value: null },
     // [{ key, label }] | null，key '' 表示全部校区
     // 单校区练习：按钮改成「开始练习」，不另加说明
@@ -49,6 +49,10 @@ Component({
       if (this.data.loading) return;
       const mode = e.currentTarget.dataset.key;
       if (mode !== this.data.mode) this.triggerEvent('modechange', { mode });
+    },
+
+    onContinue() {
+      if (!this.data.loading) this.triggerEvent('continue');
     },
 
     onStart() {

@@ -1,7 +1,16 @@
-<!-- 对局顶栏：对局时代替导航栏。退出按钮在返回键的位置、同款玻璃；中间是游戏名；对局数字和操作按钮由页面放在棋盘旁边 -->
+<!-- 对局顶栏：对局时代替导航栏。暂停按钮在返回键的位置、同款玻璃；中间是游戏名；对局数字和操作按钮由页面放在棋盘旁边 -->
 <view class="hud" style="height: {{navH}}px;">
-  <view class="hud-quit" style="top: {{capTop}}px; left: {{sideGap}}px; width: {{capH}}px; height: {{capH}}px;" bindtap="onQuit" aria-role="button" aria-label="退出">
-    <text class="iconfont icon-x"></text>
+  <view class="hud-quit" style="top: {{capTop}}px; left: {{sideGap}}px; width: {{capH}}px; height: {{capH}}px;" bindtap="onQuit" aria-role="button" aria-label="{{mode ? '暂停' : '退出'}}">
+    <text class="iconfont {{mode ? 'icon-player-pause' : 'icon-x'}}"></text>
   </view>
   <view wx:if="{{title}}" class="hud-title" style="top: {{capTop}}px; height: {{capH}}px; left: {{sideW}}px; right: {{sideW}}px;" aria-role="heading">{{title}}</view>
+</view>
+
+<view wx:if="{{paused}}" class="hud-cover" catchtouchmove="noop">
+  <view class="st-card hud-menu">
+    <view class="hud-heading">已暂停</view>
+    <button class="st-cta" disabled="{{loading}}" bindtap="onContinue">继续游戏</button>
+    <button wx:if="{{!confirmQuit || mode !== 'sprint'}}" class="st-cta is-alt" disabled="{{loading}}" bindtap="onExit">{{confirmQuit ? '保存并退出' : '返回'}}</button>
+    <view wx:if="{{confirmQuit}}" class="hud-end" aria-role="button" bindtap="onSettle">结束本局</view>
+  </view>
 </view>

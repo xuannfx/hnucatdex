@@ -14,7 +14,6 @@ const PUZZLE_BAD_KEY = 'catPuzzleExcludedPhotos';
 let catsCache = null;
 let catsLoading = null;
 let bestCache = null;
-const signed = new Map();
 
 function catName(cat) {
   if (!cat) return '';
@@ -119,12 +118,9 @@ async function photosOf(catIds) {
   return out;
 }
 
+// 共用签名缓存会检查过期时间，续玩时用原路径重新取地址。
 async function sign(path) {
-  if (!path) return '';
-  if (signed.has(path)) return signed.get(path);
-  const url = await signCosUrl(path);
-  if (url) signed.set(path, url);
-  return url;
+  return path ? signCosUrl(path) : '';
 }
 
 // ---------- 记忆翻牌 ----------
@@ -170,6 +166,7 @@ async function memoryCats(pairs) {
     _id: c._id,
     name: c.name,
     missing: c.missing,
+    paths: c.paths,
     photos: await Promise.all(c.paths.map(sign)),
   })));
 }
@@ -208,6 +205,29 @@ async function puzzleCat(avoid) {
   return { _id: cat._id, name: cat.name, missing: cat.missing, path, photo: await sign(path) };
 }
 
+// 消消乐：同局一只猫固定一张精选照，尽量取不同毛色。
+async function matchCats(count = 5) {
+  const [cats, best] = await Promise.all([getCats(), bestPhotos()]);
+  const paths = new Set();
+  const pool = shuffle(cats).filter(c => {
+    const path = best.get(c._id);
+    if (c.toStar || c.missing || !path || paths.has(path)) return false;
+    paths.add(path);
+    return true;
+  });
+  if (pool.length < count) throw new Error("not enough cats");
+  const colours = new Set();
+  const first = pool.filter(c => {
+    if (!c.colour || colours.has(c.colour)) return false;
+    colours.add(c.colour);
+    return true;
+  });
+  const chosen = Array.from(new Set(first.concat(pool))).slice(0, count);
+  return Promise.all(chosen.map(async c => ({
+    _id: c._id, name: c.name, path: best.get(c._id), photo: await sign(best.get(c._id)),
+  })));
+}
+
 // ---------- 合成咪 ----------
 // 人气梯子：随机一个校区（在册、有精选照的猫够 10 只），人气前 10 按从低到高排，Lv.10 最受欢迎。
 async function mergeLadder() {
@@ -229,4 +249,4 @@ async function mergeLadder() {
   })));
 }
 
-export { catName, getCats, sign, memoryCats, puzzleCat, excludePuzzlePhoto, mergeLadder };
+export { catName, getCats, sign, memoryCats, puzzleCat, excludePuzzlePhoto, matchCats, mergeLadder };

@@ -6,7 +6,8 @@ const SESSION = 'game_session'
 const RECORD = 'game_record'
 const BEST = 'game_best'
 const LIMIT = 50
-const SESSION_TTL = 2 * 3600 * 1000 // 开局两小时内交卷有效（合成 Lv.10 是长局）
+const SESSION_TTL = 2 * 3600 * 1000
+const SAVE_TTL = 7 * 24 * 3600 * 1000
 const SUBMIT_GAP = 5000             // 同一人两次交卷至少间隔 5 秒
 const DAILY_MAX = 200               // 同一人每天最多计 200 局
 // 跨模式读取个人纪录和统计交卷频率时，共用同一组有效版本。
@@ -159,7 +160,7 @@ async function start(ctx) {
   const col = ctx.cloud.db.collection(SESSION)
   const game = R.MODES[mode].game
   const rulesVersion = R.versionFor(mode)
-  const doc = { rulesVersion, openid, mode, seed: R.newSeed(), used: false }
+  const doc = { rulesVersion, openid, mode, seed: R.newSeed(), used: false, pausedAt: 0, revision: 0 }
   if (game === 'guess') {
     doc.campus = typeof ctx.args.campus === 'string' ? ctx.args.campus.slice(0, 20) : ''
     doc.practice = !!doc.campus
@@ -187,12 +188,67 @@ async function start(ctx) {
   doc.startedAt = Date.now()
   if (game === 'guess') doc.lastAt = doc.startedAt
   const { _id } = await col.insertOne(doc)
-  const base = { ok: true, sessionId: _id, practice: !!doc.practice, ttl: SESSION_TTL, rulesVersion }
+  const base = { ok: true, sessionId: _id, practice: !!doc.practice, ttl: ttl(mode), rulesVersion }
   return game === 'guess' ? { ...base, question: question(doc) } : { ...base, seed: doc.seed }
 }
 
 function guessOver(s) {
   return s.mode === 'challenge' ? s.lives === 0 : s.index >= R.MODES.sprint.questions
+}
+
+function ttl(mode) {
+  if (mode === 'merge' || mode === 'matchEndless') return 0
+  return mode === 'sprint' || R.MODES[mode].game === 'puzzle' ? SESSION_TTL : SAVE_TTL
+}
+
+function expired(s, now) {
+  const limit = ttl(s.mode)
+  return limit && now - (s.pausedAt || s.resumedAt || s.startedAt) > limit
+}
+
+// 暂停、答题和交卷争用同一个会话。旧局没有 revision，第一次更新后也走版本检查。
+function current(s) {
+  const where = { _id: s._id, openid: s.openid, used: false }
+  where.revision = s.revision == null ? { $exists: false } : s.revision
+  if (s.index != null) where.index = s.index
+  return where
+}
+
+async function pauseOrResume(ctx) {
+  const { args, openid } = ctx
+  if (!openid) return { ok: false, needLogin: true }
+  const col = ctx.cloud.db.collection(SESSION)
+  const { result: s } = await col.findOne({ _id: String(args.sessionId), openid, used: false })
+  const now = Date.now()
+  if (!s || !validMode(s.mode) || s.rulesVersion !== R.versionFor(s.mode) || expired(s, now)) {
+    return { ok: false, errMsg: 'bad session' }
+  }
+  const pause = args.op === 'pause'
+  const revision = s.revision || 0
+  if (pause && args.revision !== revision && !s.pausedAt) return { ok: false, errMsg: 'conflict' }
+  const activeMs = (s.pausedAt || now) - s.startedAt - (s.pausedMs || 0)
+  const wasPaused = !!s.pausedAt
+  // 恢复也递增版本，防止系统退出时延迟到达的暂停覆盖新对局状态。
+  if (!pause || !wasPaused) {
+    const patch = { pausedAt: pause ? now : 0, revision: revision + 1 }
+    if (!pause) {
+      const idle = wasPaused ? now - s.pausedAt : 0
+      patch.pausedMs = (s.pausedMs || 0) + idle
+      if (wasPaused) patch.resumedAt = now
+      if (s.queue) patch.lastAt = s.lastAt + idle
+    }
+    if (!changed(await col.updateOne(current(s), { $set: patch }))) return { ok: false, errMsg: 'conflict' }
+    Object.assign(s, patch)
+  }
+  const reply = { ok: true, revision: s.revision || 0, elapsed: activeMs, wasPaused, ttl: ttl(s.mode) }
+  if (!s.queue) reply.seed = s.seed
+  if (!pause && s.queue) {
+    Object.assign(reply, R.guessResult(s.mode, s.answers), {
+      index: s.index, streak: s.streak, lives: s.lives, practice: s.practice,
+      question: guessOver(s) ? null : question(s),
+    })
+  }
+  return reply
 }
 
 async function answer(ctx) {
@@ -203,18 +259,21 @@ async function answer(ctx) {
   const where = { _id: String(args.sessionId), openid, used: false, index: args.index }
   const { result: s } = await col.findOne(where)
   const now = Date.now()
-  if (!s || !s.queue || s.rulesVersion !== R.versionFor(s.mode) || guessOver(s) || now - s.startedAt > SESSION_TTL) return { ok: false, errMsg: 'bad session' }
+  if (!s || !s.queue || s.rulesVersion !== R.versionFor(s.mode) || guessOver(s) || s.pausedAt || expired(s, now)) return { ok: false, errMsg: 'bad session' }
+  const expected = current(s)
   const { options, limitMs } = question(s)
   const q = s.queue.shift()
   const ms = Math.round(args.ms)
   const elapsed = now - s.lastAt
   if (typeof args.ms !== 'number' || !Number.isFinite(ms) || ms < 0 || ms > elapsed + 2000 ||
       (args.pick !== null && !options.some(o => o._id === args.pick))) return { ok: false, errMsg: 'bad answer' }
-  const correct = ms >= R.MIN_OP_MS.guess && ms < limitMs && args.pick === q.answer
-  const record = { correct, ms: correct ? ms : limitMs }
+  // 给翻面、取图和网络留出原来的 12 秒余量，超出部分计入本题用时。
+  const spent = Math.max(ms, elapsed - 12000)
+  const correct = ms >= R.MIN_OP_MS.guess && spent < limitMs && args.pick === q.answer
+  const record = { correct, ms: correct ? spent : limitMs }
   s.correct += correct ? 1 : 0
   s.index++
-  const patch = { index: s.index, correct: s.correct, practice: s.practice || !!args.interrupted || elapsed - ms > 12000 }
+  const patch = { index: s.index, correct: s.correct }
   if (s.mode === 'challenge') {
     patch.streak = correct ? s.streak + 1 : 0
     patch.lives = R.challengeLives(s.lives, patch.streak)
@@ -227,11 +286,11 @@ async function answer(ctx) {
   }
   patch.queue = s.queue
   patch.lastAt = Date.now()
-  const done = await col.updateOne(where, { $push: { answers: record }, $set: patch })
+  const done = await col.updateOne(expected, { $push: { answers: record }, $set: patch })
   if (!changed(done)) return { ok: false, errMsg: 'conflict' }
   return {
     ok: true, correct, answer: q.answer, name: q.name, colour: q.colour, note: q.note,
-    over, lives: patch.lives, ms: record.ms, next: over ? null : question(s), practice: patch.practice,
+    over, timeout: spent >= limitMs, lives: patch.lives, ms: record.ms, next: over ? null : question(s), practice: !!s.practice,
   }
 }
 
@@ -250,19 +309,28 @@ async function rateLimited(ctx, openid) {
 
 function judge(session, args, serverMs) {
   const conf = R.MODES[session.mode]
-  const ms = Math.round(Number(args.ms) || 0)
+  // 合成和消消乐都不按速度排名，用服务端有效时长校验操作频率。
+  const ms = conf.game === 'merge' || conf.game === 'match3' ? serverMs : Math.round(Number(args.ms) || 0)
+  const early = args.early === true
+  if (early && !session.pausedAt) return { ok: false, reason: 'not paused' }
   let res
   if (conf.game === 'puzzle') {
     if (args.photoId !== session.photoId) return { ok: false, reason: 'bad photo' }
     res = R.replayPuzzle(session.seed, conf.n, args.swaps)
   } else if (conf.game === 'memory') {
-    res = R.replayMemory(session.seed, conf.pairs, args.flips)
+    res = R.replayMemory(session.seed, conf.pairs, args.flips, early)
+    if (res.partial) return res
+  } else if (conf.game === 'match3') {
+    if (!Array.isArray(args.swaps) || args.swaps.length * R.MIN_OP_MS.match3 > serverMs + 1000) {
+      return { ok: false, reason: 'bad actions' }
+    }
+    res = R.replayMatch(session.seed, args.swaps, early, session.mode, serverMs)
   } else if (conf.game === 'merge') {
     if (typeof args.dirs !== 'string' || args.dirs.length * R.MIN_OP_MS.merge > ms + 1000) return { ok: false, reason: 'bad actions' }
-    res = R.replayMerge(session.seed, args.dirs)
+    res = R.replayMerge(session.seed, args.dirs, early)
   } else {
-    if (!guessOver(session)) return { ok: false, reason: 'not over' }
-    return { ok: true, ...R.guessResult(session.mode, session.answers) }
+    if (!guessOver(session) && !(early && session.index)) return { ok: false, reason: 'not over' }
+    return { ok: true, ...R.guessResult(session.mode, session.answers, early) }
   }
   if (!res.ok) return res
   if (!R.timeOk(conf.game, ms, serverMs, res.moves)) return { ok: false, reason: 'bad time' }
@@ -321,16 +389,17 @@ async function submit(ctx) {
   const sessions = ctx.cloud.db.collection(SESSION)
   const { result: session } = await sessions.findOne({ _id: String(ctx.args.sessionId || '') })
   if (!session || !validMode(session.mode) || session.rulesVersion !== R.versionFor(session.mode) || session.openid !== openid || session.used) return { ok: false, errMsg: 'bad session' }
-  const serverMs = receivedAt - session.startedAt
-  if (serverMs > SESSION_TTL) return { ok: false, errMsg: 'expired' }
+  const serverMs = (session.pausedAt || receivedAt) - session.startedAt - (session.pausedMs || 0)
+  if (expired(session, receivedAt)) return { ok: false, errMsg: 'expired' }
 
   const res = judge(session, ctx.args, serverMs)
   if (!res.ok) return { ok: false, errMsg: 'rejected', reason: res.reason }
 
   // 先把会话标成已用，防止同一局交两次
-  const claim = await sessions.updateOne({ _id: session._id, used: false }, { $set: { used: true, submittedAt: Date.now() } })
+  const claim = await sessions.updateOne(current(session), { $set: { used: true, submittedAt: Date.now() } })
   if (!changed(claim)) return { ok: false, errMsg: 'bad session' }
 
+  if (res.partial) return { ok: true, partial: true }
   const mode = session.mode
   delete res.ok
   res.stars = R.stars(mode, res)
@@ -378,6 +447,7 @@ async function myBest(ctx) {
 module.exports = async (ctx) => {
   const op = String(ctx.args.op || 'ranks')
   if (op === 'start') return start(ctx)
+  if (op === 'pause' || op === 'resume') return pauseOrResume(ctx)
   if (op === 'answer') return answer(ctx)
   if (op === 'submit') return submit(ctx)
   if (op === 'ranks') return ranks(ctx)

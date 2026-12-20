@@ -2,8 +2,9 @@
 // 牌面由服务端种子决定（gameRules.dealMemory），交卷时上报每次翻的两张，服务端回放算分。
 import { text as text_cfg } from "../../../config";
 import { shareTo } from "../../../utils/utils";
-import { memoryCats } from "../../../utils/gameCats";
-import { R, clock, stat, setStat, baseData, loadBest, showBest, start, timer, finish, backToReady, boardBox, goCat } from "../flow";
+import { memoryCats, sign } from "../../../utils/gameCats";
+import { round } from "../round";
+import { R, clock, stat, setStat, baseData, timer, finish, backToReady, boardBox, goCat } from "../flow";
 
 const MODES = [
   { key: "memory6", label: "轻松", sub: "找出 6 对猫" },
@@ -22,6 +23,7 @@ const STATS_H = 52;
 const FLIP_BACK = 600;
 
 Page({
+  ...round,
   data: Object.assign(baseData("memory", "memory6"), {
     modes: MODES,
     howto: HOWTO,
@@ -36,45 +38,30 @@ Page({
     combo: 0,
   }),
 
-  onLoad() {
-    loadBest(this);
-  },
-
-  onHide() {
-    if (this._clock) this._clock.pause();
-  },
-
-  onShow() {
-    if (this._clock && this.data.phase === "playing") this._clock.resume();
-  },
-
-  onUnload() {
+  stop() {
     if (this._clock) this._clock.reset();
-    clearTimeout(this._finishTimer);
     clearTimeout(this._back);
+    clearTimeout(this._finishTimer);
+    if (this._open && this._open.length === 2) this.flipBack();
   },
 
-  onModeChange(e) {
-    this.setData({ mode: e.detail.mode });
-    showBest(this);
+  snapshot() {
+    return {
+      cats: this._cats.map(({ _id, name, paths }) => ({ _id, name, paths })),
+      flips: this._flips, open: this._open.length === 1 ? this._open[0] : -1,
+      summary: this.data.got + "/" + this.data.pairs + " 对",
+    };
   },
 
-  async onStart() {
-    const mode = this.data.mode;
-    const conf = R.MODES[mode];
-    this.setData({ starting: true });
-    let cats;
-    try {
-      cats = await memoryCats(conf.pairs);
-    } catch (e) {
-      console.warn("[memory] 取猫失败", e);
-      this.setData({ starting: false });
-      wx.showToast({ title: "照片没取到，稍后再试", icon: "none" });
-      return;
-    }
-    const res = await start(this, { mode });
-    if (!res) return;
+  async prepare(saved, paused) {
+    if (paused) return this._cats;
+    if (!saved) return memoryCats(R.MODES[this.data.mode].pairs);
+    return Promise.all(saved.cats.map(async c => ({ ...c, photos: await Promise.all(c.paths.map(sign)) })));
+  },
 
+  play(res, saved, cats) {
+    const conf = R.MODES[this.data.mode];
+    if (saved && !R.replayMemory(res.seed, conf.pairs, saved.flips, true).partial) return false;
     const layout = R.dealMemory(res.seed, conf.pairs);
     const used = {};
     const cards = layout.map((p, i) => {
@@ -86,31 +73,41 @@ Page({
     const box = boardBox(TRAY_H + STATS_H);
     const cell = Math.floor(Math.min((box.w - GAP * (conf.cols - 1)) / conf.cols, (box.h - GAP * (rows - 1)) / rows));
 
-    this._session = res.sessionId;
     this._cats = cats;
-    this._open = [];
-    this._flips = [];
+    this._open = saved && saved.open >= 0 ? [saved.open] : [];
+    this._flips = saved ? saved.flips : [];
     this._combo = 0;
     this._maxCombo = 0;
-    if (this._clock) this._clock.reset();
+    const album = [];
+    this._flips.forEach(([a, b]) => {
+      if (layout[a] !== layout[b]) {
+        this._combo = 0;
+        return;
+      }
+      cards[a].state = cards[b].state = "got";
+      this._maxCombo = Math.max(this._maxCombo, ++this._combo);
+      const c = cats[layout[a]];
+      album.push({ _id: c._id, name: c.name, photo: c.photos[0] });
+    });
+    this._open.forEach(i => { cards[i].state = "open"; });
     this._clock = timer((ms) => setStat(this, "time", clock(ms)));
     this.setData({
       phase: "playing",
       cards,
       cols: conf.cols,
       cell,
-      got: 0,
-      moves: 0,
-      album: [],
+      got: album.length,
+      moves: this._flips.length,
+      album,
       pairs: conf.pairs,
-      traySlots: Array.from({ length: conf.pairs }, (_, k) => k),
+      traySlots: Array.from({ length: conf.pairs - album.length }, (_, k) => k),
       combo: 0,
       // 配对进度看「本局相册」右上角，这里只放用时和轮数
-      stats: [stat("time", "icon-stopwatch", "0:00", "用时"), stat("moves", "icon-cards", 0, "轮数")],
-      confirmQuit: false,
+      stats: [stat("time", "icon-stopwatch", "0:00", "用时"), stat("moves", "icon-cards", this._flips.length, "轮数")],
+      confirmQuit: !!(this._flips.length || this._open.length),
       "result.show": false,
     });
-    this._clock.begin();
+    this._clock.begin(saved ? saved.elapsed : 0);
   },
 
   flipBack() {
@@ -122,7 +119,7 @@ Page({
   },
 
   onCard(e) {
-    if (this.data.phase !== "playing") return;
+    if (this.data.paused || this._ending || this.data.phase !== "playing") return;
     const i = Number(e.currentTarget.dataset.i);
     const card = this.data.cards[i];
     if (!card) return;
@@ -138,7 +135,7 @@ Page({
     if (!this.data.confirmQuit) this.setData({ confirmQuit: true });
     this._open.push(i);
     this.setData({ [`cards[${i}].state`]: "open" });
-    if (this._open.length < 2) return;
+    if (this._open.length < 2) return this.saveProgress();
 
     const [a, b] = this._open;
     this._flips.push([a, b]);
@@ -160,7 +157,7 @@ Page({
         got,
       });
       setStat(this, "moves", moves);
-      if (got === R.MODES[this.data.mode].pairs) this.end();
+      if (got === R.MODES[this.data.mode].pairs) return this.end();
     } else {
       this._combo = 0;
       this.setData({ moves, combo: 0 });
@@ -172,6 +169,7 @@ Page({
         if (this._open.length === 2 && this._open[0] === pair[0] && this._open[1] === pair[1]) this.flipBack();
       }, FLIP_BACK);
     }
+    this.saveProgress();
   },
 
   // 重新播一次某张牌的动效（pop / shake）
@@ -179,26 +177,27 @@ Page({
     this.setData({ [`cards[${i}].fx`]: "" }, () => this.setData({ [`cards[${i}].fx`]: fx }));
   },
 
-  end() {
-    const ms = Math.max(1, Math.round(this._clock.stop()));
+  end(early, immediate) {
+    if (early) {
+      const { got, pairs, moves, album } = this.data;
+      return finish(this, {
+        partial: true, got, pairs, moves, ms: Math.max(1, this._paused.elapsed), cats: album.slice().reverse(),
+      }, { sessionId: this._session, flips: this._flips, early: true });
+    }
+    if (!this._ending) this._finalMs = Math.max(1, this._clock.stop());
+    this._ending = true;
+    const ms = this._finalMs;
     const moves = this.data.moves;
     const cats = this.data.album.slice().reverse();
     // 留一点时间看最后一对
-    this._finishTimer = setTimeout(() => {
-      finish(this, { maxCombo: this._maxCombo, moves, ms, cats }, { sessionId: this._session, flips: this._flips, ms });
-    }, 500);
-  },
-
-  onQuit() {
-    if (this._clock) this._clock.reset();
     clearTimeout(this._finishTimer);
-    clearTimeout(this._back);
-    this.setData({ phase: "ready", cards: [] });
-    showBest(this);
+    const settle = () => finish(this, { maxCombo: this._maxCombo, moves, ms, cats }, { sessionId: this._session, flips: this._flips, ms });
+    if (immediate) return settle();
+    this._finishTimer = setTimeout(settle, 500);
   },
 
   onAgain() {
-    this.setData({ "result.show": false });
+    backToReady(this);
     this.onStart();
   },
 

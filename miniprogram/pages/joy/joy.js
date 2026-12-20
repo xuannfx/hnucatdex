@@ -25,11 +25,10 @@ const GAMES = [
     modes: ["sprint", "challenge"],
   },
   {
-    id: "puzzle",
-    title: "猫咪拼图",
-    icon: "/pages/public/images/info/btn/puzzle.svg",
-    path: "/pages/game/puzzle/puzzle",
-    modes: ["puzzle3", "puzzle4", "puzzle5"],
+    id: "match3",
+    title: "猫咪消消乐",
+    path: "/pages/game/match3/match3",
+    modes: ["matchClassic", "matchEndless", "match3", "matchTimed"],
   },
   {
     id: "memory",
@@ -43,26 +42,33 @@ const GAMES = [
     title: "合成咪",
     icon: "/pages/public/images/info/btn/merge.svg",
     path: "/pages/game/merge/merge",
-    modes: ["merge6", "merge8", "merge10"],
+    modes: ["merge"],
   },
 ];
 
 const share_text = text_cfg.app_name + " · 猫乐园";
 
-// 从最高难度开始找，保留对应的成绩单位。
 // 卡片上的「纪录」：取玩过的最高难度，写成「难度名 · 成绩」，难度名和准备页的选项一致
 const LEVELS = ["轻松", "进阶", "挑战"];
 
 function bestScore(modes, list) {
+  // 消消乐的四种玩法没有难度顺序，展示最近刷新的纪录。
+  if (list.includes("match3")) {
+    const updated = key => modes[key] ? new Date(modes[key].at).getTime() || 0 : 0;
+    list = list.slice().sort((a, b) => updated(a) - updated(b));
+  }
   for (let i = list.length - 1; i >= 0; i--) {
     const mode = list[i];
     const row = modes[mode];
     if (!row || row.rulesVersion !== R.versionFor(mode)) continue;
     if (mode === "challenge") return `闯关 · ${row.correct} 题`;
     if (mode === "sprint") return `限时 · ${row.correct}/10`;
-    const level = LEVELS[i];
-    if (row.failed) return `${level} · 合到 Lv.${row.top}`;
-    return `${level} · ${row.moves} ${mode.indexOf("memory") === 0 ? "轮" : "步"}`;
+    if (mode === "matchEndless") return `无尽 · 单步 ${row.bestStep} 分`;
+    if (mode === "matchClassic") return `经典 · ${row.score} 分`;
+    if (mode === "matchTimed") return `限时 · ${row.score} 分`;
+    if (mode === "match3") return `限步 · ${row.score} 分`;
+    if (mode === "merge") return `${row.score} 分`;
+    return `${LEVELS[i]} · ${row.moves} 轮`;
   }
   return "";
 }

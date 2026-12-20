@@ -13,7 +13,7 @@
       "root": "pages/game",
       "pages": [
         "guess/guess",
-        "puzzle/puzzle",
+        "match3/match3",
         "memory/memory",
         "merge/merge"
       ]

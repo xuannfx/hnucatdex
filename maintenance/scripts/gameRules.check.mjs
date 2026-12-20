@@ -136,6 +136,9 @@ for (let seed = 1; seed <= 100; seed++) {
   check(end.ok && end.score === score && end.moves === log.length, '合成计分回放')
   check(!R.replayMerge(seed, log.slice(0, -1)).ok && !R.replayMerge(seed, log + 'Z').ok, '合成提前交卷或结束后撤销')
   const first = log.slice(0, 10)
+  const early = R.replayMerge(seed, first, true)
+  check(early.ok && early.moves === 10 && early.score === R.restoreMerge(seed, first).state.score, '合成主动结算')
+  check(!R.replayMerge(seed, '', true).ok && !R.replayMerge(seed, 'Y', true).ok, '合成拒绝空局和非法重做')
   const rewind = R.restoreMerge(seed, first + 'ZZZ')
   const original = R.restoreMerge(seed, first.slice(0, -3))
   check(JSON.stringify(rewind.state.grid) === JSON.stringify(original.state.grid) && rewind.state.score === original.state.score, '撤销还原')
@@ -147,10 +150,162 @@ for (let seed = 1; seed <= 100; seed++) {
 check(R.resultGap('merge', {score: 100, top: 4}, {score: 90, top: 5}).better, '先比合成分数')
 check(R.resultGap('merge', {score: 100, top: 5}, {score: 100, top: 4}).better, '同分比最高等级')
 
+// ---------- 消消乐：形状、组合、连锁、存档和云端回放 ----------
+{
+  const board = () => {
+    const s = R.matchNew(7)
+    s.grid.forEach((t, i) => { t.cat = (i % 6 + 2 * Math.floor(i / 6)) % 5 })
+    return s
+  }
+  for (const [cells, fx] of [
+    [[12, 13, 14], ''], [[12, 13, 14, 15], 'row'], [[3, 9, 15, 21], 'col'],
+    [[12, 13, 14, 15, 16], 'all'], [[12, 13, 14, 20, 26], 'bomb'], [[12, 13, 14, 19, 25], 'bomb'],
+  ]) {
+    const s = board()
+    cells.forEach(i => { s.grid[i].cat = 8 })
+    const groups = R.matchGroups(s.grid)
+    check(groups.length === 1 && groups[0].fx === fx && groups[0].cells.length === cells.length, '连线判定 ' + cells)
+  }
+  for (const [a, b, total] of [
+    ['row', 'col', 12], ['row', 'bomb', 30], ['bomb', 'bomb', 25],
+    ['all', 'row', 0], ['all', 'bomb', 0], ['all', 'all', 42], ['all', '', 0],
+  ]) {
+    const s = board(), frames = []
+    s.grid[19].fx = a
+    s.grid[20].fx = b
+    check(R.matchStep(s, 19, 20, frames), '特殊交换')
+    const f = frames[0]
+    const targets = f.grid.filter(t => t.cat === f.grid[19].cat)
+    if (total) check(f.gone.length === total, '组合清除范围 ' + a + b)
+    else if (b) check(f.effects.length === targets.length + 1, '全消转换 ' + b)
+    else check(f.gone.length === targets.length + 1, '全消交换普通猫')
+    check(f.points === f.gone.length * 10 && new Set(f.gone).size === f.gone.length, '重叠不重复计分')
+  }
+  const invalid = board()
+  const unchanged = JSON.stringify(invalid)
+  check(!R.matchStep(invalid, 0, 1) && JSON.stringify(invalid) === unchanged, '无效交换不扣步、不改变棋盘')
+  const target = board(), special = []
+  for (const i of [12, 13, 15, 20]) target.grid[i].cat = 4
+  target.grid[14].cat = 1
+  target.grid[16].cat = 2
+  check(R.matchStep(target, 20, 14, special) && special[0].grid[14].fx === 'row' &&
+    !special[0].gone.includes(14), '特殊猫保留在滑动目标格')
+  const splash = board(), triggered = []
+  splash.grid[19].fx = 'all'
+  splash.grid[16].fx = 'bomb'
+  check(R.matchStep(splash, 19, 20, triggered) && triggered[0].effects.some(e => e.fx === 'bomb'), '全消波及特殊猫')
+  const steps = [], scores = []
+  let finale = 0, shuffles = 0, created = 0
+  for (let seed = 1; seed <= 300; seed++) {
+    const s = R.matchNew(seed), swaps = []
+    check(s.grid.length === 42 && s.left === 20 && !R.matchGroups(s.grid).length, '开局无三连')
+    const before = JSON.stringify(s)
+    check(!R.matchStep(s, 5, 6) && !R.matchStep(s, -1, 0) && JSON.stringify(s) === before, '越界和跨行交换')
+    while (s.left) {
+      const pair = R.matchHint(s.grid)
+      if (!pair) throw Error('死局 ' + seed)
+      const frames = [], prev = s.score
+      swaps.push(pair)
+      check(R.matchStep(s, ...pair, frames), '有效交换')
+      let sum = 0
+      for (const f of frames) {
+        sum += f.gone.length * (f.chain >= 6 ? 40 : (5 + f.chain * 5))
+        if (f.shuffle) shuffles++
+        created += f.created.length
+        if (f.closing) {
+          finale++
+          check(!f.created.length && !f.extra && !s.left, '收尾不造特殊猫、不加步')
+        }
+      }
+      check(s.score === prev + sum && !R.matchGroups(s.grid).length, '连锁倍率与落稳')
+      check(s.left === 20 + s.bonus - s.moves && s.bonus <= 5, '奖励步数上限')
+      if (s.moves === 5) {
+        const restored = R.restoreMatch(seed, swaps)
+        check(restored.ok && JSON.stringify(restored.state) === JSON.stringify(s), '续玩状态一致')
+        check(!R.replayMatch(seed, swaps).ok && R.replayMatch(seed, swaps, true).score === s.score, '主动结算')
+      }
+    }
+    const replay = R.replayMatch(seed, swaps)
+    check(replay.ok && replay.score === s.score && replay.maxCombo === s.maxCombo &&
+      replay.removed === s.counts.reduce((a, b) => a + b) && !s.grid.some(t => t.fx), '完整收尾回放')
+    check(!R.replayMatch(seed, [[0, 8]], true).ok && !R.replayMatch(seed, swaps.concat([swaps[0]]), true).ok, '非法交换与结束后操作')
+    steps.push(s.moves)
+    scores.push(s.score)
+  }
+  check(finale && created && shuffles, '覆盖特殊猫生成、洗牌与收尾')
+  const row = { score: 900, maxCombo: 4, removed: 75 }
+  for (const field of Object.keys(row)) {
+    const diff = R.resultGap('match3', row, { ...row, [field]: row[field] - 1 })
+    check(diff.better && diff.field === field, '消消乐排行 ' + field)
+  }
+  check(!R.resultGap('match3', row, { ...row, ms: 1 }), '用时不影响排名')
+  console.log('消消乐 300 局：步数中位 ' + pct(steps, .5) + '，最高 ' + Math.max(...steps) +
+    '，得分中位 ' + pct(scores, .5) + '，前 10% ' + pct(scores, .9) + '，自动洗牌 ' + shuffles + ' 次')
+}
+
+// 四种消消乐共用棋盘，道具与交换按操作顺序回放。
+{
+  const classic = R.matchNew(1, 'matchClassic'), moves = []
+  while (!classic.over && moves.length < 500) {
+    const pair = R.matchHint(classic.grid)
+    moves.push(pair)
+    if (!R.matchAction(classic, pair)) throw Error('经典有效交换失败')
+    if (moves.length === 20) check(classic.kinds === 6, '经典引入第六只猫')
+    if (moves.length === 40) check(classic.kinds === 7, '经典引入第七只猫')
+  }
+  check(classic.over && !R.matchHint(classic.grid) && classic.moves > 40, '经典无路结束')
+  check(!R.matchAction(classic, ['shuffle']) && R.replayMatch(1, moves, false, 'matchClassic').score === classic.score, '经典禁止终局后洗牌')
+
+  for (const mode of ['match3', 'matchClassic', 'matchEndless', 'matchTimed']) {
+    const s = R.matchNew(17, mode), log = []
+    let at = 0
+    const action = a => mode === 'matchTimed' ? [at += 500, ...a] : a
+    for (const op of [['swap', 0, 41], ['shuffle'], ['hammer', 15]]) {
+      const a = action(op)
+      check(R.matchAction(s, a), mode + ' 道具 ' + op[0])
+      log.push(a)
+      const snap = JSON.stringify(s)
+      check(!R.matchAction(s, action(op)) && JSON.stringify(s) === snap, mode + ' 道具不能重复使用')
+    }
+    check(!s.moves && (mode !== 'match3' || s.left === 20 + s.bonus), mode + ' 道具不扣步')
+    const restored = R.restoreMatch(17, log, mode)
+    check(restored.ok && JSON.stringify(restored.state) === JSON.stringify(s), mode + ' 道具续玩')
+    for (const bad of [['swap',0,0], ['swap',0,42], ['hammer', -1], ['hammer', '1'], ['shuffle', 1], ['extra']]) {
+      check(!R.restoreMatch(17, [action(bad)], mode).ok, mode + ' 非法道具 ' + bad)
+    }
+    const hit = action(R.matchHint(s.grid))
+    R.matchAction(s, hit)
+    log.push(hit)
+    const early = R.replayMatch(17, log, true, mode, at + 500)
+    check(early.ok && early.score === s.score && early.bestStep === s.bestStep, mode + ' 道具主动交卷')
+  }
+
+  const endless = R.matchNew(3, 'matchEndless'), log = []
+  let peak = 0
+  for (let i = 0; i < 600; i++) {
+    const pair = R.matchHint(endless.grid), before = endless.score
+    if (!pair || !R.matchAction(endless, pair)) throw Error('无尽模式中断')
+    peak = Math.max(peak, endless.score - before)
+    log.push(pair)
+  }
+  check(!endless.over && endless.bestStep === peak && R.replayMatch(3, log, true, 'matchEndless').score === endless.score, '无尽跨 600 步回放')
+  check(R.resultGap('matchEndless', { bestStep: 400, maxCombo: 2, score: 400 }, { bestStep: 300, maxCombo: 9, score: 9000 }).better, '无尽只比单步与连消')
+  check(!R.resultGap('matchEndless', { bestStep: 400, maxCombo: 2 }, { bestStep: 400, maxCombo: 2, score: 9000 }), '无尽总分不破同分')
+  const timed = R.matchNew(1, 'matchTimed'), last = [59999, ...R.matchHint(timed.grid)]
+  check(R.replayMatch(1, [last], false, 'matchTimed', 60000).ok, '限时最后一刻允许连锁')
+  check(!R.replayMatch(1, [last], false, 'matchTimed', 59999).ok, '未到时不可自然交卷')
+  check(!R.replayMatch(1, [last], true, 'matchTimed', 3000).ok, '拒绝未来操作')
+  check(!R.matchAction(timed, [60000, 'hammer', 1]) && R.matchAction(timed, [1000, 'hammer', 1]) &&
+    !R.matchAction(timed, [999, 'shuffle']) && !R.matchAction(timed, [1100, 'shuffle']), '限时拒绝超时、倒序与过快操作')
+}
+
 // ---------- 星级和竞技成绩 ----------
 for (const [mode, conf] of Object.entries(R.MODES)) {
-  check(R.versionFor(mode) === (['challenge', 'merge'].includes(mode) ? 4 : conf.game === 'puzzle' ? 3 : 2), mode + ' 成绩版本')
-  if (!conf.thresholds) continue
+  check(R.versionFor(mode) === (['challenge', 'merge'].includes(mode) || conf.game === 'match3' ? 4 : conf.game === 'puzzle' ? 3 : 2), mode + ' 成绩版本')
+  if (!conf.thresholds) {
+    check(R.stars(mode, {}) === 0, mode + ' 不评星')
+    continue
+  }
   const key = conf.game === 'guess' ? 'correct' : 'moves'
   const [a, b, c] = conf.thresholds
   const values = c ? [[a-1,0],[a,1],[b,2],[c,3]] : [[a,3],[a+1,2],[b,2],[b+1,1]]
@@ -164,7 +319,11 @@ for (const [mode, conf] of Object.entries(R.MODES)) {
 check(R.MODES.challenge.lives === 5 && R.challengeLives(5, 3) === 5, '闯关生命上限')
 check(R.challengeLives(1, 0) === 0 && R.challengeLives(3, 2) === 3, '失误扣命和未达回复条件')
 check(R.challengeLives(3, 3) === 4 && R.challengeLives(4, 6) === 5, '每连对三题回复')
+const partial = R.replayMemory(1, 6, [], true)
+check(partial.ok && partial.partial && !partial.got && !R.replayMemory(1, 6, [[0, 0]], true).ok, '提前结束翻牌仍校验操作')
 const hit = { correct: true, ms: 500 }
+check(R.guessResult('sprint', [hit], true).ms === 90500, '限时主动结束未答计满时限')
+check(R.guessResult('challenge', [hit], true).ms === 500, '闯关主动结束保留实绩')
 const run = R.guessResult('challenge', [...Array(30).fill(hit), { correct: false }, hit])
 check(run.correct === 31 && run.maxStreak === 30 && run.ms === 20500, '闯关递进与错题罚时')
 check(R.guessResult('sprint', [{ correct: false, ms: 1 }]).ms === 10000, '限时错题')

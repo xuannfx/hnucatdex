@@ -12,11 +12,13 @@
     loading="{{starting}}"
     refresh-key="{{refreshKey}}"
     bind:start="onStart"
+    bind:continue="onContinue"
   />
 </block>
 
 <view wx:else class="play">
-  <game-hud id="hud" title="合成咪" confirm-quit="{{confirmQuit}}" bind:quit="onQuit" />
+  <game-hud id="hud" title="合成咪" mode="{{mode}}" paused="{{paused}}" loading="{{starting}}" confirm-quit="{{confirmQuit}}"
+    bind:pause="onPause" bind:continue="onContinue" bind:exit="onExit" bind:settle="onSettle" />
 
   <template is="stats" data="{{stats, cls: 'is-sm'}}" />
 

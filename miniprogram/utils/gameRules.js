@@ -14,30 +14,34 @@
 var VERSION = 4;
 var MODES = {
   sprint: { game: 'guess', questions: 10, limitMs: 10000, thresholds: [5, 8, 10] },
-  challenge: { game: 'guess', lives: 5, recoverEvery: 3, thresholds: [5, 10, 20] },
+  challenge: { game: 'guess', lives: 5, recoverEvery: 3 },
   memory6: { game: 'memory', pairs: 6, cols: 3, thresholds: [9, 12] },
   memory8: { game: 'memory', pairs: 8, cols: 4, thresholds: [12, 16] },
   memory12: { game: 'memory', pairs: 12, cols: 4, thresholds: [19, 24] },
   puzzle3: { game: 'puzzle', n: 3, min: 6, thresholds: [6, 8] },
   puzzle4: { game: 'puzzle', n: 4, min: 12, thresholds: [12, 15] },
   puzzle5: { game: 'puzzle', n: 5, min: 20, thresholds: [20, 25] },
-  merge: { game: 'merge', undos: 3 }
+  merge: { game: 'merge', undos: 3 },
+  matchClassic: { game: 'match3', kinds: 7 },
+  matchEndless: { game: 'match3' },
+  matchTimed: { game: 'match3', limitMs: 60000 },
+  match3: { game: 'match3', rows: 7, cols: 6, kinds: 5, steps: 20, bonusCap: 5 }
 };
-var MIN_OP_MS = { memory: 300, puzzle: 250, merge: 70, guess: 300 };
+var MIN_OP_MS = { memory: 300, puzzle: 250, merge: 70, match3: 250, guess: 300 };
 
 // 规则有变的玩法单独换榜，保留其余成绩。
 function versionFor(mode) {
-  if (mode === 'challenge' || mode === 'merge') return VERSION;
+  if (mode === 'challenge' || mode === 'merge' || MODES[mode].game === 'match3') return VERSION;
   return MODES[mode].game === 'puzzle' ? 3 : 2;
 }
 
 function stars(mode, result) {
   var conf = MODES[mode];
   var t = conf.thresholds;
+  if (!t) return 0;
   if (conf.game === 'guess') {
     return result.correct >= t[2] ? 3 : result.correct >= t[1] ? 2 : result.correct >= t[0] ? 1 : 0;
   }
-  if (!t) return 0;
   var count = result.moves;
   return count <= t[0] ? 3 : count <= t[1] ? 2 : 1;
 }
@@ -53,7 +57,7 @@ function challengeLives(lives, streak) {
   return Math.min(conf.lives, lives + (streak % conf.recoverEvery === 0 ? 1 : 0));
 }
 
-function guessResult(mode, answers) {
+function guessResult(mode, answers, early) {
   var out = { correct: 0, maxStreak: 0, ms: 0 };
   var streak = 0;
   for (var i = 0; i < answers.length; i++) {
@@ -67,6 +71,7 @@ function guessResult(mode, answers) {
       out.ms += guessStage(mode, out.correct).limitMs;
     }
   }
+  if (early && mode === 'sprint') out.ms += (MODES.sprint.questions - answers.length) * MODES.sprint.limitMs;
   return out;
 }
 
@@ -75,6 +80,8 @@ function fields(mode) {
   if (mode === 'challenge') return ['correct', 'maxStreak', 'ms'];
   if (mode === 'sprint') return ['correct', 'ms'];
   if (mode === 'merge') return ['score', 'top'];
+  if (mode === 'matchEndless') return ['bestStep', 'maxCombo'];
+  if (MODES[mode].game === 'match3') return ['score', 'maxCombo', 'removed'];
   return ['moves', 'ms'];
 }
 
@@ -202,7 +209,7 @@ function dealMemory(seed, pairs) {
 }
 
 // flips：[[i, j], ...]，每次翻开的两个位置
-function replayMemory(seed, pairs, flips) {
+function replayMemory(seed, pairs, flips, early) {
   var layout = dealMemory(seed, pairs);
   var got = [];
   var left = pairs;
@@ -223,6 +230,7 @@ function replayMemory(seed, pairs, flips) {
       if (left === 0 && k !== flips.length - 1) return { ok: false, reason: 'moves after done' };
     } else combo = 0;
   }
+  if (left && early) return { ok: true, partial: true, got: pairs - left, pairs: pairs, moves: flips.length, maxCombo: maxCombo };
   if (left !== 0) return { ok: false, reason: 'not done' };
   return { ok: true, moves: flips.length, maxCombo: maxCombo };
 }
@@ -348,12 +356,324 @@ function restoreMerge(seed, actions) {
   return { ok: true, state: state };
 }
 
-function replayMerge(seed, actions) {
+function replayMerge(seed, actions, early) {
   var restored = restoreMerge(seed, actions);
   if (!restored.ok) return restored;
   var state = restored.state;
-  if (mergeCanMove(state)) return { ok: false, reason: 'not over' };
+  if ((!early || !actions.length) && mergeCanMove(state)) return { ok: false, reason: 'not over' };
   return { ok: true, moves: state.dirs.length, top: state.top, score: state.score };
+}
+
+// ---------- 猫咪消消乐 ----------
+// 格子从左上角按行编号。棋子不可变，id 供页面在交换、下落和洗牌时追踪同一张照片。
+var MATCH = MODES.match3;
+var WIDTH = MATCH.cols;
+var HEIGHT = MATCH.rows;
+var SIZE = WIDTH * HEIGHT;
+
+function matchTile(state, cat) {
+  return { id: ++state.serial, cat: cat, fx: '' };
+}
+
+function matchAdjacent(a, b) {
+  return typeof a === 'number' && typeof b === 'number' && a >= 0 && a < SIZE && b >= 0 && b < SIZE &&
+    a % 1 === 0 && b % 1 === 0 && Math.abs(a % WIDTH - b % WIDTH) +
+    Math.abs(Math.floor(a / WIDTH) - Math.floor(b / WIDTH)) === 1;
+}
+
+// 同一交点的横竖连线归入一组，平行相邻的两条线独立计算。
+function matchGroups(grid) {
+  var groups = [];
+  function scan(start, stride, length) {
+    for (var i = 0, j; i < length; i = j) {
+      var pos = start + i * stride;
+      for (j = i + 1; j < length && grid[start + j * stride].cat === grid[pos].cat; j++) {}
+      if (j - i < 3) continue;
+      var line = [];
+      for (var k = i; k < j; k++) line.push(start + k * stride);
+      var cells = line.slice();
+      var fx = line.length >= 5 ? 'all' : line.length === 4 ? (stride === 1 ? 'row' : 'col') : '';
+      var anchor = line[Math.floor(line.length / 2)];
+      for (var n = groups.length - 1; n >= 0; n--) {
+        var group = groups[n];
+        var cross = group.cells.filter(function (p) { return line.indexOf(p) >= 0; });
+        if (!cross.length) continue;
+        anchor = cross[0];
+        fx = fx === 'all' || group.fx === 'all' ? 'all' : 'bomb';
+        group.cells.forEach(function (p) { if (cells.indexOf(p) < 0) cells.push(p); });
+        groups.splice(n, 1);
+      }
+      groups.push({ cells: cells, fx: fx, anchor: anchor });
+    }
+  }
+  for (var y = 0; y < HEIGHT; y++) scan(y * WIDTH, 1, WIDTH);
+  for (var x = 0; x < WIDTH; x++) scan(x, WIDTH, HEIGHT);
+  return groups;
+}
+
+function matchPair(t, u) {
+  return t.fx === 'all' || u.fx === 'all' || !!(t.fx && u.fx);
+}
+
+function matchSwap(grid, a, b) {
+  var tile = grid[a];
+  grid[a] = grid[b];
+  grid[b] = tile;
+}
+
+function matchHint(grid) {
+  for (var a = 0; a < SIZE; a++) {
+    for (var dir = 0; dir < 2; dir++) {
+      var b = a + (dir ? WIDTH : 1);
+      if (!matchAdjacent(a, b)) continue;
+      if (matchPair(grid[a], grid[b])) return [a, b];
+      if (grid[a].cat === grid[b].cat) continue;
+      matchSwap(grid, a, b);
+      var valid = matchGroups(grid).length;
+      matchSwap(grid, a, b);
+      if (valid) return [a, b];
+    }
+  }
+  return null;
+}
+
+// 直接避开三连。若没有可走的一步，用左上角的 A B A / * A * 保证可解。
+function matchDeal(state) {
+  var grid = [];
+  for (var p = 0; p < SIZE; p++) {
+    var cat = Math.floor(state.rand() * MATCH.kinds);
+    while ((p % WIDTH >= 2 && cat === grid[p - 1].cat && cat === grid[p - 2].cat) ||
+           (p >= WIDTH * 2 && cat === grid[p - WIDTH].cat && cat === grid[p - WIDTH * 2].cat)) {
+      cat = (cat + 1) % MATCH.kinds;
+    }
+    grid.push(matchTile(state, cat));
+  }
+  if (!matchHint(grid)) {
+    var order = shuffleWith(state.rand, [0, 1, 2, 3, 4]);
+    for (var i = 0; i < SIZE; i++) {
+      var type = (i % WIDTH + 2 * Math.floor(i / WIDTH)) % MATCH.kinds;
+      grid[i] = matchTile(state, order[i === 2 || i === WIDTH + 1 ? 0 : type]);
+    }
+  }
+  return grid;
+}
+
+function matchNew(seed, mode) {
+  mode = mode || 'match3';
+  var state = { rand: rng(seed), serial: 0, mode: mode, moves: 0, over: false,
+    left: mode === 'match3' ? MATCH.steps : null, bonus: 0, kinds: MATCH.kinds,
+    tools: { swap: 1, shuffle: 1, hammer: 1 }, lastAt: -1, bestStep: 0,
+    score: 0, maxCombo: 0, removed: 0, counts: [0, 0, 0, 0, 0] };
+  if (mode === 'matchClassic') state.counts.push(0, 0);
+  state.grid = matchDeal(state);
+  return state;
+}
+
+// 同一轮内先标记，再统一移除。命中多次的棋子只算一次，特殊效果也只触发一次。
+function matchWave(state, groups, pair, target, chain, closing, frames) {
+  var grid = state.grid;
+  var hit = [], queue = [], created = [], effects = [];
+  function mark(p, skip) {
+    if (hit[p]) return;
+    hit[p] = true;
+    if (!skip && grid[p].fx) queue.push({ pos: p, fx: grid[p].fx });
+  }
+  function blast(pos, fx) {
+    effects.push({ pos: pos, fx: fx });
+    for (var i = 0; i < SIZE; i++) {
+      var dx = Math.abs(i % WIDTH - pos % WIDTH);
+      var dy = Math.abs(Math.floor(i / WIDTH) - Math.floor(pos / WIDTH));
+      if ((fx === 'row' && !dy) || (fx === 'col' && !dx) ||
+          (fx === 'cross' && (!dx || !dy)) || (fx === 'wide' && (dx <= 1 || dy <= 1)) ||
+          (fx === 'bomb' && dx <= 1 && dy <= 1) || (fx === 'big' && dx <= 2 && dy <= 2) ||
+          (fx === 'all' && grid[i].cat === grid[pos].cat) || fx === 'board') mark(i);
+    }
+  }
+  if (pair) {
+    var a = pair[0], b = pair[1];
+    mark(a, true);
+    mark(b, true);
+    var first = grid[a].fx, second = grid[b].fx;
+    if (first === 'all' && second === 'all') blast(b, 'board');
+    else if (first === 'all' || second === 'all') {
+      var other = grid[first === 'all' ? b : a];
+      effects.push({ pos: b, fx: 'all' });
+      for (var k = 0; k < SIZE; k++) {
+        if (grid[k].cat !== other.cat) continue;
+        mark(k, !!other.fx);
+        if (other.fx) queue.push({ pos: k, fx: other.fx === 'bomb' ? 'bomb' : state.rand() < 0.5 ? 'row' : 'col' });
+      }
+    } else if (first === 'bomb' && second === 'bomb') blast(b, 'big');
+    else blast(b, first === 'bomb' || second === 'bomb' ? 'wide' : 'cross');
+  }
+  groups.forEach(function (group) {
+    var keep = -1;
+    if (!closing && group.fx) {
+      var candidates = [target, group.anchor].concat(group.cells);
+      for (var i = 0; i < candidates.length; i++) {
+        var p = candidates[i];
+        if (group.cells.indexOf(p) >= 0 && !grid[p].fx) { keep = p; break; }
+      }
+      if (keep >= 0) {
+        grid[keep] = { id: grid[keep].id, cat: grid[keep].cat, fx: group.fx };
+        created.push(keep);
+      }
+    }
+    group.cells.forEach(function (p) { if (p !== keep) mark(p); });
+  });
+  for (var q = 0; q < queue.length; q++) blast(queue[q].pos, queue[q].fx);
+  var gone = [];
+  for (var j = 0; j < SIZE; j++) {
+    if (!hit[j]) continue;
+    gone.push(j);
+    state.counts[grid[j].cat]++;
+  }
+  var multiplier = [0, 1, 1.5, 2, 2.5, 3, 4][Math.min(chain, 6)];
+  var points = gone.length * 10 * multiplier;
+  state.score += points;
+  state.removed += gone.length;
+  state.maxCombo = Math.max(state.maxCombo, chain);
+  if (frames) frames.push({ grid: grid.slice(), gone: gone, effects: effects, created: created,
+    chain: chain, multiplier: multiplier, closing: closing, points: points, score: state.score });
+  for (var x = 0; x < WIDTH; x++) {
+    var dest = SIZE - WIDTH + x;
+    for (var src = dest; src >= 0; src -= WIDTH) {
+      if (!hit[src]) { grid[dest] = grid[src]; dest -= WIDTH; }
+    }
+    for (; dest >= 0; dest -= WIDTH) grid[dest] = matchTile(state, Math.floor(state.rand() * state.kinds));
+  }
+  if (frames) frames[frames.length - 1].after = grid.slice();
+}
+
+function matchShuffle(state) {
+  var grid = state.grid;
+  for (var attempt = 0; attempt < 64; attempt++) {
+    state.grid = shuffleWith(state.rand, grid);
+    if (!matchGroups(state.grid).length && matchHint(state.grid)) break;
+  }
+  // 极端分布重排困难时重发普通猫，保留已有特殊效果。
+  if (attempt === 64) {
+    state.grid = matchDeal(state);
+    grid.forEach(function (tile, index) { state.grid[index].fx = tile.fx; });
+  }
+}
+
+function matchClose(state, frames) {
+  var grid = state.grid, chain, groups;
+  // 每颗剩余特殊猫各自引爆并结清下落，不再制造特殊猫或奖励步数。
+  for (var p = 0; p < SIZE;) {
+    if (!grid[p].fx) { p++; continue; }
+    matchWave(state, [{ cells: [p] }], null, -1, 1, true, frames);
+    chain = 1;
+    groups = matchGroups(grid);
+    while (groups.length) {
+      matchWave(state, groups, null, -1, ++chain, true, frames);
+      groups = matchGroups(grid);
+    }
+    p = 0;
+  }
+}
+
+// 普通交换 [a,b]，道具 ['swap',a,b]、['hammer',p]、['shuffle']。
+// 限时局在动作最前面加有效毫秒数，最后一笔在铃响前开始的连消完整计分。
+function matchAction(state, action, frames) {
+  if (state.over || !Array.isArray(action)) return false;
+  var timed = state.mode === 'matchTimed';
+  var at = timed ? action[0] : -1;
+  if (timed) {
+    if (typeof at !== 'number' || at % 1 !== 0 || at < 0 || at >= MODES.matchTimed.limitMs ||
+        (state.lastAt >= 0 && at - state.lastAt < MIN_OP_MS.match3)) return false;
+    action = action.slice(1);
+  }
+  var tool = typeof action[0] === 'string' ? action[0] : '';
+  if (tool && (!Object.prototype.hasOwnProperty.call(state.tools, tool) || !state.tools[tool])) return false;
+  var grid = state.grid, pair = null, groups = [], target = -1;
+  var before = state.score;
+  if (tool === 'shuffle') {
+    if (action.length !== 1) return false;
+    matchShuffle(state);
+  } else if (tool === 'hammer') {
+    var pos = action[1];
+    if (action.length !== 2 || typeof pos !== 'number' || pos % 1 !== 0 || pos < 0 || pos >= SIZE) return false;
+    groups = [{ cells: [pos] }];
+  } else {
+    var a = action[tool ? 1 : 0], b = action[tool ? 2 : 1];
+    if (tool) {
+      if (action.length !== 3 || typeof a !== 'number' || typeof b !== 'number' ||
+          a % 1 !== 0 || b % 1 !== 0 || a < 0 || a >= SIZE || b < 0 || b >= SIZE || a === b) return false;
+    } else if (action.length !== 2 || !matchAdjacent(a, b)) return false;
+    target = b;
+    matchSwap(grid, a, b);
+    pair = matchPair(grid[a], grid[b]) ? [a, b] : null;
+    groups = pair ? [] : matchGroups(grid);
+    if (!tool && !pair && !groups.length) { matchSwap(grid, a, b); return false; }
+  }
+  state.lastAt = at;
+  if (tool) state.tools[tool]--;
+  else {
+    state.moves++;
+    if (state.mode === 'match3') state.left--;
+    if (state.mode === 'matchClassic') state.kinds = Math.min(MODES.matchClassic.kinds, MATCH.kinds + Math.floor(state.moves / 20));
+  }
+  var chain = 0;
+  while (pair || groups.length) {
+    matchWave(state, groups, pair, chain ? -1 : target, ++chain, false, frames);
+    pair = null;
+    groups = matchGroups(grid);
+  }
+  state.bestStep = Math.max(state.bestStep, state.score - before);
+  if (state.mode === 'match3') {
+    var extra = Math.min(MATCH.bonusCap - state.bonus, chain >= 12 ? 3 : chain >= 8 ? 2 : chain >= 5 ? 1 : 0);
+    state.bonus += extra;
+    state.left += extra;
+    if (frames && chain) frames[frames.length - 1].extra = extra;
+    if (!state.left) {
+      state.over = true;
+      matchClose(state, frames);
+    }
+  }
+  if (!state.over && !matchHint(state.grid)) {
+    if (state.mode === 'matchClassic') state.over = true;
+    else matchShuffle(state);
+  }
+  if (frames && chain && grid !== state.grid) frames[frames.length - 1].shuffle = state.grid.slice();
+  return true;
+}
+
+function matchStep(state, a, b, frames) {
+  return matchAction(state, [a, b], frames);
+}
+
+function restoreMatch(seed, swaps, mode) {
+  mode = mode || 'match3';
+  if (!Array.isArray(swaps) || (mode === 'match3' && swaps.length > MATCH.steps + MATCH.bonusCap + 3)) {
+    return { ok: false, reason: 'bad swaps' };
+  }
+  var state = matchNew(seed, mode);
+  for (var i = 0; i < swaps.length; i++) {
+    if (!matchAction(state, swaps[i])) return { ok: false, reason: 'bad swap ' + i };
+  }
+  return { ok: true, state: state };
+}
+
+function matchResult(state) {
+  return { moves: state.moves, score: state.score, maxCombo: state.maxCombo, removed: state.removed, bestStep: state.bestStep };
+}
+
+function replayMatch(seed, swaps, early, mode, ms) {
+  var restored = restoreMatch(seed, swaps, mode);
+  if (!restored.ok) return restored;
+  var state = restored.state;
+  if (mode === 'matchTimed') {
+    var limit = MODES.matchTimed.limitMs;
+    if (typeof ms !== 'number' || !isFinite(ms) || ms < state.lastAt || ms > limit + 5000 || (!early && ms < limit)) {
+      return { ok: false, reason: 'bad time' };
+    }
+  } else if (!state.over && !early) return { ok: false, reason: 'not over' };
+  if (!swaps.length || !state.removed) return { ok: false, reason: 'no score' };
+  var result = matchResult(state);
+  result.ok = true;
+  return result;
 }
 
 // ---------- 用时合理性 ----------
@@ -393,5 +713,14 @@ module.exports = {
   mergeCanMove: mergeCanMove,
   restoreMerge: restoreMerge,
   replayMerge: replayMerge,
+  matchNew: matchNew,
+  matchGroups: matchGroups,
+  matchHint: matchHint,
+  matchAdjacent: matchAdjacent,
+  matchStep: matchStep,
+  matchAction: matchAction,
+  matchResult: matchResult,
+  restoreMatch: restoreMatch,
+  replayMatch: replayMatch,
   timeOk: timeOk,
 };

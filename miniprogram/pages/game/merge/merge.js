@@ -1,15 +1,15 @@
 // 合成咪：无尽合成，按合成分数、最高等级排名。
 import { text as text_cfg } from "../../../config";
 import { shareTo } from "../../../utils/utils";
-import { getCurrentUserOpenid } from "../../../utils/cloudApi";
 import { mergeLadder, sign } from "../../../utils/gameCats";
-import { R, stat, setStat, baseData, loadBest, showBest, start, finish, backToReady, boardBox, goCat } from "../flow";
+import { round } from "../round";
+import { R, stat, setStat, baseData, finish, backToReady, boardBox, goCat } from "../flow";
 
 const HOWTO = [
   { icon: "icon-hand-move", text: "上下左右滑动棋盘" },
   { icon: "icon-cat", text: "两只同一级的猫碰到一起，合成下一级" },
   { icon: "icon-crown", text: "合成 2 级得 4 分，每高一级翻倍，无路可走时结算" },
-  { icon: "icon-stopwatch", text: "每局可撤销 3 次，重做免费。退出自动保存，超过两小时转为练习" },
+  { icon: "icon-stopwatch", text: "每局可撤销 3 次，重做免费。退出自动保存" },
 ];
 const N = R.MERGE_SIZE;
 const GAP = 8;
@@ -21,11 +21,11 @@ const STATS_H = 104;
 const DIR = { left: "L", right: "R", up: "U", down: "D" };
 
 Page({
+  ...round,
   data: Object.assign(baseData("merge", "merge"), {
     left: R.MODES.merge.undos,
     canUndo: false,
     canRedo: false,
-    resume: false,
     howto: HOWTO,
     ladder: [], // [{ lv, _id, name, photo, on }]
     tiles: [], // [{ id, lv, x, y, fx: 'new' | 'pop' | '' }]
@@ -35,95 +35,32 @@ Page({
     unlock: "", // 顶部飘的「解锁：名字」
   }),
 
-  onLoad() {
-    loadBest(this);
-    this._owner = getCurrentUserOpenid();
-    this._owner.then(id => {
-      if (!id) return;
-      this._key = "merge-v" + R.versionFor(this.data.mode) + "-" + id;
-      const saved = wx.getStorageSync(this._key) || {};
-      this._saves = saved;
-      if (this.data.phase !== "ready") return;
-      this.setData({ resume: !!saved.merge });
-    });
-  },
-
-  onHide() {
-    this.saveProgress();
-  },
-
-  onUnload() {
-    this.saveProgress();
+  stop() {
+    this._t0 = null;
     clearTimeout(this._finishTimer);
     clearTimeout(this._fx);
     clearTimeout(this._unlockTimer);
   },
 
-  // 存种子和有效方向串，恢复时同时重建位置、生成序列和下一只猫。
-  saveProgress() {
-    if (!this._key || this.data.phase !== "playing" || this._over || this._ending || !this._actions) return;
-    this._saves[this.data.mode] = {
-      seed: this._seed, sessionId: this._session, dirs: this._actions,
-      score: this._state.score, since: this._since, ttl: this._ttl, ladder: this._ladder,
+  snapshot() {
+    return {
+      dirs: this._actions, ladder: this._ladder,
+      summary: this._state.score + " 分",
     };
-    this.persist();
   },
 
-  persist() {
-    try {
-      wx.setStorageSync(this._key, this._saves);
-    } catch (e) {
-      wx.showToast({ title: "进度未保存", icon: "none" });
-    }
+  async prepare(saved, paused) {
+    if (!saved) return mergeLadder();
+    if (paused) return this.data.ladder.slice(0, 10);
+    return Promise.all(saved.ladder.map(async c => ({ ...c, photo: await sign(c.path) })));
   },
 
-  async onStart() {
-    if (this.data.starting) return;
-    this.setData({ starting: true });
-    if (!await this._owner) {
-      this.setData({ starting: false });
-      return wx.showToast({ title: "登录后再来", icon: "none" });
-    }
-    const mode = this.data.mode;
-    let saved = this._saves[mode];
-    if (saved) {
-      const expired = Date.now() - saved.since >= saved.ttl;
-      const choice = await wx.showModal({
-        title: "继续上局？",
-        content: `上局 ${saved.score} 分${expired ? "，已转为练习" : "，离开时间计入用时"}。重开会替换进度。`,
-        confirmText: "继续", cancelText: "重开", confirmColor: "#2b211c",
-      });
-      if (!choice.confirm && !choice.cancel) return this.setData({ starting: false });
-      if (choice.cancel) saved = null;
-    }
-    const restored = saved && R.restoreMerge(saved.seed, saved.dirs);
-    if (saved && (!restored.ok || !R.mergeCanMove(restored.state))) {
-      delete this._saves[mode];
-      this.persist();
-      this.setData({ starting: false, resume: false });
-      return wx.showToast({ title: "上局进度已失效", icon: "none" });
-    }
-    let ladder;
-    try {
-      ladder = saved ? await Promise.all(saved.ladder.map(async c => ({ ...c, photo: await sign(c.path) }))) : await mergeLadder();
-    } catch (e) {
-      this.setData({ starting: false });
-      wx.showToast({ title: "照片没取到，稍后再试", icon: "none" });
-      return;
-    }
-    const res = saved || await start(this, { mode });
-    if (!res) return;
-    this._session = res.sessionId;
-    this._seed = res.seed;
-    this._ttl = res.ttl;
-    this._since = saved ? saved.since : Date.now();
+  play(res, saved, ladder) {
+    const restored = saved && R.restoreMerge(res.seed, saved.dirs);
+    if (saved && (!restored.ok || !R.mergeCanMove(restored.state))) return false;
     this._state = saved ? restored.state : R.mergeNew(res.seed);
     this._actions = saved ? saved.dirs : "";
     this._ladder = ladder.map(({ _id, name, lv, path }) => ({ _id, name, lv, path }));
-    if (!saved && this._saves[mode]) {
-      delete this._saves[mode];
-      this.persist();
-    }
     this._busy = false;
     this._ending = false;
     this._over = false;
@@ -134,7 +71,6 @@ Page({
     this.setData({
       phase: "playing",
       starting: false,
-      resume: false,
       board,
       cell,
       top: this._state.top,
@@ -201,7 +137,7 @@ Page({
   },
 
   move(dir) {
-    if (this._over || this._busy) return;
+    if (this.data.paused || this.data.phase !== "playing" || this._over || this._busy) return;
     const before = this.data.tiles;
     const action = DIR[dir] || dir;
     const step = R.mergeAction(this._state, this._seed, action);
@@ -254,33 +190,22 @@ Page({
     this._unlockTimer = setTimeout(() => this.setData({ unlock: "" }), 1400);
   },
 
-  end() {
-    this._over = true;
-    const ms = Math.max(1, Date.now() - this._since);
-    const mode = this.data.mode;
-    const met = this.data.ladder.slice(Math.max(0, this.data.top - 10), this.data.top).reverse().map((c) => ({ _id: c._id, name: c.name, photo: c.photo }));
-    delete this._saves[mode];
-    this.persist();
-    const practice = ms >= this._ttl;
-    this._finishTimer = setTimeout(() => {
-      finish(this, {
-        top: this.data.top, score: this._state.score, moves: this._state.dirs.length, ms, cats: met, practice,
-      }, !practice ? { sessionId: this._session, dirs: this._actions, ms } : null);
-    }, 500);
-  },
-
-  onQuit() {
-    if (this._over || this._ending) return;
-    this.saveProgress();
+  end(early = false, immediate = false) {
     clearTimeout(this._fx);
-    clearTimeout(this._unlockTimer);
+    clearTimeout(this._finishTimer);
     this._over = true;
-    this.setData({ phase: "ready", tiles: [], resume: !!this._saves[this.data.mode] });
-    showBest(this);
+    const ms = Math.max(1, early ? this._paused.elapsed : Date.now() - this._since);
+    const { top, score, dirs } = this._state;
+    const cats = this.ladderFor(top).slice(Math.max(0, top - 10), top).reverse();
+    const settle = () => finish(this, {
+      top, score, moves: dirs.length, ms, cats,
+    }, { sessionId: this._session, dirs: this._actions, ms, early });
+    if (early || immediate) return settle();
+    this._finishTimer = setTimeout(settle, 500);
   },
 
   onAgain() {
-    this.setData({ "result.show": false });
+    backToReady(this);
     this.onStart();
   },
 

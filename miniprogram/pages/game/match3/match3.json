@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "猫咪消消乐",
+  "navigationStyle": "custom",
+  "disableScroll": false,
+  "usingComponents": {
+    "game-ready": "../components/gameReady/gameReady",
+    "game-hud": "../components/gameHud/gameHud",
+    "game-result": "../components/gameResult/gameResult"
+  }
+}

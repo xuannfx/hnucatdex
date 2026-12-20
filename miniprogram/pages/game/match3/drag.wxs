@@ -1,0 +1,44 @@
+// 只沿主方向拖动，越过约三分之一格即交换；触摸取消不提交。
+function start(e, owner) {
+  var st = owner.getState();
+  var ds = e.instance.getDataset();
+  st.active = !ds.locked && e.touches.length === 1;
+  if (!st.active) return;
+  st.x = e.touches[0].clientX;
+  st.y = e.touches[0].clientY;
+  st.pos = ds.pos;
+  st.cell = ds.cell;
+}
+
+function cancel(e, owner) {
+  owner.getState().active = false;
+  e.instance.setStyle({ transform: '', transition: '' });
+}
+
+function move(e, owner) {
+  var st = owner.getState();
+  if (!st.active) return false;
+  if (e.touches.length !== 1 || e.instance.getDataset().locked) return cancel(e, owner);
+  var dx = e.touches[0].clientX - st.x;
+  var dy = e.touches[0].clientY - st.y;
+  var horizontal = Math.abs(dx) >= Math.abs(dy);
+  var delta = horizontal ? dx : dy;
+  if (Math.abs(delta) >= st.cell / 3) {
+    cancel(e, owner);
+    owner.callMethod('onPick', { pos: st.pos, to: st.pos + (delta > 0 ? 1 : -1) * (horizontal ? 1 : 6) });
+  } else {
+    e.instance.setStyle({ transform: 'translate(' + (horizontal ? dx : 0) + 'px,' + (horizontal ? 0 : dy) + 'px)', transition: 'none' });
+  }
+  return false;
+}
+
+function end(e, owner) {
+  var st = owner.getState();
+  if (!st.active) return;
+  move({ touches: e.changedTouches, instance: e.instance }, owner);
+  if (!st.active) return;
+  cancel(e, owner);
+  owner.callMethod('onPick', { pos: st.pos });
+}
+
+module.exports = { start: start, move: move, end: end, cancel: cancel };

@@ -1,5 +1,5 @@
 // pages/game/components/gameHud —— 对局顶栏：对局时代替导航栏（页面这时不放 page-nav，免得返回键绕过退出确认）。
-// 左边一个退出键，在返回键的位置；中间是游戏名，同 pageNav 的标题。尺寸、位置按胶囊算，和 components/pageNav 同一套。
+// 左边一个暂停键，在返回键的位置；中间是游戏名，同 pageNav 的标题。尺寸、位置按胶囊算，和 components/pageNav 同一套。
 // 用时、步数等对局数字和「换一张」这类操作都不在顶栏，由页面放在棋盘旁边（pages/game/stats.wxml）。
 
 Component({
@@ -8,7 +8,10 @@ Component({
   properties: {
     // 居中的游戏名（同页面 json 的 navigationBarTitleText），只写名字不放数字
     title: { type: String, value: '' },
-    // 还没首次操作时页面传 false，直接退
+    mode: { type: String, value: '' },
+    paused: { type: Boolean, value: false },
+    loading: { type: Boolean, value: false },
+    // 首次操作前允许直接返回
     confirmQuit: { type: Boolean, value: true },
   },
 
@@ -41,7 +44,22 @@ Component({
   },
 
   methods: {
+    noop() {},
+    onContinue() { this.triggerEvent('continue'); },
+    onExit() { this.triggerEvent('exit'); },
+    onSettle() {
+      if (this.data.loading) return;
+      const mode = this.data.mode;
+      wx.showModal({
+        title: '结束本局？',
+        content: mode.indexOf('memory') === 0 ? '未配完，本局不计入排行。' :
+          mode === 'sprint' ? '未答题目按答错计算。' : '按当前成绩结算，结束后无法继续。',
+        confirmText: '结束本局', confirmColor: '#2b211c',
+        success: res => { if (res.confirm) this.triggerEvent('settle'); },
+      });
+    },
     onQuit() {
+      if (this.data.mode) return this.triggerEvent('pause');
       if (!this.data.confirmQuit) {
         this.triggerEvent('quit');
         return;

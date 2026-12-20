@@ -3,7 +3,15 @@
 <view class="gr">
   <!-- 游戏横幅：插画 + 描边大标题，问号贴在右上角 -->
   <view class="st-card gr-hero">
-    <image class="gr-hero-img" src="/pages/game/images/banner-{{game}}.png" mode="aspectFill"></image>
+    <view wx:if="{{game === 'match3'}}" class="gr-hero-img gr-match" aria-hidden="true">
+      <view class="gr-strip">
+        <text class="iconfont icon-cat"></text>
+        <text class="iconfont icon-cat"></text>
+        <text class="iconfont icon-cat"></text>
+        <text class="iconfont icon-sparkles"></text>
+      </view>
+    </view>
+    <image wx:else class="gr-hero-img" src="/pages/game/images/banner-{{game}}.png" mode="aspectFill"></image>
     <view class="gr-hero-title" aria-role="heading">{{title}}</view>
     <view wx:if="{{howto.length}}" class="st-round gr-help" bindtap="openHowto" aria-role="button" aria-label="怎么玩">
       <text class="iconfont icon-question-mark"></text>
@@ -32,7 +40,11 @@
 </view>
 
 <view class="gr-bar">
-  <button class="st-cta gr-start" hover-class="st-cta-hover" loading="{{loading}}" disabled="{{loading}}" bindtap="onStart">{{resume ? '继续上局' : '开始'}}</button>
+  <button wx:if="{{resume}}" class="st-cta is-alt gr-restart" disabled="{{loading}}" bindtap="onStart">重新开始</button>
+  <button wx:if="{{resume}}" class="st-cta gr-continue" loading="{{loading}}" disabled="{{loading}}" bindtap="onContinue">
+    继续游戏<text class="st-chip-sub">{{resume}}</text>
+  </button>
+  <button wx:else class="st-cta gr-start" hover-class="st-cta-hover" loading="{{loading}}" disabled="{{loading}}" bindtap="onStart">开始</button>
 </view>
 
 <popup show="{{howtoShow}}" footer="{{true}}" bind:close="closeHowto">

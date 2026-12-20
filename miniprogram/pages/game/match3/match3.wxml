@@ -1,0 +1,86 @@
+<wxs module="drag" src="./drag.wxs" />
+<import src="../stats.wxml" />
+<!-- pages/game/match3/match3.wxml —— 猫咪消消乐 -->
+<block wx:if="{{phase === 'ready'}}">
+  <page-nav title="猫咪消消乐" title-mode="scrolled" />
+  <game-ready
+    game="match3"
+    title="猫咪消消乐"
+    modes="{{modes}}"
+    mode="{{mode}}"
+    bind:modechange="onModeChange"
+    best="{{best}}"
+    howto="{{howto}}"
+    resume="{{resume}}"
+    loading="{{starting}}"
+    refresh-key="{{refreshKey}}"
+    bind:start="onStart"
+    bind:continue="onContinue"
+  />
+</block>
+
+<view wx:else class="play">
+  <game-hud id="hud" title="猫咪消消乐" mode="{{mode}}" paused="{{paused}}" loading="{{starting}}" confirm-quit="{{confirmQuit}}"
+    bind:pause="onPause" bind:continue="onContinue" bind:exit="onExit" bind:settle="onSettle" />
+
+  <template is="stats" data="{{stats, cls: 'is-sm'}}" />
+
+  <view class="arena">
+    <view class="tray {{motion}}" style="width:{{cell * 6}}px;height:{{cell * 7}}px;">
+      <view wx:for="{{tiles}}" wx:key="id" class="tile {{selected === item.pos ? 'selected' : ''}} {{focus && focus === item.kind ? 'located' : ''}}"
+        style="width:{{cell}}px;height:{{cell}}px;transform:translate({{item.x * cell}}px,{{item.y * cell}}px);">
+        <view class="drag" data-pos="{{item.pos}}" data-cell="{{cell}}" data-locked="{{busy || paused || phase !== 'playing'}}"
+          bindtouchstart="{{drag.start}}" catchtouchmove="{{drag.move}}" bindtouchend="{{drag.end}}" bindtouchcancel="{{drag.cancel}}"
+          aria-role="button" aria-label="{{cats[item.cat].name}}">
+          <view class="piece {{item.gone ? 'gone' : item.born ? 'born' : item.land ? 'land' : ''}} {{item.drop ? 'fresh' : ''}} {{item.icon ? 'special' : ''}}"
+            style="--drop:{{-item.drop * cell}}px;">
+            <image class="face" mode="aspectFill" src="{{cats[item.cat].photo}}" />
+            <text class="name">{{cats[item.cat].name}}</text>
+            <text wx:if="{{item.icon}}" class="badge iconfont {{item.icon}}"></text>
+          </view>
+        </view>
+      </view>
+      <view wx:for="{{effects}}" wx:key="id" class="burst {{item.fx}}" style="left:{{item.x * cell}}px;top:{{item.y * cell}}px;width:{{cell}}px;height:{{cell}}px;"></view>
+      <view wx:for="{{popup}}" wx:key="id" class="score-float {{item.big ? 'big-score' : ''}}" style="left:{{item.x}}px;top:{{item.y}}px;">
+        <text wx:if="{{item.label}}" class="chain">{{item.label}}</text>
+        <text class="gain">+{{item.points}}</text>
+      </view>
+    </view>
+    <view class="shelf" style="width:{{cell * 6}}px;">
+      <view class="specials">
+        <view wx:for="{{specials}}" wx:key="key" class="special-count {{focus === item.key ? 'focused' : ''}}"
+          data-key="{{item.key}}" bindtap="onSpecial" aria-role="button" aria-label="{{item.label}}猫 {{item.count}} 只">
+          <text class="iconfont {{item.icon}}"></text>{{item.label}}<text class="count">{{item.count}}</text>
+        </view>
+      </view>
+      <view class="tools">
+        <view wx:for="{{tools}}" wx:key="key" class="st-pill st-btn tool {{tool === item.key ? 'armed' : ''}} {{available[item.key] ? '' : 'spent'}}"
+          data-key="{{item.key}}" bindtap="onTool" aria-role="button" aria-label="{{item.label}} 剩余 {{available[item.key]}} 次">
+          <text class="iconfont {{item.icon}}"></text>{{item.label}}<text class="count">{{available[item.key]}}</text>
+        </view>
+      </view>
+      <view class="note">{{note || '点上排定位特殊猫 · 下排道具各一次'}}</view>
+    </view>
+  </view>
+</view>
+
+<game-result
+  show="{{result.show}}"
+  game="match3"
+  mode="{{mode}}"
+  detail="{{result.detail}}"
+  stars="{{result.stars}}"
+  is-first="{{result.isFirst}}"
+  tied="{{result.tied}}"
+  improvement="{{result.improvement}}"
+  is-new="{{result.isNew}}"
+  best="{{result.best}}"
+  rank="{{result.rank}}"
+  practice="{{result.practice}}"
+  limited="{{result.limited}}"
+  cats="{{result.cats}}"
+  pending="{{result.pending}}"
+  bind:again="onAgain"
+  bind:back="onBack"
+  bind:cat="onCat"
+/>

@@ -25,6 +25,42 @@
   height: 100%;
 }
 
+.gr-match {
+  background: var(--st-cream);
+}
+
+.gr-strip {
+  display: flex;
+  gap: 8rpx;
+  position: absolute;
+  right: 100rpx;
+  top: 60rpx;
+  transform: rotate(-9deg);
+  color: var(--st-ink);
+}
+
+.gr-strip .icon-cat {
+  background: var(--st-tang);
+  border: var(--st-line);
+  border-radius: 24rpx;
+  box-shadow: var(--st-pop-sm);
+  font-size: 72rpx;
+  padding: 6rpx;
+}
+
+.gr-strip .icon-cat:nth-child(2) {
+  background: var(--st-honey);
+  transform: translateY(-10rpx);
+}
+
+.gr-strip .icon-sparkles {
+  position: absolute;
+  right: -32rpx;
+  bottom: -40rpx;
+  font-size: 58rpx;
+  color: var(--st-ink);
+}
+
 .gr-hero-title {
   position: absolute;
   left: var(--space-md);
@@ -93,7 +129,12 @@
 }
 
 /* 底部固定「开始」：浮动栏材质，内容从下面滚过去 */
+.gr-restart { flex: 2; }
+.gr-continue { flex: 3; flex-direction: column; }
+
 .gr-bar {
+  display: flex;
+  gap: var(--space-md);
   position: fixed;
   left: 0;
   right: 0;
