@@ -10,6 +10,9 @@
     </view>
   </view>
 
+  <!-- 游戏自己的一块（合成咪的本周猫猫），放在横幅和纪录之间 -->
+  <slot name="extra"></slot>
+
   <!-- 难度 / 玩法：贴纸选项，一排等宽 -->
   <view wx:if="{{modes.length > 1}}" class="gr-modes" aria-role="tablist">
     <view wx:for="{{modes}}" wx:key="key" class="st-chip gr-mode {{item.key === mode ? 'is-on' : ''}}" data-key="{{item.key}}" bindtap="onMode" aria-role="tab" aria-selected="{{item.key === mode}}">

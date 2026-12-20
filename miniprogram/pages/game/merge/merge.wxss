@@ -18,13 +18,13 @@ page {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 20rpx;
+  padding-top: var(--space-sm);
 }
 
-/* ---------- 人气梯子 ---------- */
+/* ---------- 人气梯子：紧贴数字牌，棋盘在剩下的空间里居中 ---------- */
 .ladder {
-  height: 100px;
+  flex: none;
+  height: 132rpx; /* 正好装下头像 + 名字，不留看不见的空白 */
 }
 .ladder-row {
   display: inline-flex;
@@ -82,6 +82,7 @@ page {
 /* ---------- 棋盘 ---------- */
 .mboard {
   position: relative;
+  margin: auto 0;
   box-sizing: content-box;
   border: var(--st-line);
   border-radius: 36rpx;
@@ -170,4 +171,21 @@ page {
 .history .st-btn {
   min-width: 176rpx;
   min-height: 80rpx;
+}
+
+/* 准备页的本周猫猫：同梯子的头像，卡片里横滑 */
+.wk {
+  padding: var(--space-md) 0 var(--space-sm);
+  margin-bottom: var(--space-lg);
+  box-shadow: var(--st-pop-sm);
+  overflow: hidden;
+}
+.wk-head {
+  padding: 0 var(--space-lg) var(--space-sm);
+  font-size: var(--font-size-callout);
+  font-weight: 800;
+  color: var(--st-ink);
+}
+.wk-row {
+  padding: 0 var(--space-lg);
 }

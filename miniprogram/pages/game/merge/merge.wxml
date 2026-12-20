@@ -13,7 +13,23 @@
     refresh-key="{{refreshKey}}"
     bind:start="onStart"
     bind:continue="onContinue"
-  />
+  >
+    <!-- 本周猫猫：1 级在左，12 级在右 -->
+    <view wx:if="{{week.length}}" slot="extra" class="st-card wk">
+      <view class="wk-head">本周猫猫</view>
+      <scroll-view class="wk-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+        <view class="ladder-row wk-row">
+          <view wx:for="{{week}}" wx:key="lv" class="lad is-on" data-id="{{item._id}}" bindtap="onCat" aria-role="button" aria-label="{{item.lv}} 级 {{item.name}}">
+            <view class="lad-av">
+              <image class="lad-img" src="{{item.photo}}" mode="aspectFill" lazy-load></image>
+              <text class="lad-lv">{{item.lv}}</text>
+            </view>
+            <text class="lad-name">{{item.name}}</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </game-ready>
 </block>
 
 <view wx:else class="play">

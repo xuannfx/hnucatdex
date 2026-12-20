@@ -3,6 +3,7 @@
 // 只读 cat / photo 两个集合；签名是本地 SDK 计算，没有网络往返。
 import { shuffle } from "./utils";
 import { signCosUrl } from "./common";
+const R = require("./gameRules.js");
 
 const CAT_PAGE = 1000;
 const CAT_MAX = 5000;
@@ -229,17 +230,32 @@ async function matchCats(count = 5) {
 }
 
 // ---------- 合成咪 ----------
-// 人气梯子：随机一个校区（在册、有精选照的猫够 10 只），人气前 10 按从低到高排，Lv.10 最受欢迎。
+// 本周猫猫：人气前 30（在册、有精选照）里按周抽 12 只，按人气从低到高排成 1–12 级。
+// 同一周所有人抽到的一样（周一 0 点按北京时间换），猫脸熟了才好认等级。
+const LADDER_SIZE = 12;
+const LADDER_POOL = 30;
+const WEEK_MS = 7 * 24 * 3600 * 1000;
+let ladderCache = null;
+
+function weekIndex(now) {
+  // 1970-01-01 是周四，加 3 天对齐到周一；加 8 小时换成北京时间
+  return Math.floor((now + 3 * 24 * 3600 * 1000 + 8 * 3600 * 1000) / WEEK_MS);
+}
+
 async function mergeLadder() {
+  const week = weekIndex(Date.now());
+  if (ladderCache && ladderCache.week === week) return ladderCache.list;
   const [cats, best] = await Promise.all([getCats(), bestPhotos()]);
   const ok = cats.filter((c) => !c.toStar && !c.missing && best.has(c._id));
-  const byCampus = {};
-  ok.forEach((c) => { (byCampus[c.campus] = byCampus[c.campus] || []).push(c); });
-  const campuses = Object.keys(byCampus).filter((k) => k && byCampus[k].length >= 10);
-  const list = campuses.length ? byCampus[shuffle(campuses)[0]] : ok;
-  if (list.length < 10) throw new Error('not enough cats');
-  const top = list.slice().sort((a, b) => b.popularity - a.popularity).slice(0, 10).reverse();
-  return Promise.all(top.map(async (c, i) => ({
+  if (ok.length < LADDER_SIZE) throw new Error('not enough cats');
+  const pool = ok.slice().sort((a, b) => b.popularity - a.popularity || (a._id < b._id ? -1 : 1)).slice(0, LADDER_POOL);
+  const rand = R.rng(week);
+  for (let i = pool.length - 1; i > 0; i--) {
+    const k = Math.floor(rand() * (i + 1));
+    [pool[i], pool[k]] = [pool[k], pool[i]];
+  }
+  const picked = pool.slice(0, LADDER_SIZE).sort((a, b) => a.popularity - b.popularity || (a._id < b._id ? -1 : 1));
+  const list = await Promise.all(picked.map(async (c, i) => ({
     lv: i + 1,
     _id: c._id,
     name: c.name,
@@ -247,6 +263,8 @@ async function mergeLadder() {
     path: best.get(c._id),
     photo: await sign(best.get(c._id)),
   })));
+  ladderCache = { week, list };
+  return list;
 }
 
 export { catName, getCats, sign, memoryCats, puzzleCat, excludePuzzlePhoto, matchCats, mergeLadder };

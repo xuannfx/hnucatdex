@@ -2,7 +2,7 @@
 // 页面只管把选择存起来、点开始后去调云函数；howto 每个游戏只自动弹一次，之后点右上的问号打开。
 
 Component({
-  options: { addGlobalClass: true },
+  options: { addGlobalClass: true, multipleSlots: true },
 
   properties: {
     game: { type: String, value: '' },

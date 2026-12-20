@@ -14,8 +14,8 @@ const HOWTO = [
 const N = R.MERGE_SIZE;
 const GAP = 8;
 const SWIPE_MIN = 24;
-// 上方人气梯子一行的高度（px）
-const LADDER_H = 110;
+// 上方人气梯子一行的高度（rpx，同 merge.wxss .ladder），加上下留白
+const LADDER_RPX = 132;
 // 梯子上方数字牌一行（px）
 const STATS_H = 104;
 const DIR = { left: "L", right: "R", up: "U", down: "D" };
@@ -28,6 +28,7 @@ Page({
     canRedo: false,
     howto: HOWTO,
     ladder: [], // [{ lv, _id, name, photo, on }]
+    week: [], // 准备页的本周猫猫
     tiles: [], // [{ id, lv, x, y, fx: 'new' | 'pop' | '' }]
     board: 300,
     cell: 70,
@@ -49,9 +50,15 @@ Page({
     };
   },
 
+  // 准备页先把本周猫猫读出来
+  async onLoad() {
+    mergeLadder().then(week => this.setData({ week })).catch(e => console.warn("[game] 本周猫猫读取失败", e));
+    return round.onLoad.call(this);
+  },
+
   async prepare(saved, paused) {
     if (!saved) return mergeLadder();
-    if (paused) return this.data.ladder.slice(0, 10);
+    if (paused) return this.data.ladder.slice(0, this._ladder.length);
     return Promise.all(saved.ladder.map(async c => ({ ...c, photo: await sign(c.path) })));
   },
 
@@ -65,7 +72,8 @@ Page({
     this._ending = false;
     this._over = false;
 
-    const box = boardBox(LADDER_H + STATS_H);
+    const rpx = wx.getWindowInfo().windowWidth / 750;
+    const box = boardBox(Math.ceil(LADDER_RPX * rpx) + 32 + STATS_H);
     const board = Math.floor(Math.min(box.w, box.h));
     const cell = (board - GAP * (N + 1)) / N;
     this.setData({
@@ -85,12 +93,13 @@ Page({
 
   },
 
-  // 人气梯子用完后继续显示数字等级，复用照片但保留各自等级。
+  // 人气梯子用完后继续显示数字等级，复用照片但保留各自等级。旧存档是 10 只，新的是 12 只。
   ladderFor(top, source) {
-    const cats = source || this.data.ladder;
+    const cats = (source || this.data.ladder).slice(0, this._ladder.length);
+    const n = cats.length;
     const list = [];
-    for (let lv = 1; lv <= Math.max(10, top); lv++) {
-      list.push({ ...cats[(lv - 1) % 10], lv, on: lv <= top });
+    for (let lv = 1; lv <= Math.max(n, top); lv++) {
+      list.push({ ...cats[(lv - 1) % n], lv, on: lv <= top });
     }
     return list;
   },
@@ -226,7 +235,7 @@ Page({
   },
 
   onCat(e) {
-    goCat(e.detail.id);
+    goCat((e.detail && e.detail.id) || e.currentTarget.dataset.id);
   },
 
   onShareAppMessage() {
