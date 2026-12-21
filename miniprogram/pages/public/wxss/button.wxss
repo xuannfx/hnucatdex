@@ -106,17 +106,20 @@ button.form-button[disabled],
   color: var(--color-red-dark);
 }
 
-/* 选中操作：浅主题底深字；删除用浅红底红字。 */
+/* 选中操作：同筛选胶囊的选中态，墨色实底白字，和未选的灰底一眼分开；删除选中用红色实底。 */
 .form-button.review-option.marked {
-  background: var(--color-primary-light);
-  color: var(--color-primary-text);
+  background: var(--color-selected-bg);
+  color: var(--color-selected-text);
 }
 .form-button.review-option.danger.marked {
-  background: var(--color-status-error-bg);
-  color: var(--color-red);
+  background: var(--color-red);
+  color: var(--color-text-onPrimary);
 }
 .form-button.review-option.marked:active:not([disabled]) {
-  background: var(--color-gray);
+  background: var(--color-primary-dark);
+}
+.form-button.review-option.danger.marked:active:not([disabled]) {
+  background: var(--color-red-dark);
 }
 
 .profile-edit-button {
