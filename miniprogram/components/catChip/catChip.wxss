@@ -159,8 +159,17 @@
   display: none;
 }
 .cat-chip.avatars .cat-chip-avatar {
+  position: relative;
   width: var(--entry-circle, 48rpx);
   height: var(--entry-circle, 48rpx);
   border: 0;
   box-shadow: 0 0 0 var(--space-xxs) var(--color-bg-page);
+}
+
+.avatar-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--color-gray-normal);
 }

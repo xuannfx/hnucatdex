@@ -3,8 +3,12 @@
 <template name="chip-body">
   <view class="cat-chip-avatars">
     <block wx:for="{{stack}}" wx:key="_id">
-      <image wx:if="{{item.avatar}}" class="cat-chip-avatar cat-chip-photo" mode="aspectFill" src="{{item.avatar}}" />
-      <view wx:else class="cat-chip-avatar cat-avatar-initial cat-chip-initial">{{av.cat(item.name)}}</view>
+      <image wx:if="{{item.avatar && variant !== 'avatars'}}" class="cat-chip-avatar cat-chip-photo" mode="aspectFill" src="{{item.avatar}}" />
+      <view wx:else class="cat-chip-avatar cat-avatar-initial cat-chip-initial">
+        {{av.cat(item.name)}}
+        <image wx:if="{{item.avatar}}" class="avatar-cover" hidden="{{!item.loaded}}" mode="aspectFill" src="{{item.avatar}}"
+               data-index="{{index}}" data-src="{{item.avatar}}" bindload="showAvatar" />
+      </view>
     </block>
   </view>
   <text wx:if="{{variant !== 'avatars'}}" class="cat-chip-name">{{label}}</text>

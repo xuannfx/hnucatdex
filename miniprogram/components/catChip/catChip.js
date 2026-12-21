@@ -33,11 +33,22 @@ Component({
       const list = (Array.isArray(cats) && cats.length ? cats : (cat ? [cat] : [])).filter(c => c && c.name);
       const multiLabel = variant === "inline" ? `${list.length} 只` : `${list[0] && list[0].name}等 ${list.length} 只`;
       const label = list.length > 1 ? multiLabel : (list[0] ? list[0].name : "");
-      this.setData({ list, stack: variant === 'avatars' ? list : list.slice(0, MAX_STACK), label });
+      const stack = variant === 'avatars' ? list.map(item => {
+        const prev = this.data.stack.find(c => c._id === item._id);
+        return { ...item, loaded: !!prev?.loaded && prev.avatar === item.avatar };
+      }) : list.slice(0, MAX_STACK);
+      this.setData({ list, stack, label });
     },
   },
 
   methods: {
+    showAvatar(e) {
+      const { index, src } = e.currentTarget.dataset;
+      if (this.data.stack[index]?.avatar === src) {
+        this.setData({ [`stack[${index}].loaded`]: true });
+      }
+    },
+
     open() {
       const list = this.data.list;
       if (list.length > 1) {

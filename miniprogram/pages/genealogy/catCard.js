@@ -11,7 +11,7 @@ export const waitingSort = { mphoto: -1, _id: 1 };
 
 export const cardData = {
   text_cfg: config.text,
-  adopt_desc: config.cat_status_adopt.map((name, i) => i === waitingStatus ? '待领养' : name),
+  adopt_desc: config.cat_status_adopt,
   hasMenu: false,
   cardMenu: null
 };
