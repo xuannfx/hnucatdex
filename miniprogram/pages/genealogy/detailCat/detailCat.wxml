@@ -321,7 +321,7 @@
         <view class="button-text">{{followedCat ? "取消关注" : "关注动态"}}</view>
       </view>
       <view class="button" bindtap='bindTapFeedback' wx:if="{{canFeedback}}">
-        <image class="icon" src='/pages/public/images/button/flag.svg'></image>
+        <image class="icon" src='/pages/public/images/button/feedback.svg'></image>
         <view class="button-text">{{text_cfg.detail_cat.button_feedback}}</view>
       </view>
       <view class="button" bindtap='showPoster' >
