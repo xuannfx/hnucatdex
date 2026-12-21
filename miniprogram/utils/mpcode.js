@@ -1,43 +1,26 @@
 import api from "./cloudApi";
-import { signCosUrl } from "../utils/common";
+import { signCosUrl } from "./common";
 
-// 生成小程序码
+// 档案保留原始地址，展示或绘制时再签名。
 async function generateMpCode(cat) {
-    // 如果有就不用再生成了
-    if (cat.mpcode) {
-        return cat.mpcode;
-    }
-
-    try {
-        // 如果目前没有，那就先生成一个
-        var res = await api.getMpCode({
+    if (!cat.mpcode) {
+        cat.mpcode = await api.getMpCode({
             _id: cat._id,
             scene: 'toC=' + cat._no,
             page: 'pages/genealogy/genealogy',
             width: 500,
         });
-        res = await signCosUrl(res);
-        cat.mpcode = res;
-        return cat.mpcode;
-    } catch (err) {
-        wx.showToast({
-            title: '生成小程序码失败',
-            icon: 'none'
-        });
-        throw err;
     }
+    return signCosUrl(cat.mpcode);
 }
 
-// 展示
 async function showMpcode(cat) {
     try {
-        const mpcode = await generateMpCode(cat);
-        console.log(mpcode);
-        wx.previewImage({
-            urls: [await signCosUrl(mpcode)],
-        });
+        const url = await generateMpCode(cat);
+        wx.previewImage({ urls: [url] });
     } catch (err) {
-        console.log(err);
+        wx.showToast({ title: '小程序码加载失败', icon: 'none' });
+        console.error('[小程序码]', err);
     }
 }
 

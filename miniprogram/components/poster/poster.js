@@ -20,7 +20,6 @@ import getTempFilePath from './extends/getTempFilePath';
 import config from "../../config";
 import { getUserInfo } from "../../utils/user";
 import { generateMpCode } from "../../utils/mpcode";
-import { signCosUrl } from "../../utils/common";
 
 if (WxCanvas2d.use) {
   WxCanvas2d.use(SaveToAlbum)
@@ -151,7 +150,6 @@ Component({
             wx.showLoading({ title: '生成ing...', mask: true });
 
             const { cat, coverImg } = this.properties;
-            console.log('Cat:', cat);
 
             // 检查缓存
             // 使用正确的_id (确信)
@@ -159,18 +157,16 @@ Component({
                 wx.hideLoading();
                 return;
             }
-            // 先有码
-            await generateMpCode(cat);
-            // 配置和尺寸
-            const drawingConfig = await this.drawingConfig(cat);
-
-            // 开始绘制
-            this.executeDrawing(drawingConfig)
-                .then(() => this.saveAndShareImage(cat._id, coverImg._id))
-                .catch(err => {
-                    wx.showToast({ title: '生成失败(×﹏×)', icon: 'error' });
-                    console.error(err);
-                });
+            try {
+                const codeUrl = await generateMpCode(cat);
+                const config = await this.drawingConfig(cat);
+                await this.executeDrawing(config, codeUrl);
+                await this.saveAndShareImage(cat._id, coverImg._id);
+            } catch (err) {
+                wx.hideLoading();
+                wx.showToast({ title: '生成失败(×﹏×)', icon: 'error' });
+                console.error('[喵ID]', err);
+            }
         },
 
         // 检查缓存
@@ -266,7 +262,7 @@ Component({
         },
 
         // 执行绘制
-        async executeDrawing(config) {
+        async executeDrawing(config, codeUrl) {
             const { text_cfg, coverImg, popularityScore, adopt_desc, sterilized, to_star, photographer, coverHeight, coverWidth, tagBgHeight, name, name_width, title, desc, tag, lineHeight_n, adoptDescWidth, sterilizedWidth, to_starWidth, popularityScoreWidth, tagPadding } = config;
             const { cat } = this.properties;
             // 标签的初始位置
@@ -449,7 +445,7 @@ Component({
                     color: theme.poster.subText
                 }, {
                     type: Image,
-                    url: await signCosUrl(cat.mpcode),
+                    url: codeUrl,
                     x: 480,
                     y: 785,
                     width: 120,
@@ -459,9 +455,7 @@ Component({
             ]
             // 过滤无效的元素
             const validSeries = series.filter(item => item && item.type);
-            return canvas.draw({ series: validSeries }).then(() => {
-                wx.hideLoading();
-            });
+            return canvas.draw({ series: validSeries });
         },
 
         // 保存并分享图片
@@ -470,7 +464,7 @@ Component({
                 destWidth: this.data.posterWidth,
                 destHeight: this.data.posterHeight,
             });
-            // console.log(url);
+            wx.hideLoading();
             wx.setStorageSync(`poster_${catId}_${coverId}`, url);
             wx.showShareImageMenu({
                 path: url,
