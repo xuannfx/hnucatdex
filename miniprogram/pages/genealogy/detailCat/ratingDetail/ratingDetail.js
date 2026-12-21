@@ -164,6 +164,10 @@ Page({
       this.reloadCatRating()
     ]);
 
+    this.getOpenerEventChannel().emit('ratingUpdated', {
+      ...this.data.cat.rating,
+      catRatings: this.data.catRatings,
+    });
     wx.hideLoading();
 
     wx.showToast({

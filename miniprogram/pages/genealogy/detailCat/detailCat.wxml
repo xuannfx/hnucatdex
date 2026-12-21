@@ -19,15 +19,11 @@
 <scroll-view id='container' scroll-y="1" bindscrolltolower='loadMoreAlbum' enable-back-to-top="true" bindscroll="bindContainerScroll">
   <!-- 精选照片铺满顶部，底部圆角 -->
   <view class='hero'>
-  <swiper class='hero-swiper' indicator-dots='{{cat.photo.length > 1}}' indicator-color='rgba(255, 255, 255, 0.45)' indicator-active-color='#ffffff' bindchange='swiperLast' circular="true">
+  <swiper class='hero-swiper' indicator-dots='{{cat.photo.length > 1 && photoMax <= 5}}' indicator-color='rgba(255, 255, 255, 0.45)' indicator-active-color='#ffffff' bindchange='onHeroChange' circular="true">
     <!-- 无精选照片时，展示默认图 -->
     <block wx:if="{{cat.photo && cat.photo.length}}">
       <swiper-item class="best-photo" wx:for='{{cat.photo}}' wx:key="_id" bindtap='bindTapPhoto' data-index="{{item.index}}" data-kind='best'>
         <image bindload='bindImageLoaded' mode='aspectFill' src='{{item.photo_compressed || item.photo_id}}'></image>
-        <item class="like-count" wx:if="{{item.like_count}}">
-          <like-heart class="like-logo" liked="{{true}}" size="30" />
-          <text>{{item.like_count}}</text>
-        </item>
       </swiper-item>
     </block>
     <block wx:else>
@@ -36,47 +32,50 @@
       </swiper-item>
     </block>
   </swiper>
+  <view wx:if="{{photoMax > 5 && cat.photo.length}}" class="photo-counter">{{heroIndex + 1}} / {{photoMax}}</view>
   </view>
 
   <view class='info' id='info-box'>
-    <view class="identity">
-      <view class='name'>{{cat.name}}</view>
-      <block wx:if='{{cat.gender}}'>
-        <image mode='aspectFill' class='gender' wx:if='{{cat.gender === "公"}}' src="/pages/public/images/card/card/male.png"></image>
-        <image mode='aspectFill' class='gender' wx:if='{{cat.gender === "母"}}' src="/pages/public/images/card/card/female.png"></image>
-      </block>
-      <view class='count first' bindtap="showPopTip" wx:if="{{cat.popularity != undefined}}" data-tip="{{text_cfg.detail_cat.popularity_tip}}">
-        <view class='iconfont icon-flame'></view>
-        <text> {{cat.popularity + (cat.photo_count_total? cat.photo_count_total * photoPopWeight: 0)}}</text>
+    <view class="content-card identity">
+      <view wx:if="{{cat.displayNo}}" class="dex-number" aria-label="图鉴编号 {{cat.displayNo}}">
+        <text class="t-caption1">No.</text>{{cat.displayNo}}
       </view>
-      <view class='count comment' bindtap="showPopTip"  data-tip="便利贴数">
-        <view class='iconfont icon-note'></view>
-        <text> {{cat.comment_count || 0}}</text>
-      </view>
-      <view class='count comment' bindtap="showPopTip" data-tip="粉丝量">
-        <view class='iconfont icon-user-heart'></view>
-        <text> {{cat.follow_count || 0}}</text>
-      </view>
-    </view>
-
-    <view class="tags">
-      <view class="cat-status-rows" aria-label="{{cs.label(cs.list(cat, 'detail', text_cfg, adopt_desc))}}">
-        <view wx:for="{{cs.rows(cat, 'detail', text_cfg, adopt_desc)}}" wx:for-item="row" wx:key="key"
-              class="cat-status-list cat-status-joined">
-          <view wx:for="{{row.items}}" wx:for-item="status" wx:key="key"
-                class="tag cat-status-tag status-{{status.tone}}"><text>{{status.text}}</text></view>
+      <view class="identity-heading">
+        <view class="cat-name t-title1">{{cat.name}}</view>
+        <image wx:if="{{cat.gender === '公' || cat.gender === '母'}}" class="gender" mode="aspectFit"
+               src="/pages/public/images/card/card/{{cat.gender === '公' ? 'male' : 'female'}}.png" aria-label="{{cat.gender}}" />
+        <view class="mpcode pressable" bindtap="bingMpTap" aria-role="button" aria-label="查看猫猫二维码">
+          <text class="iconfont icon-qrcode" />
         </view>
       </view>
-      <view class="mpcode" bindtap="bingMpTap" aria-role="button" aria-label="查看猫猫二维码">
-        <view class='iconfont icon-qrcode'></view>
+      <view class="identity-status">
+        <view class="cat-status-rows" aria-label="{{cs.label(cs.list(cat, 'detail', text_cfg, adopt_desc))}}">
+          <view wx:for="{{cs.rows(cat, 'detail', text_cfg, adopt_desc)}}" wx:for-item="row" wx:key="key"
+                class="cat-status-list cat-status-joined">
+            <view wx:for="{{row.items}}" wx:for-item="status" wx:key="key"
+                  class="tag cat-status-tag status-{{status.tone}}"><text>{{status.text}}</text></view>
+          </view>
+        </view>
+        <button wx:if="{{cat.adopt === 2 && canAdopt}}" class="form-button primary compact with-icon" bindtap="toApplyAdoption" aria-label="申请领养">
+          <text class="iconfont icon-home-heart" />申请领养
+        </button>
+      </view>
+      <view class="identity-stats">
+        <view class="container stat pressable" bindtap="showPopTip" data-tip="{{text_cfg.detail_cat.popularity_tip}}">
+          <view class="stat-value t-body"><text class="iconfont icon-flame" />{{cat.popularity != undefined ? cat.popularity + (cat.photo_count_total ? cat.photo_count_total * photoPopWeight : 0) : '—'}}</view>
+          <text class="t-caption1">热度</text>
+        </view>
+        <view class="container stat pressable" bindtap="showPopTip" data-tip="便利贴数">
+          <view class="stat-value t-body"><text class="iconfont icon-note" />{{cat.comment_count || 0}}</view>
+          <text class="t-caption1">便利贴</text>
+        </view>
+        <view class="container stat pressable" bindtap="showPopTip" data-tip="粉丝量">
+          <view class="stat-value t-body"><text class="iconfont icon-user-heart" />{{cat.follow_count || 0}}</view>
+          <text class="t-caption1">粉丝</text>
+        </view>
       </view>
     </view>
 
-    <!-- 领养入口：寻找领养中时展示 -->
-    <button class="form-button with-icon adopt-banner" wx:if="{{cat.adopt === 2 && canAdopt}}" bindtap="toApplyAdoption" aria-label="申请领养">
-      <text class="iconfont icon-home-heart"></text>
-      <text>我在等一个家，点我申请领养</text>
-    </button>
     <view class='details'>
 
       <!-- 基本信息 -->
@@ -99,7 +98,7 @@
             <view class='label-block'></view>
             {{text_cfg.detail_cat.label_location}}
           </view>
-          <view class='value'>{{(cat.campus + cat.area) || '-'}}</view>
+          <view class='value'>{{((cat.campus || '') + (cat.area || '')) || '-'}}</view>
         </view>
         <view class='item long' wx:if="{{cat.birthday}}">
           <view class='label'>
@@ -132,13 +131,15 @@
           <view class='label'>
             <view class='label-block'></view>
             {{text_cfg.detail_cat.label_rating}} （共{{cat.rating.count || 0}}条）
-            <view class="badge-all" bindtap="bindDetailRating">{{showDetailRating ? '折叠详情' : '展开详情'}}</view>
-            <!-- <view class="badge-all" bindtap="bindRating">我要评分</view> -->
+            <view class="inline-actions">
+              <view wx:if="{{cat.rating.count}}" class="badge-all" bindtap="bindDetailRating" aria-role="button" aria-expanded="{{showDetailRating}}">{{showDetailRating ? '折叠详情' : '展开详情'}}</view>
+              <view wx:if="{{canRating}}" class="badge-all" bindtap="bindRating" aria-role="button">我要评分</view>
+            </view>
           </view>
           <view class="one-rating {{showDetailRating ? 'detail': ''}}">
             <view class="title" wx:if="{{showDetailRating}}">综合：</view>
             <view class="stars" bind:tap="bindDetailRating">
-              <view class="one-star {{cat.rating.avgScore >= j+1 ? '' : 'gray'}}" wx:for="*****" wx:key="*this" wx:for-index="j">
+              <view class="one-star {{cat.rating.avgScore >= star ? '' : 'gray'}}" wx:for="{{[1, 2, 3, 4, 5]}}" wx:key="*this" wx:for-item="star">
                 <image src="/pages/public/images/button/rating_star.svg" mode="aspectFill" />
               </view>
               <view class="score">{{cat.rating.avgScoreDisp || '0.0'}}</view>
@@ -149,7 +150,7 @@
             <view class="one-rating" wx:for="{{cat.rating.catRatings}}" wx:key="name" wx:for-item="x" wx:for-index="i"  bind:tap="bindDetailRating">
               <view class="title">{{x.name}}：</view>
               <view class="stars">
-                <view class="one-star {{x.score >= j+1 ? '' : 'gray'}}" wx:for="*****" wx:key="*this" wx:for-index="j">
+                <view class="one-star {{x.score >= star ? '' : 'gray'}}" wx:for="{{[1, 2, 3, 4, 5]}}" wx:key="*this" wx:for-item="star">
                   <image src="/pages/public/images/button/rating_star.svg" mode="aspectFill" />
                 </view>
                 <view class="score">{{x.scoreDisp}}</view>
@@ -167,7 +168,7 @@
             <text class="iconfont icon-report-medical title-icon"></text>
             医疗记录
           </view>
-          <view class="medical-card-actions">
+          <view class="inline-actions">
             <view class="badge-all" bindtap="toMedicalDetail" wx:if="{{medicalTimeline.length}}">查看时间线</view>
             <view class="badge-all" bindtap="toMedicalManage" wx:if="{{is_manager}}">管理</view>
           </view>

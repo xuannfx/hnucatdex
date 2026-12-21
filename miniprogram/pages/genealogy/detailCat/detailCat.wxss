@@ -141,104 +141,113 @@ swiper-item image {
   height: 600rpx;
 }
 
+/* 身份卡叠在头图下缘，照片上的控件留出相同的空间。 */
+.hero-swiper .wx-swiper-dots-horizontal {
+  bottom: 84rpx;
+}
+
 .info {
-  width: 750rpx;
-  box-sizing: border-box;
-  padding: var(--space-lg) var(--space-lg) var(--space-sm);
+  padding: 0 var(--space-lg) var(--space-sm);
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-content: center;
-  background-color: var(--color-gray-light);
-  background-image:
-    radial-gradient(
-      circle at left bottom,
-      var(--color-gray-light) 15rpx,
-      transparent 16rpx
-    ),
-    radial-gradient(
-      circle at right bottom,
-      var(--color-gray-light) 15rpx,
-      transparent 16rpx
-    );
 }
 
-.info .identity {
+.content-card.identity {
+  position: relative;
+  margin: -56rpx 0 0;
+  box-shadow: var(--shadow-card);
+}
+
+.dex-number {
+  position: absolute;
+  bottom: 100%;
+  left: var(--space-xl);
   display: flex;
-  flex-direction: row;
-  align-items: flex-end;
-  margin-bottom: var(--space-lg);
+  align-items: baseline;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: var(--color-primary);
+  color: var(--color-text-onPrimary);
+  font-family: Menlo, Consolas, monospace;
+  font-size: var(--font-size-title3);
+  font-weight: 600;
+  line-height: 1.2;
 }
 
-/* 以下为信息部分 */
-.info .name {
+.dex-number .t-caption1 {
+  color: inherit;
+}
+
+.identity-heading,
+.identity-status,
+.identity-stats,
+.stat-value {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.identity-heading {
+  margin-bottom: var(--space-sm);
+}
+
+.cat-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.gender {
+  flex: none;
+  width: 36rpx;
   height: 36rpx;
-  font-size: var(--font-size-title2);
-  line-height: 36rpx;
+}
 
-  font-weight: 450;
-  letter-spacing: 4rpx;
-  margin-left: var(--space-xs);
-  padding-bottom: var(--space-sm);
+.mpcode {
   display: flex;
   align-items: center;
+  justify-content: center;
+  margin: calc(-1 * var(--space-sm)) calc(-1 * var(--space-md)) calc(-1 * var(--space-sm)) auto;
+  flex: none;
+  width: 88rpx;
+  height: 88rpx;
 }
 
-.info image.gender {
-  margin-left: var(--space-xs);
-  height: 34rpx;
-  width: 34rpx;
-  padding-bottom: var(--space-sm);
+.mpcode .iconfont {
+  font-size: 32rpx;
 }
 
-.info .count {
-  margin-left: var(--space-md);
-  order: 2;
-  flex-direction: column;
-  display: flex;
-  align-items: center;
-  font-size: var(--font-size-caption1);
-  font-weight: bold;
-  letter-spacing: 1rpx;
-  color: var(--color-black-light);
-}
-
-.identity .iconfont {
-  font-size: 30rpx;
-  color: var(--color-primary);
-}
-
-.count image {
-  height: 20rpx;
-  width: 35rpx;
-  margin: 0 3rpx 0 var(--space-xxs);
-}
-
-.comment image {
-  height: 27rpx;
-  width: 27rpx;
-}
-
-.info .count.first {
-  margin-left: auto;
-}
-
-.tags {
-  display: flex;
-  align-items: center;
+.identity-status {
+  justify-content: space-between;
+  flex-wrap: wrap;
   gap: var(--space-sm);
 }
 
-.tags .mpcode {
+.identity-status .form-button {
+  flex: none;
   margin-left: auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  min-width: 64rpx;
-  min-height: 64rpx;
-  font-size: var(--font-size-title2);
-  color: var(--color-primary-text);
+  font-weight: 500;
+}
+
+.identity-stats {
+  margin-top: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 2rpx dashed var(--color-border);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat {
+  flex: 1;
+  gap: var(--space-xxs);
+}
+
+.stat-value {
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.stat-value .iconfont {
+  font-size: var(--font-size-subhead);
 }
 
 .badge-all {
@@ -264,7 +273,7 @@ swiper-item image {
 }
 
 .details {
-  margin-top: var(--space-lg);
+  margin-top: var(--space-md);
 
   display: flex;
   justify-content: space-between;
@@ -571,11 +580,10 @@ swiper-item image {
   margin-bottom: var(--space-lg);
 }
 
-/* 点赞数：照片右下角的深色玻璃胶囊，避开底部圆角和指示点 */
-.best-photo .like-count {
+/* 精选照片较多时，改用页码。 */
+.hero .photo-counter {
   position: absolute;
-  right: var(--space-lg);
-  bottom: 56rpx;
+  bottom: 84rpx;
   height: 56rpx;
   padding: 0 var(--space-md);
   border-radius: var(--radius-pill);
@@ -586,9 +594,13 @@ swiper-item image {
   color: var(--color-text-inverse);
   display: flex;
   align-items: center;
-  font-size: var(--font-size-subhead);
   font-weight: 600;
   box-shadow: var(--glass-dark-specular);
+  pointer-events: none;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: var(--font-size-caption1);
+  font-variant-numeric: tabular-nums;
 }
 
 /* 只展示赞数，用点赞组件的实心心（大小由 size 给），和数字之间留一点空 */
@@ -828,8 +840,7 @@ swiper-item image {
   border-bottom: 1rpx solid var(--color-gray-light);
 }
 
-.one-rating .title,
-one-rating-title {
+.one-rating .title {
   font-size: var(--font-size-footnote);
   text-align: right;
 }
@@ -866,8 +877,7 @@ one-rating-title {
   font-weight: bold;
 }
 
-/* 医疗记录 */
-.medical-card-actions {
+.inline-actions {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
@@ -878,12 +888,13 @@ one-rating-title {
   justify-content: flex-start;
 }
 
-.medical-card-actions .badge-all {
+.inline-actions .badge-all {
   float: none;
   flex: none;
   margin: 0;
 }
 
+/* 医疗记录 */
 .medical-summary-meta,
 .timeline-meta {
   display: flex;
@@ -1059,14 +1070,6 @@ one-rating-title {
 .timeline-photos {
   margin-left: auto;
 }
-
-/* 领养入口保留原来的浅橙渐变，内容居中。 */
-.form-button.adopt-banner {
-  margin-top: var(--space-lg);
-  background: var(--grad-warm-banner);
-  color: var(--color-primary-text);
-}
-
 
 .badge-item-medal .badge-item-avatar {
   display: block;

@@ -29,7 +29,7 @@ import {
 import {
   getGlobalSettings
 } from "../../../utils/page";
-import { convertRatingList, genDefaultRating } from "../../../utils/rating";
+import { convertRatingList } from "../../../utils/rating";
 import { showMpcode } from "../../../utils/mpcode";
 import { signCosUrl } from "../../../utils/common";
 import api from "../../../utils/cloudApi";
@@ -76,6 +76,8 @@ Page({
    */
   data: {
     cat: {},
+    photoMax: 0,
+    heroIndex: 0,
     album: [], // 所有照片
     bottomText: config.text.detail_cat.bottom_text_loading,
     showHoverHeader: false, // 显示浮动的相册标题
@@ -112,7 +114,6 @@ Page({
   jsData: {
     // 页面设置，从global读取
     page_settings: {},
-    photoMax: 0,
     albumMax: 0,
     loadingAlbum: false,
     whichGallery: "", // 预览时记录展示的gallery是精选还是相册
@@ -136,7 +137,7 @@ Page({
     app.globalData.pendingCatDetail = null;
     if (init && init.cat && init.cat._id === this.jsData.cat_id
       && Date.now() - (init.ts || 0) < 30000) {
-      this.setData({ cat: this.buildInitCat(init.cat) });
+      this.setData({ cat: this.buildDetailCat(init.cat, init.cat.photo || null) });
     }
 
     // 判断是否为管理员：不阻塞加载，结果回来再刷新视图
@@ -196,17 +197,13 @@ Page({
     });
   },
 
-  // 用列表页传入的猫对象构造详情页首屏数据（结构与 loadCat 的处理保持一致）
-  buildInitCat(cat) {
-    // 没有照片就留空：页面上显示名字字头，海报会提示先选一张封面
-    const avatar = cat.photo || null;
-    const c = { ...cat };
-    c.photo = [];
-    c.avatar = avatar;
-    let chars = c.characteristics;
-    if (Array.isArray(chars)) chars = chars.join('，');
-    c.characteristics_string = chars ? (chars + '\n') : '';
-    if (c.habit) c.characteristics_string += c.habit;
+  // 列表预览和完整档案共用展示格式，保留原始 _no 供扫码使用。
+  buildDetailCat(cat, avatar) {
+    const c = { ...cat, photo: [], avatar };
+    const no = cat._no || '';
+    c.displayNo = /^c[0-9]+$/.test(no) ? no.slice(1).padStart(3, '0') : no;
+    const traits = Array.isArray(cat.characteristics) ? cat.characteristics.join('，') : cat.characteristics;
+    c.characteristics_string = [traits, cat.habit].filter(Boolean).join('\n');
     if (c.rating) {
       // 浅拷贝 rating，避免写 catRatings 污染列表页的数据
       c.rating = { ...c.rating, catRatings: convertRatingList(c.rating.scores) };
@@ -286,8 +283,9 @@ Page({
     return this.onShareAppMessage();
   },
 
-  swiperLast(e) {
+  onHeroChange(e) {
     const current = e.detail.current;
+    this.setData({ heroIndex: current });
     if (current === this.data.cat.photo.length - 1) {
       this.loadMorePhotos(this.data.cat._id);
     }
@@ -300,32 +298,10 @@ Page({
     });
     if (!cat && isDemoMode()) {
       cat = getDemoCat(this.jsData.cat_id);
-      cat.photo = [];
-      cat.characteristics = '';
-      cat.habit = '';
-      cat.rating = null;
-    } else {
-      cat.photo = [];
     }
-    if (!cat.characteristics) cat.characteristics = '';
-    if (cat.characteristics.length) {
-      cat.characteristics_string = cat.characteristics + '\n';
-    } else {
-      cat.characteristics_string = '';
-    }
-    if (cat.habit) {
-      cat.characteristics_string += cat.habit;
-    }
-    
     const avatar = await getAvatar(cat._id);
-    cat.avatar = avatar || null;
-
-    if (cat.rating) {
-      cat.rating.catRatings = convertRatingList(cat.rating.scores);
-    }
-    this.setData({
-      cat: cat
-    });
+    cat = this.buildDetailCat(cat, avatar || null);
+    this.setData({ cat });
 
     await Promise.all([
       this.reloadPhotos(),
@@ -384,7 +360,8 @@ Page({
       verified: true,
       best: true
     };
-    this.jsData.photoMax = (await app.cloud.db.collection('photo').count(qf)).result;
+    const { result: photoMax } = await app.cloud.db.collection('photo').count(qf);
+    this.setData({ photoMax });
     await Promise.all([
       this.loadMorePhotos(),
       this.reloadAlbum(),
@@ -425,7 +402,7 @@ Page({
   async loadMorePhotos() {
     var cat = this.data.cat;
     // 给这个参数是防止异步
-    if (this.data.cat.photo.length >= this.jsData.photoMax) {
+    if (this.data.cat.photo.length >= this.data.photoMax) {
       return false;
     }
     const qf = {
@@ -495,6 +472,9 @@ Page({
   bindRating() {
     wx.navigateTo({
       url: '/pages/genealogy/detailCat/ratingDetail/ratingDetail?cat_id=' + this.data.cat._id,
+      events: {
+        ratingUpdated: rating => this.setData({ 'cat.rating': rating }),
+      },
     });
   },
 
@@ -529,7 +509,7 @@ Page({
     // preload逻辑
     const preload = this.jsData.page_settings.galleryPreload;
     const photo_count = this.data.galleryPhotos.length;
-    if (this.jsData.whichGallery == 'best' && photo_count - index <= preload && photo_count < this.jsData.photoMax) {
+    if (this.jsData.whichGallery == 'best' && photo_count - index <= preload && photo_count < this.data.photoMax) {
       console.log("[bindGalleryChange] - 加载更多精选图");
       await this.loadMorePhotos(); //preload
 
@@ -976,6 +956,7 @@ Page({
     this.triggerEvent('close');
   },
   bindDetailRating(e) {
+    if (!this.data.cat.rating?.count) return;
     let { showDetailRating } = this.data;
 
     this.setData({
