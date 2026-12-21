@@ -29,7 +29,7 @@
           <view wx:elif="{{item.cat.name}}" class="relation-cat-avatar cat-avatar-initial">{{av.cat(item.cat.name)}}</view>
           <view wx:else class="relation-cat-avatar"></view>
           <view class="relation-cat-info">
-            <view class="relation-cat-name">{{item.cat.name || '点击选择猫猫'}}</view>
+            <view class="relation-cat-name">{{item.cat.name || (item.cat_id ? '关联猫咪已失效' : '点击选择猫猫')}}</view>
             <view class="relation-cat-location" wx:if="{{item.cat.campus}}">{{item.cat.campus}} {{item.cat.area}}</view>
           </view>
         </view>

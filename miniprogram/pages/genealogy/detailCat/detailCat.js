@@ -301,13 +301,13 @@ Page({
     }
     const avatar = await getAvatar(cat._id);
     cat = this.buildDetailCat(cat, avatar || null);
-    this.setData({ cat });
+    this.setData({ cat: { ...cat, relations: [] } });
 
     await Promise.all([
       this.reloadPhotos(),
       this.loadCommentCount(),
       this.loadFollowCount(),
-      this.loadRelations(),
+      this.loadRelations(cat.relations),
       this.reloadCatBadge(),
       this.getMedicalTimeline(cat._id),
     ]);
@@ -324,13 +324,8 @@ Page({
   },
 
   // 更新关系列表
-  async loadRelations() {
-    var cat = this.data.cat;
-    var relations = this.data.cat.relations;
-    console.log("[loadRelations] - ", cat);
-    if (!cat._id || !relations) {
-      return false;
-    }
+  async loadRelations(relations) {
+    if (!relations?.length) return;
 
     const ids = relations.map(r => r.cat_id);
     const [cats, avatars] = await Promise.all([
@@ -344,10 +339,8 @@ Page({
       }
     }
 
-    console.log("[loadRelations] - ", relations);
-
     this.setData({
-      "cat.relations": relations,
+      "cat.relations": relations.filter(r => r.cat),
     });
   },
 
