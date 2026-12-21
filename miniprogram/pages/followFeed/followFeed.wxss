@@ -383,11 +383,6 @@ image {
   height: 90.3rpx;
   margin: var(--space-xs) auto 200rpx;
 }
-.loadnomore image {
-  width: 750rpx;
-  height: 100rpx;
-  margin: var(--space-xs) 0 200rpx 0;
-}
 .loadnomore {
   font-size: var(--font-size-footnote);
   text-align: center;

@@ -79,7 +79,7 @@ Page({
     photoMax: 0,
     heroIndex: 0,
     album: [], // 所有照片
-    bottomText: config.text.detail_cat.bottom_text_loading,
+    albumEnd: false,
     showHoverHeader: false, // 显示浮动的相册标题
     navSolid: false, // 滚过照片后导航栏变实底
     navStyle: '', // 胶囊位置算出的导航尺寸变量
@@ -386,6 +386,7 @@ Page({
     };
     this.jsData.albumMax = (await app.cloud.db.collection('photo').count(qf_album)).result;
     this.jsData.album_raw = [];
+    this.setData({ albumEnd: false });
     await this.loadMoreAlbum();
     this.setData({
       albumMax: this.jsData.albumMax
@@ -532,9 +533,7 @@ Page({
     }
 
     if (this.jsData.album_raw.length >= this.jsData.albumMax) {
-      this.setData({
-        bottomText: config.text.detail_cat.bottom_text_end
-      })
+      this.setData({ albumEnd: true });
       return false;
     }
     const qf = {
@@ -644,7 +643,8 @@ Page({
     }
     this.jsData.loadingAlbum = false;
     this.setData({
-      album: result
+      album: result,
+      albumEnd: this.jsData.album_raw.length >= this.jsData.albumMax
     });
   },
 

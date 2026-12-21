@@ -38,11 +38,6 @@ scroll-view {
   height: 90.3rpx;
   margin: var(--space-xs) 292rpx 200rpx 292rpx;
 }
-.loadnomore image {
-  width: 750rpx;
-  height: 100rpx;
-  margin: var(--space-xs) 0 200rpx 0;
-}
 
 /* 广告栏 */
 
@@ -379,7 +374,7 @@ scroll-view {
 .filter-body-wrap {
   flex-shrink: 0;
   overflow: hidden;
-  max-height: calc(100vh - var(--filter-top, var(--search-area)) - 232rpx - var(--tab-bar-height));
+  max-height: calc(100vh - var(--filter-top, var(--search-area)) - 240rpx - var(--tab-bar-height));
   transition: height var(--duration-base) var(--ease-out);
 }
 
@@ -400,8 +395,8 @@ scroll-view {
 /* 页面给所有 scroll-view 铺了灰底，这里改回卡片白 */
 .filter-body {
   background-color: var(--color-surface);
-  /* 卡片最高到窗口底部留 32rpx：减去分组标签 84rpx 和按钮区 116rpx */
-  max-height: calc(100vh - var(--filter-top, var(--search-area)) - 232rpx - var(--tab-bar-height));
+  /* 卡片最高到窗口底部留 32rpx：减去分组标签 84rpx 和按钮区 124rpx */
+  max-height: calc(100vh - var(--filter-top, var(--search-area)) - 240rpx - var(--tab-bar-height));
   flex: 1;
   min-height: 0;
   box-sizing: border-box;
@@ -459,11 +454,50 @@ scroll-view {
   font-weight: 600;
 }
 
+.colour-grid {
+  width: 100%;
+  /* 和「全部花色」之间补到 space-md，和面板上下留白一样 */
+  margin-top: calc(var(--space-md) - var(--space-sm));
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.filter-chip.colour-choice {
+  position: relative;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 136rpx;
+  height: auto;
+  padding: var(--space-xs) var(--space-xxs);
+  border-radius: var(--radius-md);
+  text-align: center;
+  font-size: var(--font-size-footnote);
+}
+
+.colour-choice:not(.active) {
+  border-color: transparent;
+  background-color: var(--color-gray-light);
+}
+
+.colour-choice image {
+  width: 96rpx;
+  height: 96rpx;
+  margin: -8rpx 0;
+  filter: drop-shadow(var(--shadow-figure));
+}
+
+.colour-choice.active image {
+  filter: drop-shadow(0 0 2rpx var(--color-selected-text));
+}
+
+
 .filter-actions {
   flex-shrink: 0;
   display: flex;
   gap: var(--space-sm);
-  padding: var(--space-sm) var(--space-md) var(--space-md);
+  /* 上留白同内容区底部（.filter-chip-row 的 space-md），分隔线上下空白一样 */
+  padding: var(--space-md);
   border-top: 1rpx solid var(--color-gray-normal);
 }
 

@@ -1,6 +1,7 @@
 import { serializeCommentPaper } from "../../utils/commentPaper";
 import {
   deepcopy,
+  randomInt,
   getDateWithDiffHours,
   formatShortDate
 } from "../../utils/utils";
@@ -30,6 +31,10 @@ import {
 } from "../../utils/recommend";
 
 const app = getApp();
+
+function pickEndColour(cats) {
+  return cats?.length ? cats[randomInt(0, cats.length)]?.colour : '';
+}
 
 // 每次触底加载的数量
 const loadCount = 13;
@@ -108,6 +113,7 @@ Page({
             ...cat,
             hasNewDynamic: cat.hasNewDynamic ?? !!cat.svgImg?.includes('url(%23gradient)'),
           })),
+          endColour: pickEndColour(cachedData.followCatsList),
           followCats: cachedData.followCats || [],
           loadnomore: cachedData.loadnomore,
           user: cachedData.user  // 也恢复用户数据
@@ -338,7 +344,7 @@ Page({
     // 按最新动态时间排序
     followCatsList.sort((a, b) => b.latestTime - a.latestTime);
     console.log('关注列表', followCatsList);
-    this.setData({ followCatsList: followCatsList });
+    this.setData({ followCatsList, endColour: pickEndColour(followCatsList) });
   },
 
   // 加载「推荐关注」：关注少于 recommendThreshold 只时才展示

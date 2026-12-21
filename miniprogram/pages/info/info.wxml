@@ -2,9 +2,10 @@
 <nav-title title="关于" scrolled="{{navScrolled}}" />
 
 <view class="ticket-edge">
-  <view class="ticket-cat" hover-class="hiding" hover-start-time="0" hover-stay-time="400" aria-label="摸摸猫猫">
-    <view wx:if="{{peekCoat}}" class="ticket-peek {{nextCoat ? 'leaving' : ''}}" bindanimationend="finishPeekSwap">
-      <peek-cat class="ticket-mascot" coat="{{peekCoat}}" />
+  <view class="ticket-cat" bindtap="patPeekCat" aria-role="button" aria-label="{{peekLeg ? '摸摸猫爪' : '摸摸猫猫'}}">
+    <view wx:if="{{peekCoat}}" class="ticket-peek {{nextPeek ? 'leaving' : ''}} {{peekLeg ? 'kicking' : ''}}" bindanimationend="finishPeekSwap">
+      <image wx:if="{{peekLeg}}" class="ticket-leg" src="{{peekLeg}}" mode="aspectFit" />
+      <peek-cat wx:else class="ticket-mascot" coat="{{peekCoat}}" />
     </view>
   </view>
 </view>

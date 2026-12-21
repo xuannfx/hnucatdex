@@ -293,7 +293,8 @@
       </view>
 
       <view class='loading'>
-        {{bottomText}}
+        <list-end wx:if="{{albumEnd && albumMax}}" colour="{{cat.colour}}" />
+        <text wx:elif="{{!albumEnd}}">{{text_cfg.detail_cat.bottom_text_loading}}</text>
       </view>
     </view>
   </view>

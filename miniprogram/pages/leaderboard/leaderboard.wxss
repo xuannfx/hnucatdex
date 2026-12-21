@@ -46,11 +46,6 @@ page {
   height: 90.3rpx;
   margin: var(--space-xs) auto;
 }
-.loadnomore image {
-  width: 750rpx;
-  height: 100rpx;
-  margin: var(--space-xs) 0;
-}
 
 .ellipsis-text {
   overflow: hidden;

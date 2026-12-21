@@ -1,7 +1,5 @@
+import { PEEK_COATS } from "../../utils/catLeg";
 import { randomInt } from "../../utils/utils";
-
-// 探头猫（components/peekCat）的花色
-const PEEK_COATS = ["tabby", "calico", "brown-tabby", "cow", "orange-white", "black", "white"];
 // components/newsModal/newsModal.js
 Component({
     options: {

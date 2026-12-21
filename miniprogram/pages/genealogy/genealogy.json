@@ -1,5 +1,6 @@
 {
   "usingComponents": {
+    "list-end": "/components/listEnd/listEnd",
     "newsModal": "/components/newsModal/newsModal",
     "cat-chip": "/components/catChip/catChip",
     "cat-sheet": "/components/catSheet/catSheet",

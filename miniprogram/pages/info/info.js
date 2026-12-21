@@ -7,10 +7,10 @@ import { checkUpdate, seenVersion } from "../../utils/version";
 import { signCosUrl, friendStats } from "../../utils/common";
 import { fallbackLogo, appLogo } from "../../utils/assets";
 import api from "../../utils/cloudApi";
+import { catLegOfCoat, PEEK_COATS } from "../../utils/catLeg";
 
 const share_text = text_cfg.app_name + ' - ' + text_cfg.info.share_tip;
 
-const PEEK_COATS = ["tabby", "calico", "brown-tabby", "cow", "orange-white", "black", "white"];
 
 const app = getApp();
 
@@ -128,7 +128,8 @@ function selfAppid() {
 Page({
   data: {
     peekCoat: '',
-    nextCoat: '',
+    peekLeg: '',
+    nextPeek: null,
     logo_img: appLogo,
     // 友链用了兜底图时在跑马灯里加圆底，和其他圆形 logo 对齐
     fallbackLogo,
@@ -277,14 +278,21 @@ Page({
    */
   onHide() {
     // 快速离开时直接完成换猫，避免下次回来停在票根后面。
-    if (this.data.nextCoat) this.finishPeekSwap();
+    this.finishPeekSwap();
     this.stopFriendMarquee();
   },
 
+  patPeekCat() {
+    const { peekCoat, peekLeg, nextPeek } = this.data;
+    if (nextPeek || !peekCoat) return;
+    // 摸头时偶尔转身，再摸一次一定转回来。藏到票根后才切换图案。
+    const leg = !peekLeg && Math.random() < 1 / 3 ? catLegOfCoat(peekCoat) : '';
+    this.setData({ nextPeek: { peekCoat, peekLeg: leg } });
+  },
+
   finishPeekSwap() {
-    if (this.data.nextCoat) {
-      this.setData({ peekCoat: this.data.nextCoat, nextCoat: '' });
-    }
+    const { nextPeek } = this.data;
+    if (nextPeek) this.setData({ ...nextPeek, nextPeek: null });
   },
 
   onUnload() {
@@ -321,7 +329,9 @@ Page({
     if (!this.data.peekCoat || switched) {
       const coat = PEEK_COATS[Math.floor(Math.random() * PEEK_COATS.length)];
       if (!this.data.peekCoat) this.setData({ peekCoat: coat });
-      else if (coat !== this.data.peekCoat) this.setData({ nextCoat: coat });
+      else if (coat !== this.data.peekCoat || this.data.peekLeg) {
+        this.setData({ nextPeek: { peekCoat: coat, peekLeg: '' } });
+      }
     }
     // 友链管理页保存过：重新读友链，跑马灯从头开始
     if (this._friendLinksDirty) {

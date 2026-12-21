@@ -23,7 +23,7 @@ page {
 }
 
 .ticket-peek {
-  --peek-offset: 84rpx;
+  --peek-offset: 96rpx;
   --peek-opacity: 1;
   animation: peek-up var(--duration-base) var(--ease-out) both;
 }
@@ -32,7 +32,7 @@ page {
   animation: peek-down var(--duration-fast) var(--ease-out) both;
 }
 
-/* 藏过票根边缘再换花色，轻触躲藏由内层独立响应。 */
+/* 藏过票根边缘再换花色，转身和切 tab 共用同一段动效。 */
 @keyframes peek-down {
   from { transform: translateY(0); opacity: 1; }
   to { transform: translateY(var(--peek-offset)); opacity: var(--peek-opacity); }
@@ -44,11 +44,31 @@ page {
 
 .ticket-mascot {
   display: block;
-  transition: transform var(--duration-base) var(--ease-out);
 }
 
-.ticket-cat.hiding .ticket-mascot {
-  transform: translateY(56rpx);
+/* 转身后的猫屁股比探头猫大：外层盒子跟着放大到整张图，图片不再超出外层。
+   外层在做进出动画，有的机型会把超出外层盒子的部分裁掉，猫屁股会被切成直边。 */
+.ticket-peek.kicking {
+  width: 140rpx;
+  height: 140rpx;
+  margin: -32rpx 0 0 -14rpx;
+}
+
+.ticket-leg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 70% 40%;
+  transition: transform var(--duration-press) var(--ease-out);
+  filter: drop-shadow(var(--shadow-figure));
+}
+
+.ticket-peek.leaving.kicking {
+  animation-delay: var(--duration-press);
+}
+
+.ticket-peek.leaving .ticket-leg {
+  transform: rotate(14deg);
 }
 
 .content-card.ticket {
@@ -188,8 +208,11 @@ page {
     --peek-opacity: 0;
   }
 
-  .shortcut-pressed image,
-  .ticket-cat.hiding .ticket-mascot {
+  .ticket-peek.leaving .ticket-leg {
+    transform: none;
+  }
+
+  .shortcut-pressed image {
     transform: none;
   }
 }

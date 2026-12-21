@@ -1,5 +1,6 @@
 {
   "usingComponents": {
+    "list-end": "/components/listEnd/listEnd",
     "nav-title": "/components/navTitle/navTitle",
     "popup": "/components/popup/popup",
     "like-heart": "/components/likeHeart/likeHeart",

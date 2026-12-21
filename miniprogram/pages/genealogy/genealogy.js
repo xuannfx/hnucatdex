@@ -1,3 +1,4 @@
+import { catLeg } from "../../utils/catLeg";
 import {
   shuffle,
   regReplace,
@@ -319,7 +320,7 @@ Page({
       name: '花色',
       category: [{
         name: '全部花色',
-        items: res.colour.map(name => ({ name })),
+        items: res.colour.map(name => ({ name, image: catLeg(name) })),
         all_active: true
       }]
     };

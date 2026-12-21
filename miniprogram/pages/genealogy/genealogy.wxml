@@ -69,8 +69,14 @@
         <block wx:if='{{filters[filters_sub].cateKey}}'>
           <view wx:for='{{filters[filters_sub].category}}' wx:key='name' wx:for-item='campus' wx:for-index='ki' wx:if='{{ki > 0}}' class='filter-chip {{campus_on[ki] ? "active" : ""}}' bindtap='fPick' data-cat='{{ki}}' aria-role="button" aria-selected="{{campus_on[ki]}}">{{campus.name}}</view>
         </block>
-        <block wx:elif='{{cat.items.length}}'>
-          <view wx:for='{{cat.items}}' wx:key='name' class='filter-chip {{item.active ? "active" : ""}}' bindtap='fPick' data-cat='{{0}}' data-item='{{index}}' aria-role="button" aria-selected="{{item.active}}">{{item.name}}</view>
+        <block wx:elif="{{filters[filters_sub].key === 'colour'}}">
+          <view class="colour-grid">
+            <view wx:for="{{cat.items}}" wx:key="name" class="filter-chip colour-choice {{item.active ? 'active' : ''}}"
+                  bindtap="fPick" data-cat="{{0}}" data-item="{{index}}" aria-role="button" aria-selected="{{item.active}}">
+              <image src="{{item.image}}" mode="aspectFit" aria-hidden="true" />
+              <text>{{item.name}}</text>
+            </view>
+          </view>
         </block>
       </view>
       <view class='filter-group' wx:elif='{{cat.items.length && (!filters[filters_sub].cateKey || campus_on[ci])}}'>
@@ -121,9 +127,7 @@
   <view class='loading' wx:if='{{!loadnomore}}'>
     <image src='/pages/public/images/system/loading.gif'></image>
   </view>
-  <view class='loadnomore' wx:else>
-    <image src='/pages/public/images/system/nomore.png'></image>
-  </view>
+  <list-end wx:else colour="{{cats[cats.length - 1].colour}}" empty="{{!cats.length}}" />
   <!-- 底tab占位 -->
   <view class="tab-bar-spacer"></view>
 </scroll-view>

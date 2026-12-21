@@ -64,9 +64,7 @@
       <view class='loading' wx:if='{{!loadnomore}}'>
         <image src='/pages/public/images/system/loading.gif'></image>
       </view>
-      <view class='loadnomore' wx:else>
-        <image src='/pages/public/images/system/nomore.png'></image>
-      </view>
+      <list-end wx:else />
       <view class="hide">
         <image wx:for="{{tempPics}}" wx:key="null" src="{{item.pic}}" bindload="loadPic" binderror="loadPicError" data-index="{{index}}" />
       </view>
