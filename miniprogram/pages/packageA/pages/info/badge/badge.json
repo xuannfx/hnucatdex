@@ -5,6 +5,6 @@
     "page-nav": "/components/pageNav/pageNav"
   },
   "navigationStyle": "custom",
-  "navigationBarTitleText": "徽章口袋",
+  "navigationBarTitleText": "小猫徽章",
   "backgroundColor": "#f6f5f3"
 }

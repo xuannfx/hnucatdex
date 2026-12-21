@@ -28,7 +28,7 @@
 
   <view class="empty" wx:if="{{loaded && !totalCount}}">
     <view class="empty-title">还没有送出过徽章</view>
-    <view class="empty-sub">在徽章口袋里点开一枚，送给心动的猫猫吧</view>
+    <view class="empty-sub">在小猫徽章里点开一枚，送给心动的猫猫吧</view>
   </view>
   <view class="loading" wx:if="{{!loaded}}">加载中…</view>
 </view>

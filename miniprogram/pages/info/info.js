@@ -159,7 +159,7 @@ Page({
         path: "/pages/info/userInfo/userInfo",
       }, {
         icon: "/pages/public/images/info/btn/badge.svg",
-        label: "徽章口袋",
+        label: "小猫徽章",
         path: "/pages/packageA/pages/info/badge/badge",
       }, {
         icon: "/pages/public/images/info/btn/achievement.svg",

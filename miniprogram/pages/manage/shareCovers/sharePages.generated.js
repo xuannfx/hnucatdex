@@ -28,7 +28,7 @@ export const groupRows = [
   ] },
   { name: "关于", rows: [
     {"route":"pages/info/info","name":"关于","depth":0},
-    {"route":"pages/packageA/pages/info/badge/badge","name":"徽章口袋","depth":1},
+    {"route":"pages/packageA/pages/info/badge/badge","name":"小猫徽章","depth":1},
     {"route":"pages/packageA/pages/info/badge/badgeHistory/badgeHistory","name":"赠予记录","depth":2},
     {"route":"pages/info/reward/reward","name":"投喂罐头","depth":1},
     {"route":"pages/info/feedback/feedback","name":"信息反馈","depth":1},

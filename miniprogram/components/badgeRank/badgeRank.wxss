@@ -3,12 +3,19 @@
 @import "/pages/public/wxss/card.wxss";
 @import "/pages/public/wxss/cat-list.wxss";
 
+:host {
+  --badge-overhang: 10rpx;
+}
+
 .h-filter-list {
   display: flex;
   justify-content: center;
+  margin-bottom: var(--space-sm);
 }
-.h-filter-item.long {
-  margin: var(--space-md) var(--space-xs);
+
+/* 对齐照片点赞榜的卡片顶边，扣掉徽章高出卡片的部分。 */
+.h-filter-list.with-badges {
+  margin-bottom: calc(var(--space-sm) - var(--badge-overhang));
 }
 
 .tip {
@@ -64,7 +71,7 @@
 
 /* 卡片从徽章下方开始，保留原来左上角图标的位置。 */
 .badge-list {
-  margin-top: -110rpx;
+  margin-top: calc(var(--badge-overhang) - 120rpx);
   padding-top: 120rpx;
 }
 

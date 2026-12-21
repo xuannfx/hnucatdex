@@ -1,5 +1,5 @@
 <!-- 导航栏浮在页面上方，滚动后淡入材质 -->
-<page-nav title="徽章口袋" scrolled="{{navScrolled}}" overlay="{{true}}" bind:metrics="onNavMetrics" />
+<page-nav title="小猫徽章" scrolled="{{navScrolled}}" overlay="{{true}}" bind:metrics="onNavMetrics" />
 <!-- 日式扭蛋机：整台用样式画，柜体是品牌色、扭蛋是等级色，换主题自动跟着变。转动右下的把手抽每日免费的一次 -->
 <view class="stage">
   <view class="nav-cap" style="height: {{navH}}px;"></view>
@@ -87,10 +87,10 @@
   </view>
 </view>
 
-<!-- 徽章口袋：按等级分组的三列网格，跟着页面滚动 -->
+<!-- 小猫徽章：按等级分组的三列网格，跟着页面滚动 -->
 <view class="pocket">
   <view class="pocket-head">
-    <view class="pocket-title title-with-icon"><text class="iconfont icon-award title-icon"></text>徽章口袋</view>
+    <view class="pocket-title title-with-icon"><text class="iconfont icon-award title-icon"></text>小猫徽章</view>
     <view class="pocket-link" bindtap="toHistory">赠予记录<text class="iconfont icon-chevron-right"></text></view>
   </view>
 
