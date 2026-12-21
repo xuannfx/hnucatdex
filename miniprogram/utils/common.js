@@ -275,6 +275,20 @@ function formatCount(value) {
   return (k < 10 ? Math.floor(k * 10) / 10 : Math.floor(k)) + "K";
 }
 
+// 友链四列预览用短文案，详情保留实际数量。
+function friendStats(stats) {
+  if (!stats) return [];
+  return [
+    [stats.cats, "只", "猫咪"],
+    [stats.photos, "张", "照片"],
+    [stats.notes, "张", "便利贴"],
+  ].filter(([count]) => count > 0).map(([count, unit, label]) => ({
+    label,
+    value: `${count} ${unit}`,
+    summary: `${count < 10000 ? count : formatCount(count)} ${unit}${label}`,
+  }));
+}
+
 // 格式化时间为 "YYYY-MM-DD HH:mm:ss" 格式
 function formatTime(date) {
   const y = date.getFullYear();
@@ -294,4 +308,5 @@ module.exports = {
   signCosUrl,
   formatTime,
   formatCount,
+  friendStats,
 }

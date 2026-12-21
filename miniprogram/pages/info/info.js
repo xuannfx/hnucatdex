@@ -4,7 +4,7 @@ import { text as text_cfg, mpcode_img } from "../../config";
 import { showTab, tabBarOnScroll, navTitleOnScroll } from "../../utils/page";
 import { getNewBadgeCount } from "../../utils/achievement";
 import { checkUpdate, seenVersion } from "../../utils/version";
-import { signCosUrl, formatCount } from "../../utils/common";
+import { signCosUrl, friendStats } from "../../utils/common";
 import { fallbackLogo, appLogo } from "../../utils/assets";
 import api from "../../utils/cloudApi";
 
@@ -85,20 +85,12 @@ function buildFriendApps(friendLink, selfAppid) {
   }
 
   apps = apps.map((item) => {
-    const stats = item.stats || {};
-    // 不再让站长挑显示哪些：有值就显示，为 0 的自然不出现。
-    // 四列预览只显示首个有效指标，完整摘要保留在详情里。
-    const parts = [
-      stats.cats ? formatCount(stats.cats) + "猫" : "",
-      stats.photos ? formatCount(stats.photos) + "照" : "",
-      stats.notes ? formatCount(stats.notes) + "贴" : "",
-    ].filter(Boolean);
+    const statsRows = friendStats(item.stats);
     return Object.assign({}, item, {
       // 中心列表给的字段是 logoUrl；老快照里存的是 logo，两个都认
       logo: item.logo || item.logoUrl || fallbackLogo,
-      statsText: parts[0] || "",
-      // 详情弹窗用：分隔符换成点，读起来更清楚
-      allStatsText: parts.join(" · "),
+      statsText: statsRows.length ? statsRows[0].summary : "",
+      statsRows,
       campusText: item.campus || item.city || "",
       lastReportText: item.lastReportAt ? fmtDay(item.lastReportAt) : "",
     });

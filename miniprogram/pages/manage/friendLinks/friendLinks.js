@@ -7,7 +7,7 @@ const theme = require("../../../utils/theme");
 
 import { checkAuth } from "../../../utils/user";
 import api from "../../../utils/cloudApi";
-import { uploadFile, signCosUrl, downloadFile, formatCount } from "../../../utils/common";
+import { uploadFile, signCosUrl, downloadFile, friendStats } from "../../../utils/common";
 import { mpcode_img } from "../../../config";
 import { fallbackLogo, appLogo } from "../../../utils/assets";
 
@@ -299,22 +299,11 @@ function isManual(app) {
   return app.source !== "hub";
 }
 
-// 本机上报统计的同一套写法：概数 + 单字单位
 function statsLine(stats) {
-  const s = stats || {};
-  return [
-    s.cats ? formatCount(s.cats) + "猫" : "",
-    s.photos ? formatCount(s.photos) + "照" : "",
-    s.notes ? formatCount(s.notes) + "贴" : "",
-  ].filter(Boolean).join(" · ");
+  return friendStats(stats).map(row => row.summary).join(" · ");
 }
 
 function decorate(app) {
-  const stats = app.stats || {};
-  const parts = [];
-  if (stats.cats) parts.push(`${formatCount(stats.cats)}猫`);
-  if (stats.photos) parts.push(`${formatCount(stats.photos)}照`);
-  if (stats.notes) parts.push(`${formatCount(stats.notes)}贴`);
   const manual = isManual(app);
   // logo 存稳定地址（入库用），logoSrc 是展示地址（签名后 / 中心现取 / 默认图）。
   // 两者必须分开：之前把展示地址写回 logo，保存一次就把签名链接存进库，过期后永久裂图。
@@ -323,7 +312,7 @@ function decorate(app) {
   return Object.assign({}, app, {
     logo: stored,
     logoSrc: shown || DEFAULT_LOGO,
-    statsText: parts.join(" · "),
+    statsText: statsLine(app.stats),
     manual,
     sourceTag: manual ? "手动添加" : "猫谱宇宙",
     sourceText: manual ? "手动添加" : "友链中心",

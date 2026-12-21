@@ -116,14 +116,14 @@
       <view class="fd-name t-title3">{{friendDetail.name}}</view>
       <view class="fd-desc t-body" wx:if="{{friendDetail.desc}}">{{friendDetail.desc}}</view>
     </view>
-    <view class="content-group fd-rows" wx:if="{{friendDetail.campusText || friendDetail.allStatsText || friendDetail.lastReportText}}">
+    <view class="content-group fd-rows" wx:if="{{friendDetail.campusText || friendDetail.statsRows.length || friendDetail.lastReportText}}">
       <view class="fd-row t-footnote" wx:if="{{friendDetail.campusText}}">
         <text class="fd-key">学校或校区</text>
         <text class="fd-val">{{friendDetail.campusText}}</text>
       </view>
-      <view class="fd-row t-footnote" wx:if="{{friendDetail.allStatsText}}">
-        <text class="fd-key">档案规模</text>
-        <text class="fd-val">{{friendDetail.allStatsText}}</text>
+      <view class="fd-row t-footnote" wx:for="{{friendDetail.statsRows}}" wx:key="label">
+        <text class="fd-key">{{item.label}}</text>
+        <text class="fd-val">{{item.value}}</text>
       </view>
       <view class="fd-row t-footnote" wx:if="{{friendDetail.lastReportText}}">
         <text class="fd-key">最近上报</text>
