@@ -47,30 +47,21 @@ scroll-view {
 /* 广告栏 */
 
 .card-ad {
-  /* 原生模板广告：外层与猫卡片同宽，圆角、投影同猫卡片。
-     优选模式下有的样式只画约 300px，不能铺满，所以广告按自身宽度在卡片里水平居中，两侧留白对称。
-     外层不能 overflow: hidden：容器初始高度为 0 时广告被整个裁掉，不会加载 */
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  /* 加载前也保留可测量的宽度，广告加载成功后再加间距。 */
+  flex-shrink: 0;
   width: calc(100% - 2 * var(--space-lg));
-  margin-bottom: var(--space-2xl);
-  border-radius: var(--radius-xl);
-  background-color: var(--color-surface);
-  box-shadow: var(--shadow-card);
 }
 
-/* 不定宽度：样式能铺满时自然铺满，画不满时按实际宽度居中 */
+.card-ad.loaded {
+  margin-bottom: var(--space-2xl);
+}
+
 .card-ad-inner {
   display: block;
-  max-width: 100%;
+  width: 100%;
   /* 圆角裁在广告组件自身上，同猫卡片 */
   border-radius: var(--radius-xl);
   overflow: hidden;
-}
-
-.card-ad.hidden {
-  display: none;
 }
 
 /* 自定义导航栏：状态栏 + 胶囊行，名字靠左；层级高于筛选蒙层（60） */
