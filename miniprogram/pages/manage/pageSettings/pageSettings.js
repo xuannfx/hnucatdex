@@ -394,8 +394,15 @@ Page({
   },
 
   async removeWhiteListUser(e) {
-    const openid = e.currentTarget.dataset.openid;
+    const { openid, name } = e.currentTarget.dataset;
     if (!openid || this.data.pickerSaving) return;
+    // 名单改动直接存到线上，不经过页面底部的「提交」，所以先问一句
+    const { confirm } = await wx.showModal({
+      title: `移除「${name}」？`,
+      content: "移除后立即生效",
+      confirmText: "移除",
+    });
+    if (!confirm) return;
     const openids = parseOpenids(this.data.settings.accessCtrl && this.data.settings.accessCtrl.whiteList)
       .filter(id => id !== openid);
     await this.saveWhiteList(openids);

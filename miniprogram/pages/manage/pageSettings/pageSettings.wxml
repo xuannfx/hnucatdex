@@ -25,19 +25,16 @@ module.exports.indexOf = indexOf;
           <view class="status-copy field-hint">{{desc[group.key][j].tip}}</view>
           <switch checked="{{settings[group.key][j]}}" disabled="{{desc[group.key][j].disabled}}" bindchange="switchChange" data-i="{{group.key}}" data-j="{{j}}" color="var(--color-green)" />
         </view>
-        <view class="white-list" wx:elif="{{desc[group.key][j].type === 'whitelist'}}">
-          <view class="white-list-users" wx:if="{{whiteListUsers.length}}">
-            <view class="white-list-user" wx:for="{{whiteListUsers}}" wx:for-item="u" wx:key="openid">
-              <image class="context-avatar white-list-avatar" src="{{u.avatarUrl || '/pages/public/images/info/default_avatar.png'}}" mode="aspectFill" />
-              <view class="context-copy white-list-name">{{u.nickName}}</view>
-              <button class="white-list-remove" data-openid="{{u.openid}}" bindtap="removeWhiteListUser" aria-label="移出白名单"><text class="iconfont icon-x"></text></button>
-            </view>
+        <view wx:elif="{{desc[group.key][j].type === 'whitelist'}}">
+          <view class="field-hint white-list-tip">{{desc[group.key][j].tip}}</view>
+          <view class="chip-row">
+            <cat-chip wx:for="{{whiteListUsers}}" wx:for-item="u" wx:key="openid" size="lg" link="{{false}}" removable="{{true}}"
+              cat="{{ {_id: u.openid, name: u.nickName, avatar: u.avatarUrl} }}" data-openid="{{u.openid}}" data-name="{{u.nickName}}" bind:remove="removeWhiteListUser" />
+            <button class="form-button compact with-icon white-list-add" bindtap="openWhiteListPicker"><text class="iconfont icon-plus"></text><text>添加用户</text></button>
           </view>
-          <view class="field-hint white-list-empty" wx:else>暂未添加白名单用户</view>
-          <button class="form-button white-list-add" bindtap="openWhiteListPicker">选择用户</button>
         </view>
         <input wx:else class="field-input" type="{{desc[group.key][j].type === 'number' ? 'digit' : 'text'}}" disabled="{{desc[group.key][j].disabled}}" value="{{settings[group.key][j]}}" bindinput="inputChange" data-i="{{group.key}}" data-j="{{j}}" />
-        <view class="field-hint" wx:if="{{desc[group.key][j].type !== 'bool'}}">{{desc[group.key][j].tip}}</view>
+        <view class="field-hint" wx:if="{{desc[group.key][j].type !== 'bool' && desc[group.key][j].type !== 'whitelist'}}">{{desc[group.key][j].tip}}</view>
       </view>
     </view>
     <view class="save-bar">

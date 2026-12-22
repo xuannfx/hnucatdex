@@ -76,7 +76,7 @@ module.exports = {
     whiteList: {
       type: "whitelist",
       label: "受限白名单",
-      tip: "匹配白名单内的用户将不会受到内容管理限制",
+      tip: "名单里的人不受功能限制",
       default: ""
     },
     auditMode: {
