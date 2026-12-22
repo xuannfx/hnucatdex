@@ -13,99 +13,29 @@
 .hub-tip {
   padding: var(--space-md);
   border-radius: var(--radius-md);
-  background: var(--color-gray-normal);
+  background: var(--color-gray-light);
   color: var(--color-gray-max);
   font-size: var(--font-size-subhead);
   line-height: 1.7;
 }
 
-.hub-status-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  margin-bottom: var(--space-xs);
-}
+/* 标题行自己留了间距，紧跟的第一行说明不用再加 */
+.section-heading + .field-hint { margin-top: 0; }
+.section-heading .form-button { flex-shrink: 0; }
+/* 按钮比标题高，上下各收一点，标题行和别的卡片一样高 */
+.hub-heading-btn { margin: -8rpx 0; }
 
-/* field-hint 自带 margin-top:12rpx，在 flex 行里会把文字往下推，和 Tag 错开 */
-.hub-status-row .field-hint {
-  margin-top: 0;
-  line-height: 1.6;
-}
+.hub-report-btn { margin-top: var(--space-md); }
 
-.hub-appid {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  font-family: Menlo, Consolas, monospace;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+/* 卡片里的并排按钮和上文隔开；弹窗底栏的留白由底栏给 */
+.form-section .form-actions { margin-top: var(--space-md); }
 
-/* 状态标签直接用 tag.wxss 的 .tag + .status-*，这里不再另配颜色 */
-
-.hub-report-btn { margin-top: 18rpx; }
-/* 停用是破坏性较小的次要操作，弱化成描边按钮，避免和「立即上报」抢注意力 */
-.hub-disable-btn {
-  background: transparent;
-  color: var(--color-gray-max);
-  border: 1rpx solid var(--color-gray-normal);
-  font-size: var(--font-size-subhead);
-}
-
-.hub-two-col { display: flex; gap: 16rpx; }
 .hub-col { flex: 1; min-width: 0; }
-
-/* 账号：注册 / 登录切换 */
-.hub-seg {
-  display: flex;
-  gap: var(--space-xs);
-  padding: var(--space-xs);
-  margin: var(--space-md) 0 var(--space-xs);
-  background: var(--color-gray-normal);
-  border-radius: var(--radius-pill);
-}
-
-.hub-seg-item {
-  flex: 1;
-  padding: var(--space-sm) 0;
-  text-align: center;
-  font-size: var(--font-size-callout);
-  color: var(--color-gray-max);
-  border-radius: var(--radius-pill);
-}
-
-.hub-seg-item.on {
-  background: var(--color-surface);
-  color: var(--color-black);
-  font-weight: 600;
-}
 
 .hub-err { color: var(--color-red-dark); }
 
-/* 注册前的说明：出现在分段控件下面，只占一块灰底，不和字段抢注意力 */
-.hub-intro { margin: 8rpx 0 24rpx; }
-
-/* 审核状态说明：紧贴标题，和下面第一个字段拉开一点，别和字段标签粘在一起 */
-.hub-center-hint { margin-top: 8rpx; margin-bottom: 12rpx; }
-.hub-account-btn { margin-top: 16rpx; }
-
-/* 验证码按钮：与输入框同高、定宽，倒计时换文案时输入框不会跟着抖 */
-.hub-code-btn {
-  flex: none;
-  width: 240rpx;
-  padding: 0 var(--space-sm);
-  font-size: var(--font-size-subhead);
-  text-align: center;
-}
-
 /* 图形验证码：图 + 输入框同一行，点图换一张。
    图片按 148x44 的两倍像素出，这里给 296rpx 宽、88rpx 高刚好是 1:1，不会被拉伸 */
-.cap-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-}
-
 .cap-pic {
   flex: none;
   width: 296rpx;
@@ -129,25 +59,18 @@
   background: var(--color-gray-normal);
 }
 
-.cap-input {
-  flex: 1;
-  min-width: 0;
-}
-
 .cap-sent { color: var(--color-green-dark); }
 .cap-wait { color: var(--color-gray-max); }
 .cap-resend { margin-left: 12rpx; color: var(--color-text-main); text-decoration: underline; }
 
 /* 小程序图片 / 手动添加的图标：排版用公共的 image-grid、image-thumb、image-upload-tile，
- * 这里只补形状。logo 按微信里的样子圆形展示，要正方形，边长取 image-thumb 的高度 */
+ * 这里只补形状：logo 按微信里的样子圆形展示，和小程序码一样大 */
 .hub-shot {
   position: relative;
   min-width: 0;
 }
 
 .hub-shot-img.is-logo {
-  width: 190rpx;
-  margin: 0 auto;
   border-radius: 50%;
 }
 
@@ -160,16 +83,21 @@
 
 .hub-shot-tip { text-align: center; }
 
-.hub-empty { padding: 24rpx 0; color: var(--color-gray-max); font-size: var(--font-size-subhead); }
-
-.hub-link-row {
+/* 友链列表和挑选弹窗共用一种行 */
+.hub-link-row,
+.hub-pick-row {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
   padding: var(--space-sm) 0;
   border-bottom: 1rpx solid var(--color-gray-light);
+}
+
+.hub-link-row {
   transition: transform var(--duration-press) var(--ease-out), background-color var(--duration-press) ease;
 }
+
+.hub-link-row:last-child { border-bottom: none; }
 
 /* 拖拽手柄：三个竖点，只在手柄上接手势，行本身留给页面滚动 */
 .hub-drag-handle {
@@ -209,74 +137,67 @@
   background: var(--color-gray-light);
 }
 
+/* 圆形头像用公共 context-avatar，这里放大一号 */
 .hub-link-logo {
-  flex-shrink: 0;
-  width: 88rpx;
-  height: 88rpx;
-  border-radius: var(--radius-md);
-  background: var(--color-gray-normal);
+  width: 80rpx;
+  height: 80rpx;
 }
 
-.hub-link-copy { flex: 1; min-width: 0; }
+/* 每行固定两行字：名称 + 更新时间，下面是统计。放不下就省略，行高保持一致 */
+.hub-link-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+}
+
+.hub-link-name,
+.hub-link-stats {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 .hub-link-name {
+  flex: 1;
+  min-width: 0;
   color: var(--color-black-light);
   font-size: var(--font-size-callout);
   line-height: 1.5;
-  overflow-wrap: break-word;
-}
-
-/* 来源标签与更新时间固定占第二行：跟着名字走的话，名字一长标签就被挤到下一行，
- * 列表里同一列的东西忽上忽下 */
-.hub-link-meta {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  margin-top: var(--space-xs);
-}
-
-.hub-link-src {
-  padding: 2rpx var(--space-xs);
-  font-size: var(--font-size-caption1);
-  line-height: 1.6;
 }
 
 .hub-link-updated {
-  min-width: 0;
-  overflow: hidden;
+  flex-shrink: 0;
   color: var(--color-gray-max);
   font-size: var(--font-size-caption1);
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 /* 停更的实例要一眼看出来，别跟「今天更新」一个颜色 */
 .hub-link-updated.is-silent { color: var(--color-orange-dark); }
 
-.hub-link-stats { margin-top: 4rpx; }
-
-/* 活跃度标签单独一行，避免和名称挤在一起 */
-.hub-link-state { margin-top: 8rpx; }
-
-/* 挑选列表里标签说「活跃 / 沉默」，右边补精确时间，方便判断要不要选 */
-.hub-link-time {
-  margin-left: var(--space-xs);
+.hub-link-stats {
   color: var(--color-gray-max);
   font-size: var(--font-size-caption1);
+  line-height: 1.6;
 }
 
-.hub-link-state .tag {
-  padding: 2rpx var(--space-sm);
-  font-size: var(--font-size-caption1);
+/* 每行都有，用灰色图标，不和内容抢；右侧外扩，图标对齐卡片内容边 */
+.hub-link-remove {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 80rpx;
+  height: 80rpx;
+  margin-right: -24rpx;
+  color: var(--color-gray-max);
 }
+.hub-link-remove .iconfont { font-size: 32rpx; }
+.hub-link-remove-hover { opacity: 0.6; }
 
-.hub-link-actions { display: flex; gap: 8rpx; flex-shrink: 0; }
-
-.hub-add-row { display: flex; gap: 16rpx; margin-top: 24rpx; }
-.hub-add-row .form-button { flex: 1; }
+.hub-add-row { display: flex; gap: var(--space-xs); margin: -8rpx 0; }
 
 /* 分组小标题：和上一段内容拉开距离，贴着上面的输入框/开关会显得挤 */
-.field-label { margin-top: 32rpx; }
+.field-label { margin-top: var(--space-lg); }
 .section-title + .field-label,
 .section-heading + .field-label,
 .hub-manual-form > .field-label:first-child { margin-top: 0; }
@@ -296,9 +217,6 @@
 }
 
 .hub-switch-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
   padding: var(--space-md) 0;
   border-bottom: 1rpx solid var(--color-gray-light);
 }
@@ -309,8 +227,6 @@
 /* 不登录时，依赖猫谱宇宙数据的开关关掉并压灰，其他策略照常可调 */
 .hub-switch-row.is-off .hub-switch-title { color: var(--color-gray-mid); }
 
-.hub-switch-copy { flex: 1; min-width: 0; }
-
 .hub-switch-title {
   color: var(--color-black-light);
   font-size: var(--font-size-callout);
@@ -320,14 +236,11 @@
 /* 底部浮层统一交给 popup 组件（mask、动效、唯一滚动区都在组件里），
    页面这边只留内容自身的间距 */
 
-.hub-pick-note { margin-bottom: 4rpx; }
-
-.hub-pick-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-sm) 0;
-  border-bottom: 1rpx solid var(--color-gray-light);
+/* 「添加」和「已添加」同宽，左边的时间才能对齐 */
+.hub-pick-row .form-button {
+  flex-shrink: 0;
+  width: 132rpx;
+  padding: 0;
 }
 
 .hub-logo-busy {
@@ -346,42 +259,14 @@
 }
 
 /* 已有图标时遮罩跟着圆形 logo 走，别盖出一块方角 */
-.hub-logo-busy.is-round {
-  right: auto;
-  bottom: auto;
-  left: 50%;
-  width: 190rpx;
-  height: 190rpx;
-  margin-left: -95rpx;
-  border-radius: 50%;
-}
-
-/* 上传密钥：两个按钮并排，现在挂在 popup 的底栏里，上下留白由底栏给 */
-.hub-key-actions {
-  display: flex;
-  gap: var(--space-sm);
-}
-
-.hub-key-actions .form-button {
-  flex: 1;
-  /* 基础样式是 block + width:100%，flex 里必须让位，否则两个按钮挤成一条 */
-  width: auto;
-  margin-top: 0;
-}
+.hub-logo-busy.is-round { border-radius: 50%; }
 
 .hub-key-body { padding-bottom: 8rpx; }
 
 /* 私钥文本框：等宽字体，长按可选中，内容不会自动折得乱七八糟 */
 .hub-key-box {
-  width: 100%;
-  box-sizing: border-box;
   height: 280rpx;
   margin: var(--space-sm) 0;
-  padding: var(--space-sm);
-  border-radius: var(--radius-md);
-  border: 1rpx solid var(--color-gray-normal);
-  background: var(--color-gray-normal);
-  color: var(--color-black-light);
   font-family: Menlo, Consolas, monospace;
   font-size: var(--font-size-caption1);
   line-height: 1.6;

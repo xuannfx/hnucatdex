@@ -246,29 +246,14 @@ function daysSince(value) {
 /**
  * 只有「猫谱宇宙」来的实例才有活跃度可言：它的 lastReportAt 是每天上报刷新的。
  * 手动添加的条目没有上报通道，说「沉默多少天」等于骂人，所以只标来源。
- *
- * statusText 给挑选列表用（带「活跃」前缀，配标签底色）；
- * updateText 给友链行用，只要「多久没动过」，越短越好，好跟来源标签挤一行。
+ * updateText 越短越好，跟名称挤一行；silent 的会换成提醒色。
  */
 function hubState(app, manual) {
-  if (manual) return { statusText: "", statusClass: "", updateText: "", silent: false };
+  if (manual) return { updateText: "", silent: false };
   const days = daysSince(app.lastReportAt);
-  if (days === null) {
-    return { statusText: "还没上报过", statusClass: "cancelled", updateText: "还没上报过", silent: true };
-  }
-  if (days >= SILENT_DAYS) {
-    const text = `已沉默 ${days} 天`;
-    return { statusText: text, statusClass: "cancelled", updateText: text, silent: true };
-  }
-  if (days <= 0) {
-    return { statusText: "活跃 · 今天有上报", statusClass: "approved", updateText: "今天更新", silent: false };
-  }
-  return {
-    statusText: `活跃 · ${days} 天前上报`,
-    statusClass: "approved",
-    updateText: `${days} 天前更新`,
-    silent: false,
-  };
+  if (days === null) return { updateText: "还没上报过", silent: true };
+  if (days >= SILENT_DAYS) return { updateText: `已沉默 ${days} 天`, silent: true };
+  return { updateText: days <= 0 ? "今天更新" : `${days} 天前更新`, silent: false };
 }
 
 /**
@@ -315,10 +300,7 @@ function decorate(app) {
     logoSrc: shown || DEFAULT_LOGO,
     statsText: statsLine(app.stats),
     manual,
-    sourceTag: manual ? "手动添加" : "猫谱宇宙",
-    sourceText: manual ? "手动添加" : "友链中心",
     ...hubState(app, manual),
-    lastReportText: fmtTime(app.lastReportAt),
   });
 }
 
@@ -542,7 +524,7 @@ Page({
         stateText = "等待审核";
         stateTagClass = "pending";
       } else if (state && state.status === "active") {
-        stateText = "已上线";
+        stateText = "正常";
         stateTagClass = "approved";
       } else if (state && state.status === "needProfile") {
         stateText = "缺名称";
