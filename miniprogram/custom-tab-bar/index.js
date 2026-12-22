@@ -1,7 +1,9 @@
-import { getGlobalSettings, getCurrentPath, setTabBarCollapsed, normalizeTabOrder } from "../utils/page";
-import { sleep } from "../utils/utils";
-import { checkCanFullTabBar, checkCanJoy } from "../utils/user";
+import { getGlobalSettings, getCurrentPath, setTabBarCollapsed } from "../utils/page";
+import { getVisibleTabOrder, ALL_TABS } from "../utils/tabBar";
 import tab from "./tab";
+
+// 配置读取超过这个时间还没结果，先把默认底栏显示出来，避免首次打开长时间空白
+const SHOW_TIMEOUT = 1500;
 
 function getTabBarList() {
   var list = [];
@@ -97,58 +99,40 @@ Component({
       this.enter(getCurrentPath());
     },
   },
-  async created() {
-    const currentPath = getCurrentPath();
-    if (!currentPath) {
-      await sleep(100);
+  created() {
+    if (!initialList) {
+      this._showTimer = setTimeout(() => this.setData({ showTabBar: true }), SHOW_TIMEOUT);
     }
-    const settings = await this.getSettings();
-    if (!settings) {
-      console.log("no settings (demo/offline mode), using default tabs");
-      const defaultList = getTabBarList();
-      this.setData({
-        ...(sameList(defaultList, this.data.list) ? {} : { list: defaultList }),
-        showTabBar: true,
-      });
-      wx.setStorageSync('tabBarOrder', Object.keys(tab));
-      return;
-    }
-    const fullTab = normalizeTabOrder(settings.fullTab).split(',');
-    const ctrlTab = new Map(normalizeTabOrder(settings.ctrlTab).split(',').map(i => [i, true]));
-    var minTab = fullTab.filter(x => ctrlTab.get(x) === undefined);
-    // console.log("tabBar", ctrlTab, minTab, fullTab);
-    // 根据用户类型来确定底Tab
-    var order = minTab;
-    const [canFullTab, canJoy] = await Promise.all([checkCanFullTabBar(), checkCanJoy()]);
-    if (canFullTab || !order) {
-      order = fullTab;
-    }
-    // 猫乐园单独判一次：审核模式下全部隐藏，不依赖 ctrlTab 有没有配 joy
-    if (!canJoy) {
-      order = order.filter(k => k !== "joy");
-    }
-
-    if (!order && isTabPath(currentPath)) {
-      console.log("no order");
-      wx.showModal({
-        title: 'TabBar错误002',
-        content: `请重进小程序。当前页面：${currentPath}`,
-        showCancel: false
-      });
-      return;
-    }
-
-    // 存起来其他地方可以查看
-    wx.setStorageSync('tabBarOrder', order)
-    
-    // 重新排序 list；和当前显示的一样就不重绘
-    const newList = listFromOrder(order);
-    this.setData({
-      ...(sameList(newList, this.data.list) ? {} : { list: newList }),
-      showTabBar: true,
-    });
+    this.init();
+  },
+  detached() {
+    clearTimeout(this._showTimer);
   },
   methods: {
+    async init() {
+      try {
+        const settings = await getGlobalSettings("tabBarCtrl");
+        // 与页面守卫同一份可见 tab 判定；没有配置（Demo/离线）时返回 null，按全部 tab 显示
+        const order = (settings && await getVisibleTabOrder(settings)) || ALL_TABS;
+        // 存起来其他地方可以查看
+        wx.setStorageSync('tabBarOrder', order);
+        this.applyList(listFromOrder(order));
+      } catch (e) {
+        // 读取失败沿用上次算好的顺序，不改存储，免得把隐藏的 tab 露出来
+        console.warn("初始化底栏失败:", e);
+        this.applyList(cachedList() || getTabBarList());
+      }
+    },
+
+    // 和当前显示的一样就不重绘
+    applyList(list) {
+      clearTimeout(this._showTimer);
+      this.setData({
+        ...(sameList(list, this.data.list) ? {} : { list }),
+        showTabBar: true,
+      });
+    },
+
     // 本页显示时调用（实例挂上、回到本页、页面 onShow 里的 showTab 都会调，重复调用无害）：
     // 先无动画摆成屏幕上最后的样子（上一页的选中项和收放），下一帧再过渡到本页：选中本页、展开
     enter(path) {
@@ -182,18 +166,6 @@ Component({
 
       const url = `/${path}`;
       wx.switchTab({url});
-    },
-    
-    // 带有重试机制的读取设置
-    async getSettings() {
-      let maxTry = 3;
-      let res = undefined;
-      while (res === undefined && maxTry > 0) {
-        res = await getGlobalSettings("tabBarCtrl");
-        maxTry --;
-        await sleep(300);
-      }
-      return res;
     },
   }
 })

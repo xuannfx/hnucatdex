@@ -1,5 +1,5 @@
 <!-- 分类切换在导航栏里（同榜单、公告页）；每类一页：题图 + 问答，题图上印着分类名 -->
-<page-nav title="科普" overlay="{{true}}" scrolled="{{navScrolled}}" accessory-height="{{84}}" bind:metrics="onNavMetrics">
+<page-nav title="知识" overlay="{{true}}" scrolled="{{navScrolled}}" accessory-height="{{84}}" bind:metrics="onNavMetrics">
   <view slot="accessory" class="seg-wrap">
     <view class="seg" aria-role="tablist">
       <view class="seg-thumb" style="width: calc((100% - 8rpx) / {{tabs.length}}); transform: translateX({{active * 100}}%);"></view>

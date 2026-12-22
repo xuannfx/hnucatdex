@@ -115,7 +115,7 @@
   color: var(--color-text-main);
 }
 
-/* 科普：整宽横幅，高度按题图原比例（693×262） */
+/* 知识：整宽横幅，高度按题图原比例（693×262） */
 .sci-hero {
   position: relative;
   border-radius: var(--radius-xl);

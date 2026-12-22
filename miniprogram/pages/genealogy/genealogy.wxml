@@ -121,6 +121,10 @@
   <view class='loading' wx:if='{{!loadnomore}}'>
     <image src='/pages/public/images/system/loading.gif'></image>
   </view>
+  <view class='load-error' wx:elif='{{loadError}}'>
+    <view class='t-subhead'>加载失败了</view>
+    <button class='form-button compact' bindtap='retryLoadCats'>重试</button>
+  </view>
   <list-end wx:else colour="{{cats[cats.length - 1].colour}}" empty="{{!cats.length}}" />
   <!-- 底tab占位 -->
   <view class="tab-bar-spacer"></view>

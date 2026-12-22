@@ -1,4 +1,4 @@
-// 科普：顶部分段切换分类（同榜单、公告页），左右滑也能切；每个分类一页：题图 + 问答
+// 知识：顶部分段切换分类（同榜单、公告页），左右滑也能切；每个分类一页：题图 + 问答
 import { text as text_cfg, science_imgs } from "../../../config";
 import api from "../../../utils/cloudApi";
 import { signCosUrl } from "../../../utils/common";
@@ -6,7 +6,7 @@ import { navTitleOnScroll } from "../../../utils/page";
 
 // 数据里的分类名（问答的 cate 字段），顺序与 config.science_imgs 一一对应
 const cates = ['猫咪救助', '撸猫指南', '猫咪领养', '猫咪喂养', '猫咪健康'];
-// 分段控件上的短名：页面标题已是「科普」，五格放两个字更好认
+// 分段控件上的短名：页面标题已是「知识」，五格放两个字更好认
 const tabs = ['救助', '撸猫', '领养', '喂养', '健康'];
 const share_text = text_cfg.app_name + ' - ' + text_cfg.science.share_tip;
 

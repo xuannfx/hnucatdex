@@ -1,4 +1,4 @@
-<!-- 猫乐园：按使用频率排——小游戏（反复玩）→ 科普（常青）→ 公告（低频）。
+<!-- 猫乐园：按使用频率排——小游戏（反复玩）→ 知识（常青）→ 公告（低频）。
      14 天内有新公告时才在最上面露一条，其余时候公告只占底部一行入口 -->
 <nav-title title="猫乐园" scrolled="{{navScrolled}}" />
 <view class="park-page">
@@ -26,13 +26,13 @@
     </view>
   </view>
 
-  <view class="section-title park-heading">科普</view>
-  <!-- 科普：整宽横幅左右滑，和科普页顶部同一种做法；题图里已印着分类名，不再重复写字 -->
+  <view class="section-title park-heading">知识</view>
+  <!-- 知识：整宽横幅左右滑，和知识页顶部同一种做法；题图里已印着分类名，不再重复写字 -->
   <view class="sci-hero">
     <swiper class="sci-pager" circular current="{{sciCurrent}}" bindchange="onSciChange">
       <swiper-item wx:for="{{sciCates}}" wx:key="name">
         <image class="sci-cover" src="{{item.img}}" mode="aspectFill" data-index="{{index}}" bindtap="goScience"
-          aria-role="button" aria-label="科普：{{item.name}}"></image>
+          aria-role="button" aria-label="知识：{{item.name}}"></image>
       </swiper-item>
     </swiper>
     <view class="sci-dots" aria-hidden="true">

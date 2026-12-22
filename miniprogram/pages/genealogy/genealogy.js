@@ -72,6 +72,7 @@ Page({
     catsMax: 0,
     loading: false,
     loadnomore: false,
+    loadError: false,
     ...cardData,
     adopt_count: 0,
     adoptCats: [],
@@ -129,37 +130,18 @@ Page({
       });
     }
 
-    // 开始加载页面，获取设置
-    var settings = null, retrySettings = 3;
-    while (retrySettings > 0) {
-      try {
-        settings = await getGlobalSettings('genealogy', { nocache: true });
-        break;
-      } catch {
-        console.error("get settings error 'genealogy'");
-        retrySettings--;
-        if (retrySettings <= 0) {
-          break;
-        }
-        await sleep(1000);
-      }
+    // 读取首页设置：优先本地缓存（后台保存设置时会清缓存），首次安装/缓存过期才走网络；
+    // 读取失败时用默认设置继续加载，不再弹窗阻断整个首页
+    this.jsData.initDiag = [];
+    let settings = null;
+    try {
+      settings = await getGlobalSettings('genealogy');
+    } catch (e) {
+      console.warn("读取首页设置失败，使用默认设置:", e);
+      this.recordInitDiag('settings', e);
     }
+    settings = settings || {};
 
-    if (!settings) {
-      console.log("no setting");
-      wx.showModal({
-        title: '网络小故障',
-        content: '请重新进入小程序',
-        showCancel: false,
-        success() {
-          wx.reLaunch({
-            url: '/pages/genealogy/genealogy'
-          });
-        }
-      })
-      return
-    }
-    
     // 先把设置拿到
     this.jsData.catsStep = settings['catsStep'] || 1;
     
@@ -180,10 +162,19 @@ Page({
 
     // 载入公告信息
     this.newsModal = this.selectComponent("#newsModal");
-    await this.loadNews();
+    try {
+      await this.loadNews();
+    } catch (e) {
+      console.warn('加载公告失败:', e);
+    }
 
     // 设置广告ID
-    const ads = await getGlobalSettings('ads') || {};
+    let ads = {};
+    try {
+      ads = (await getGlobalSettings('ads')) || {};
+    } catch (e) {
+      console.warn('读取广告位设置失败:', e);
+    }
     this.setData({
       ad: {
         banner: ads.genealogy_banner
@@ -254,22 +245,35 @@ Page({
   },
 
   loadRecognize: async function () {
-    const settings = await getGlobalSettings('recognize');
+    let settings;
+    try {
+      settings = await getGlobalSettings('recognize');
+    } catch (e) {
+      console.warn('读取识别入口设置失败:', e);
+      this.recordInitDiag('recognize', e);
+    }
     const showRecognize = settings && settings.showRecognizeBtn === true;
     this.setData({ showRecognize: !!showRecognize });
   },
 
   loadFilters: async function (fcampus) {
-    const res = await loadFilter();
-    if (!res) {
-      wx.showModal({
-        title: '出错了...',
-        content: '请到关于页，清理缓存后重启试试~',
-        showCancel: false,
-      });
-      return false;
+    let res;
+    try {
+      res = await loadFilter();
+    } catch (e) {
+      console.warn('读取筛选配置失败:', e);
+      this.recordInitDiag('filter', e);
     }
-    
+    if (!res) {
+      // 首次打开没缓存又碰上网络抖动：用空筛选器继续加载首屏，不弹窗阻断
+      console.warn('筛选配置不可用，先按空筛选器加载');
+      this.recordInitDiag('filter', 'empty');
+      res = {};
+    }
+    const campuses = res.campuses || [];
+    const areas = res.area || [];
+    const colours = res.colour || [];
+
     const filters = [];
     
     // 校区过滤器
@@ -285,7 +289,7 @@ Page({
     };
     
     const classifier = {};
-    res.campuses.forEach(campus => {
+    campuses.forEach(campus => {
       classifier[campus] = {
         name: campus,
         items: [],
@@ -293,7 +297,7 @@ Page({
       };
     });
     
-    res.area.forEach(area => {
+    areas.forEach(area => {
       if (classifier[area.campus]) {
         classifier[area.campus].items.push(area);
       }
@@ -319,7 +323,7 @@ Page({
       name: '花色',
       category: [{
         name: '全部花色',
-        items: res.colour.map(name => ({ name })),
+        items: colours.map(name => ({ name })),
         all_active: true
       }]
     };
@@ -367,8 +371,34 @@ Page({
     this.newUserTip();
     this.setData({ filters });
     
-    // 确保加载猫咪数据
-    await this.reloadCats();
+    // 确保加载猫咪数据（失败不阻断页面其余初始化，页面给出错误态和重试）
+    try {
+      await this.reloadCats();
+    } catch (e) {
+      this.showLoadError(e);
+    }
+  },
+
+  recordInitDiag(stage, err) {
+    if (!this.jsData.initDiag) this.jsData.initDiag = [];
+    const msg = (err && (err.errMsg || err.message)) || String(err || 'empty');
+    this.jsData.initDiag.push(`${stage}:${msg}`);
+  },
+
+  showLoadError(err) {
+    // 具体原因只进控制台，页面上只给重试
+    console.warn('首页加载猫猫列表失败:', err, this.jsData.initDiag || []);
+    this.setData({ loading: false, loadnomore: true, loadError: true });
+  },
+
+  async retryLoadCats() {
+    this.jsData.initDiag = [];
+    this.setData({ loadError: false, loadnomore: false });
+    try {
+      await this.reloadCats();
+    } catch (e) {
+      this.showLoadError(e);
+    }
   },
 
   onReachBottom: async function () {
@@ -422,6 +452,7 @@ Page({
       loading: false,
       catsMax: cat_count,
       loadnomore: false,
+      loadError: false,
     });
     
     this.setFCampusCache();

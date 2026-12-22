@@ -39,6 +39,15 @@ scroll-view {
   margin: var(--space-xs) 292rpx;
 }
 
+.load-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-section) 0;
+  color: var(--color-gray-max);
+}
+
 /* 广告栏 */
 
 .card-ad {

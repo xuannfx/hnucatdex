@@ -1,15 +1,14 @@
-// miniprogram/pages/joy/joy.js —— 猫乐园：小游戏 → 科普 → 公告
+// miniprogram/pages/joy/joy.js —— 猫乐园：小游戏 → 知识 → 公告
 import { text as text_cfg, science_imgs } from "../../config";
 import { signCosUrl } from "../../utils/common";
 import { formatShortDate } from "../../utils/utils";
 import { showTab, tabBarOnScroll, navTitleOnScroll } from "../../utils/page";
-import { checkCanJoy } from "../../utils/user";
 import { gameOp } from "../../utils/cloudApi";
 
 const R = require("../../utils/gameRules.js");
 
 const app = getApp();
-// 科普分类，顺序与 sciDetail 的 cates、config.science_imgs 一一对应
+// 知识分类，顺序与 sciDetail 的 cates、config.science_imgs 一一对应
 const SCI_CATES = ["猫咪救助", "撸猫指南", "猫咪领养", "猫咪喂养", "猫咪健康"];
 // 这么多天内发的公告算「新」，在页面最上面露一条
 const FRESH_NEWS_DAYS = 14;
@@ -120,13 +119,8 @@ Page({
     }
   },
 
-  async onShow() {
+  onShow() {
     showTab(this);
-    // 分享链接可以绕过底栏直接进本页，这里再判一次
-    if (!await checkCanJoy()) {
-      wx.switchTab({ url: "/pages/genealogy/genealogy" });
-      return;
-    }
     this.refreshBestScores();
   },
 
