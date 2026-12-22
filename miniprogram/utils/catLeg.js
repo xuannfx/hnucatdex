@@ -25,7 +25,7 @@ export function catLeg(colour) {
 // 探头猫（components/peekCat）的花色名 → 同花色的屁股图
 const coats = {
   tabby: "纯橘", calico: "三花", "brown-tabby": "狸花", cow: "奶牛",
-  "orange-white": "橘白", black: "黑", white: "白",
+  "orange-white": "橘白", tortoiseshell: "玳瑁", black: "黑", white: "白",
 };
 export const PEEK_COATS = Object.keys(coats);
 

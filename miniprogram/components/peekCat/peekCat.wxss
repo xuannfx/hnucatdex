@@ -27,6 +27,13 @@
   --ear-left: #3a2f2a;
 }
 
+.tortoiseshell {
+  --fur: #393332;
+  --ear-left: #ee9a52;
+  --ear-right: #393332;
+  --cat-ink: #ffd887;
+}
+
 .black {
   --fur: #3a3433;
   --cat-ink: #ffd887;
@@ -85,7 +92,7 @@
   transform: rotate(14deg);
 }
 
-/* 三花、奶牛和橘白的额头色块 */
+/* 三花、奶牛、橘白和玳瑁的额头色块 */
 .patch {
   position: absolute;
   border-radius: 50%;
@@ -105,6 +112,20 @@
   width: 50rpx;
   height: 44rpx;
   background-color: var(--ear-right);
+}
+
+/* 玳瑁：耳朵下一块浅橘，头顶另一侧一块深橘，都让开眼睛 */
+.tortoiseshell .patch-left {
+  left: -16rpx;
+  height: 46rpx;
+}
+
+.tortoiseshell .patch-right {
+  top: -12rpx;
+  right: 20rpx;
+  width: 32rpx;
+  height: 34rpx;
+  background-color: #c96d38;
 }
 
 /* 橘猫与狸花的条纹：额头三道，脸颊一道 */

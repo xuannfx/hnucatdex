@@ -8,7 +8,7 @@
       <view class="stripe s3" />
       <view class="whisker-stripe" />
     </block>
-    <block wx:elif="{{coat === 'calico' || coat === 'cow' || coat === 'orange-white'}}">
+    <block wx:elif="{{coat === 'calico' || coat === 'cow' || coat === 'orange-white' || coat === 'tortoiseshell'}}">
       <view class="patch patch-left" />
       <view class="patch patch-right" />
     </block>
