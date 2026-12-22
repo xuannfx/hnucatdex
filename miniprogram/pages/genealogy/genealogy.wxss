@@ -236,10 +236,13 @@ scroll-view {
   opacity: 0;
   transform: translateY(-12rpx) scale(0.97);
   pointer-events: none;
-  transition: opacity var(--duration-fast) ease, transform var(--duration-base) var(--ease-out);
+  /* 只透明的话，里面选中的猫还在眨眼、照样重绘；收起动画走完就彻底隐藏 */
+  visibility: hidden;
+  transition: opacity var(--duration-fast) ease, transform var(--duration-base) var(--ease-out), visibility var(--duration-base);
 }
 
 .filter-card.show {
+  visibility: visible;
   opacity: 1;
   transform: none;
   pointer-events: auto;

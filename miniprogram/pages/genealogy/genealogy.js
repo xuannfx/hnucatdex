@@ -702,14 +702,16 @@ Page({
   fitFilterBody: function () {
     if (!this.data.filters_show) return;
     const query = this.createSelectorQuery();
-    query.select('.filter-body-inner').boundingClientRect();
+    // 读计算后的 height：面板展开时带缩放，boundingClientRect 和 size 都会量小，底部被切掉一截
+    query.select('.filter-body-inner').fields({ computedStyle: ['height'] });
     query.select('.filter-body-wrap').fields({ computedStyle: ['max-height'] });
-    query.exec(([rect, wrap]) => {
-      if (!rect || !rect.height) return;
+    query.exec(([inner, wrap]) => {
+      const height = inner ? parseFloat(inner.height) : 0;
+      if (!height) return;
       const maxH = wrap ? parseFloat(wrap['max-height']) : NaN;
-      const filterBodyScroll = !(maxH > 0) || rect.height > maxH + 1;
-      if (rect.height !== this.data.filterBodyH || filterBodyScroll !== this.data.filterBodyScroll) {
-        this.setData({ filterBodyH: rect.height, filterBodyScroll });
+      const filterBodyScroll = !(maxH > 0) || height > maxH + 1;
+      if (height !== this.data.filterBodyH || filterBodyScroll !== this.data.filterBodyScroll) {
+        this.setData({ filterBodyH: height, filterBodyScroll });
       }
     });
   },
