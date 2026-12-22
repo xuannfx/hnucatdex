@@ -2,6 +2,7 @@
 import { checkAuth } from "../../../utils/user";
 import { getGlobalSettings, normalizeTabOrder } from "../../../utils/page";
 import { removeCacheItem } from "../../../utils/cache";
+import { markSaved, syncUnsaved } from "../../../utils/popup";
 import api from "../../../utils/cloudApi";
 import desc from "./desc";
 
@@ -18,6 +19,7 @@ Page({
     settingGroups: [],
     auditOn: false,
     desc,
+    dirty: false,
   },
 
   /**
@@ -127,6 +129,7 @@ Page({
       settingGroups: this.buildGroups(settings, auditOn),
       desc
     });
+    markSaved(this, settings);
 
     // 补过默认值就写回一次，免得每次进页面都补（auditMode 这类新字段靠这一步落库）
     if (shouldUpload) {
@@ -161,6 +164,7 @@ Page({
     this.setData({
       [`settings.${i}.${j}`]: value
     });
+    syncUnsaved(this, this.data.settings);
   },
 
   // 获取checkBox输入
@@ -170,6 +174,7 @@ Page({
     this.setData({
       [`settings.${i}.${j}`]: value.join(",")
     });
+    syncUnsaved(this, this.data.settings);
   },
 
   // 获取switch输入
@@ -188,11 +193,13 @@ Page({
         auditOn: on,
         settingGroups: this.buildGroups(settings, on),
       });
+      syncUnsaved(this, settings);
       return;
     }
     this.setData({
       [`settings.${i}.${j}`]: value
     });
+    syncUnsaved(this, this.data.settings);
   },
 
   // 检查设置类型有效

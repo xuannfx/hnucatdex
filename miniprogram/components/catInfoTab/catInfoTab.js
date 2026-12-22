@@ -3,6 +3,7 @@ import { text as text_cfg, cat_status_adopt } from "../../config";
 import { checkAuth, fillUserInfo, isManagerAsync } from "../../utils/user";
 import { loadFilter } from "../../utils/page";
 import { getCatItemMulti } from "../../utils/cat";
+import { markSaved, setUnsaved, syncUnsaved } from "../../utils/popup";
 import { signCosUrl } from "../../utils/common";
 import api from "../../utils/cloudApi";
 const app = getApp();
@@ -70,7 +71,12 @@ Component({
     loadingPhotos: false,
     text_cfg: text_cfg,
     only_best_photo: false,
-    isNewMode: false
+    isNewMode: false,
+    dirty: false,
+  },
+
+  observers: {
+    dirty(dirty) { this.triggerEvent('dirtyChange', { dirty }); },
   },
 
   jsData: null,
@@ -103,6 +109,7 @@ Component({
           picker_selected: defaultPickerSelected, // 设置默认选中索引
           isNewMode: true
         });
+        markSaved(this, this.data.cat);
         // 触发模式变化事件
         this.triggerEvent('modeChange', { isNewCat: true });
       }
@@ -168,6 +175,7 @@ Component({
         picker_selected: defaultPickerSelected, // 设置默认选中索引
         isNewMode: true
       });
+      markSaved(this, this.data.cat);
       this.jsData.cat_id = undefined;
       // 触发模式变化事件
       this.triggerEvent('modeChange', { isNewCat: true });
@@ -239,6 +247,7 @@ Component({
         cat: cat,
         picker_selected: picker_selected,
       });
+      markSaved(this, this.data.cat);
 
       await this.reloadPhotos();
     },
@@ -371,6 +380,7 @@ Component({
       this.setData({
         ['cat.' + key]: value
       });
+      syncUnsaved(this, this.data.cat);
     },
     // 选择了东西
     pickerChange(e) {
@@ -400,6 +410,7 @@ Component({
         ['cat.' + key]: value,
         ['picker_selected.' + key]: index
       });
+      syncUnsaved(this, this.data.cat);
 
       console.log(`选择了 ${key} = ${value}，索引 = ${index}`);
       return value;
@@ -412,6 +423,7 @@ Component({
       this.setData({
         ['cat.' + key]: value
       });
+      syncUnsaved(this, this.data.cat);
       return value;
     },
     pickerAreaColumnChange(e) {
@@ -436,6 +448,7 @@ Component({
         'cat.campus': pickers.campus_area[0][indices[0]],
         'cat.area': pickers.campus_area[1][indices[1]]
       });
+      syncUnsaved(this, this.data.cat);
     },
     async loadPickers() {
       var filterRes = await loadFilter();
@@ -490,6 +503,7 @@ Component({
       if (res.insertedId) {
         this.jsData.cat_id = res.insertedId;
       }
+      markSaved(this, this.data.cat);
       wx.showToast({
         title: '操作成功',
       });
@@ -676,6 +690,7 @@ Component({
         // 5. 处理删除结果
         if (deleteRes.result) {
           wx.hideLoading();
+          setUnsaved(this, false);
           wx.showToast({
             title: '删除成功',
             icon: 'success',
