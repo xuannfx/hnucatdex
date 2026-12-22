@@ -33,17 +33,15 @@ const theme = {
 
   // 喵地图
   map: {
-    // 猫咪头像标记的白色描边、聚合点数字
+    // 头像标记的白色描边、数量角标的外圈
     markerRing: '#ffffff',
-    // 聚合点内圈（= --color-graph-node-main，和关系图谱中心节点同色）
-    clusterFill: '#FFB347',
-    // 常出没地点气泡：黄底深棕字
-    hauntCalloutText: '#92400E',
-    hauntCalloutBg: '#ffd101',
-    // 轨迹连线（= --color-red）
-    trajectory: '#FF383C',
-    // 名字标签的轻阴影
-    labelShadow: 'rgba(0, 0, 0, 0.05)',
+    // 标记的投影、大头针落点的影子
+    markerShadow: 'rgba(40, 25, 10, 0.28)',
+    pinShadow: 'rgba(40, 25, 10, 0.4)',
+    // 没有照片时名字字头的底色（= --color-primary-dark）：比墨色浅一档，选中时和墨色外圈分得开
+    initialBg: '#4a3b33',
+    // 轨迹还没走到的部分（= --color-text-muted）
+    routeRest: '#a3978d',
   },
 
   // 分享海报（canvas）

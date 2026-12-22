@@ -4,6 +4,7 @@ const theme = require("../../utils/theme");
 // scrolled：内容在页内 scroll-view 里滚动、或 overlay 页面时，由页面传入（可用 utils/page.js 的 navTitleOnScroll）；
 // titleMode：'always' 一直显示标题；'scrolled' 只在滚动后显示（页面内容里已有大标题时用，避免重复）；
 // overlay：不占位，内容从屏幕顶部开始铺，导航栏浮在上面；bind:metrics 拿到导航栏高度 navH（含附加栏 headerH）自己留白。
+// customBack：点返回不离开页面，改为触发 bind:back，由页面自己处理（如先退出页内的某个模式）；
 // accessory 插槽 + accessoryHeight（rpx）：标题行下方的附加栏（如分段切换），和标题行共用一层材质，同 navTitle。
 Component({
   options: { addGlobalClass: true, multipleSlots: true },
@@ -12,6 +13,7 @@ Component({
     scrolled: { type: Boolean, value: false },
     titleMode: { type: String, value: 'always' },
     overlay: { type: Boolean, value: false },
+    customBack: { type: Boolean, value: false },
     accessoryHeight: { type: Number, value: 0 },
   },
   data: {
@@ -60,6 +62,10 @@ Component({
   },
   methods: {
     back() {
+      if (this.data.customBack) {
+        this.triggerEvent('back');
+        return;
+      }
       // 从分享卡片直接进来时没有上一页，回首页
       if (getCurrentPages().length > 1) wx.navigateBack();
       else wx.switchTab({ url: '/pages/genealogy/genealogy' });

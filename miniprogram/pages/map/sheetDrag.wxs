@@ -1,0 +1,56 @@
+// 底部卡片下滑收起：在渲染层跟手，整排卡片一起动。先判断方向，横向留给 swiper 换猫。
+var SLOP = 8;          // 移动超过这么多 px 才判断方向
+var DISTANCE = 70;     // 拖过这么远就收起
+var VELOCITY = 0.5;    // 或者甩得够快（px/ms）
+
+function sheetOf(ownerIns) {
+  return ownerIns.selectComponent('.map-sheet.open');
+}
+
+function start(e, ownerIns) {
+  var st = ownerIns.getState();
+  var t = e.touches[0];
+  st.x0 = t.clientX;
+  st.y0 = t.clientY;
+  st.t0 = e.timeStamp;
+  st.dy = 0;
+  st.axis = '';
+}
+
+function move(e, ownerIns) {
+  var st = ownerIns.getState();
+  if (st.axis === 'x' || !e.touches.length) return;
+  var dx = e.touches[0].clientX - st.x0;
+  var dy = e.touches[0].clientY - st.y0;
+  if (!st.axis) {
+    if (Math.abs(dx) < SLOP && Math.abs(dy) < SLOP) return;
+    st.axis = dy > Math.abs(dx) * 1.2 ? 'y' : 'x';
+    if (st.axis === 'x') return;
+  }
+  st.dy = Math.max(0, dy);
+  var sheet = sheetOf(ownerIns);
+  if (sheet) sheet.setStyle({ transform: 'translateY(' + st.dy + 'px)', transition: 'none' });
+}
+
+function end(e, ownerIns) {
+  var st = ownerIns.getState();
+  if (st.axis !== 'y') return;
+  st.axis = '';
+  var speed = st.dy / Math.max(1, e.timeStamp - st.t0);
+  var sheet = sheetOf(ownerIns);
+  if (e.type !== 'touchcancel' && (st.dy > DISTANCE || (st.dy > 20 && speed > VELOCITY))) {
+    // 从松手的位置接着往下收；页面切换状态后由 reset 清掉
+    if (sheet) sheet.setStyle({ transform: 'translateY(110%)', transition: 'transform 280ms cubic-bezier(0.32, 0.72, 0, 1)' });
+    ownerIns.callMethod('onSheetDismiss');
+  } else if (sheet) {
+    // 清掉位移，按 .map-sheet.open 自己的过渡弹回
+    sheet.setStyle({});
+  }
+}
+
+// 页面状态变了（收起、打开、进出轨迹），清掉拖动留下的样式
+function reset(newVal, oldVal, ownerIns, instance) {
+  if (oldVal) instance.setStyle({});
+}
+
+module.exports = { start: start, move: move, end: end, reset: reset };

@@ -6,129 +6,143 @@ import { checkCanUseMap } from "../../utils/user";
 import { getAvatar } from "../../utils/cat";
 import { signCosUrl } from "../../utils/common";
 import { catInitial } from "../../utils/avatar";
+import { clusterPoints, splitScale, distance } from "./cluster";
+import { MarkerPainter } from "./markerPainter";
 
 const app = getApp();
 
+const ALL_TAB = '全部';
+const DEFAULT_SCALE = 15;
+// 校区没配缩放级别时用
+const CAMPUS_SCALE = 16;
+// 底部卡片一次最多放几只（按离选中那只的远近取）
+const MAX_CARDS = 12;
+// 离校区中心超过这么远，就不再算停在这个校区（米）
+const CAMPUS_RANGE = 2000;
+// 同时加载几张头像
+const PHOTO_CONCURRENCY = 6;
+// 轨迹回放：每个点停留、大头针移动的时长（毫秒）
+const ROUTE_STEP = 1600;
+const ROUTE_MOVE = 450;
 
-const CAMPUS_CENTER = config.map_center;
+const samePlace = (a, b) => distance(a, b) < 2;
+
+function parseDate(value) {
+  const d = new Date(String(value || '').replace(/-/g, '/').slice(0, 10));
+  return isNaN(d.getTime()) ? null : d;
+}
+
+function dayText(value) {
+  const d = parseDate(value);
+  if (!d) return '';
+  const today = new Date();
+  const days = Math.round((new Date(today.getFullYear(), today.getMonth(), today.getDate()) - d) / 86400000);
+  if (days <= 0) return '今天';
+  if (days === 1) return '昨天';
+  if (days < 14) return `${days} 天前`;
+  return dateText(value);
+}
+
+function dateText(value) {
+  const d = parseDate(value);
+  if (!d) return '日期未知';
+  const md = `${d.getMonth() + 1}月${d.getDate()}日`;
+  return d.getFullYear() === new Date().getFullYear() ? md : `${d.getFullYear()}年${md}`;
+}
+
+// 性格、习惯可能是字符串也可能是数组
+const joinText = (...values) => values.map(v => Array.isArray(v) ? v.join('，') : v).filter(Boolean).join('，');
+
+// 地图选点带出来的名称常有「湖南大学(财院校区)」这样的前缀，标签上只留后面的楼名
+const hauntName = name => String(name || '').replace(/^.*[)）]\s*(?=\S)/, '') || '常出没';
 
 Page({
-  onNavMetrics(e) {
-    this.setData({ headerH: e.detail.headerH || e.detail.navH });
-  },
-
   data: {
-    headerH: 64,
-    latitude: CAMPUS_CENTER.latitude,
-    longitude: CAMPUS_CENTER.longitude,
-    scale: 12,
-    markers: [],
-    showDetail: false,
-    currentCat: null,
-    text_cfg: config.text,
-    loading: true,
+    headerH: 0,
+    latitude: config.map_center.latitude,
+    longitude: config.map_center.longitude,
+    scale: DEFAULT_SCALE,
+    showLocation: false,
+    polyline: [],
+    status: 'loading',   // loading | ready | empty | error
     demoMode: false,
-    campusButtons: [],    // [{name, latitude, longitude, scale}] 有坐标的校区
-    campusBtnExpanded: false,  // 校区按钮是否展开
-    showTrajectory: false,       // 是否正在展示轨迹
-    trajectoryPoints: [],        // 当前展示的轨迹点（来自 inter 表）
-    trajectoryMarkers: [],      // 轨迹点 marker（替代普通猫 marker）
-    trajectoryPolyline: [],     // 折线
-    totalCats: 0,              // 喵地图上总的猫猫数量（左下角显示）
-    clusterThreshold: 15,      // 缩放小于该值时合并重合猫咪为数量圈
-    photoPanDistance: 0,       // 详情卡照片需上下移动的距离（px），0 表示无需移动
-    photoPanDuration: 6,       // 单程动画时长（秒）
+    tabs: [],            // 全部 + 有坐标的校区
+    activeTab: -1,       // 地图移到校区以外时为 -1
+    catCount: 0,
+    mode: 'browse',      // browse | cats（底部猫卡片）| route（轨迹）
+    cards: [],
+    cardIndex: 0,
+    stacked: false,      // 卡片里是同一地点、散不开的几只
+    route: null,         // { name, points, first, last }
+    routeIndex: 0,
+    playing: false,
+    routeGuard: false,   // 接住返回手势和安卓返回键，先退出轨迹
   },
 
-  jsData: {
-    catList: [],       // 猫列表（直接从 cat 集合获取）
-    catMap: {},        // cat_id -> cat 信息
-    avatarMap: {},     // cat_id -> avatar photo 对象
-    userLocated: false, // 是否已获取用户定位
-    loaded: false,      // 首次加载完成标记
-    campusCenters: {},  // { campusName: { latitude, longitude, scale } }
-    markerIconMap: {},  // cat_id -> 最终的圆形标记临时文件路径（照片，或没照片时的名字字头；避免重绘闪动）
-    initialIconMap: {}, // cat_id -> 名字字头标记，照片画好前先用它
-    avatarDrawn: false, // 首轮圆形头像绘制是否完成
-    clusterIconCache: {}, // { count: tempFilePath } 数量圈图标缓存（按猫数量复用）
-    currentScale: null,   // 当前地图缩放级别（onRegionChange 更新）
+  onLoad(options = {}) {
+    this.cats = [];
+    this.photos = {};        // 猫 id -> 头像地址
+    this.campuses = [];      // [{ name, latitude, longitude, scale }]
+    this.mapScale = DEFAULT_SCALE;
+    this.markerIds = {};     // 标记内容 -> 数字 id，内容一样 id 就一样
+    this.shownMarkers = new Set(); // 地图上现有标记的 id
+    this.markerTargets = {}; // 数字 id -> { cat } / { group } / { step }
+    this.selected = null;
+    this.renderToken = 0;
+    this.mapCtx = wx.createMapContext('campusMap', this);
+    this.start(options);
   },
 
-  async onLoad(options = {}) {
-    const canUse = await checkCanUseMap();
-    if (!canUse) {
-      wx.showModal({
-        title: '权限提示',
-        content: '请向管理员申请喵地图权限',
-        confirmText: '去申请',
-        cancelText: '返回',
-        success(res) {
-          if (res.confirm) {
-            wx.navigateTo({ url: '/pages/genealogy/applyMapAccess/applyMapAccess' });
-          } else {
-            // 从分享或深链直达时没有上一页，退回图鉴
-            if (getCurrentPages().length > 1) {
-              wx.navigateBack({ delta: 1 });
-            } else {
-              wx.switchTab({ url: '/pages/genealogy/genealogy' });
-            }
-          }
-        }
-      });
+  async start(options) {
+    if (!await checkCanUseMap()) {
+      this.askAccess();
       return;
     }
+    this.allowed = true;
     this.setData({ demoMode: isDemoMode() });
-    // 从首页校区那排进来、带了校区：直接停在那个校区，不再按用户定位
+    this.showLocationIfGranted();
+    // 猫的数据和校区坐标一起取；有指定校区就先停过去，不用等猫
+    const cats = this.loadCats();
+    await this.loadCampuses();
     const campus = options.campus ? decodeURIComponent(options.campus) : '';
-    if (campus) {
-      await this.loadCampusCenters();
-      const c = this.jsData.campusCenters[campus];
-      if (c && c.latitude != null && c.longitude != null) {
-        this.jsData.currentScale = c.scale || 14;
-        this.setData({ latitude: c.latitude, longitude: c.longitude, scale: this.jsData.currentScale });
-        this.loadMapData();
-        return;
-      }
-      this.locateUser();
-      return;
-    }
-    this.loadCampusCenters();
-    this.locateUser();
+    const hasCampus = this.focusCampus(campus);
+    await cats;
+    if (!hasCampus && !this.userMoved) this.focusBusiestCampus();
   },
 
-  // 加载校区中心坐标（从 setting.filter 的 campusCenters 字段）
-  async loadCampusCenters() {
-    try {
-      var filter = await loadFilter({ nocache: true });
-      var centers = filter && filter.campusCenters;
-      this.jsData.campusCenters = centers || {};
-      // 生成 WXML 用的按钮列表：仅包含有坐标的校区
-      var buttons = [];
-      for (var name in this.jsData.campusCenters) {
-        var c = this.jsData.campusCenters[name];
-        if (c && c.latitude != null && c.longitude != null) {
-          buttons.push({
-            name: name,
-            latitude: c.latitude,
-            longitude: c.longitude,
-            scale: c.scale || 14,
-          });
+  askAccess() {
+    wx.showModal({
+      title: '权限提示',
+      content: '请向管理员申请喵地图权限',
+      confirmText: '去申请',
+      cancelText: '返回',
+      success(res) {
+        if (res.confirm) {
+          wx.navigateTo({ url: '/pages/genealogy/applyMapAccess/applyMapAccess' });
+        } else if (getCurrentPages().length > 1) {
+          wx.navigateBack({ delta: 1 });
+        } else {
+          // 从分享或深链直达时没有上一页，退回图鉴
+          wx.switchTab({ url: '/pages/genealogy/genealogy' });
         }
       }
-      this.setData({ campusButtons: buttons });
-    } catch (e) {
-      console.log('加载校区中心坐标失败:', e.message);
-    }
+    });
   },
 
   onShow() {
+    // 从详情页等回来时刷新；轨迹回放中不动
+    if (this.loaded && this.data.mode !== 'route') this.loadCats();
+  },
 
-    // 首次加载由 locateUser 触发，之后每次 onShow 刷新数据
-    // 轨迹模式下不刷新数据（预览照片等操作会触发 onShow）
-    if (this.jsData.loaded && !this.data.showTrajectory) {
-      this.loadMapData();
-      this.loadCampusCenters();
-    }
+  onHide() {
+    this.pauseRoute();
+  },
+
+  onUnload() {
+    this.unloaded = true;
+    clearTimeout(this.regionTimer);
+    clearTimeout(this.routeTimer);
+    clearTimeout(this.moveTimer);
   },
 
   onShareAppMessage() {
@@ -138,1005 +152,618 @@ Page({
     };
   },
 
-  // 获取用户定位，成功则设置地图中心
-  async locateUser() {
-    try {
-      // 先请求隐私协议授权
-      await this._requestLocationPrivacy();
+  onNavMetrics(e) {
+    this.setData({ headerH: e.detail.headerH });
+  },
 
-      const res = await new Promise((resolve, reject) => {
-        wx.getFuzzyLocation({
-          type: 'gcj02',
-          success: resolve,
-          fail: reject
-        });
-      });
-      this.setData({
-        latitude: res.latitude,
-        longitude: res.longitude
-      });
-      this.jsData.userLocated = true;
+  /* ── 数据 ── */
+
+  async loadCampuses() {
+    try {
+      const filter = await loadFilter({ nocache: true });
+      const centers = (filter && filter.campusCenters) || {};
+      this.campuses = Object.keys(centers)
+        .map(name => ({ name, ...centers[name] }))
+        .filter(c => c.latitude != null && c.longitude != null);
     } catch (e) {
-      console.log('获取用户定位失败，使用默认中心点:', e.message);
-      this.setData({
-        latitude: CAMPUS_CENTER.latitude,
-        longitude: CAMPUS_CENTER.longitude
-      });
+      console.warn('加载校区坐标失败:', e);
     }
-    this.loadMapData();
+    this.setData({ tabs: this.campuses.length ? [ALL_TAB, ...this.campuses.map(c => c.name)] : [] });
   },
 
-  _requestLocationPrivacy() {
-    return new Promise((resolve) => {
-      if (typeof wx.requirePrivacyAuthorize !== 'function') {
-        resolve();
-        return;
-      }
-      wx.requirePrivacyAuthorize({
-        success: resolve,
-        fail: () => {
-          console.log('用户未同意隐私协议');
-          resolve(); // 即使用户拒绝也继续，让 getFuzzyLocation 自己报错
-        }
-      });
-    });
-  },
-
-  // 调用云函数 getCatLocations，从 photo 表 aggregate 获取每只猫最新位置
-  async loadMapData() {
+  async fetchCats() {
     if (isDemoMode()) {
-      this.loadDemoData();
-      return;
+      const { allPhotos, catMap } = getDemoMapData();
+      const seen = {};
+      // allPhotos 已按时间倒序，每只猫取第一条
+      return allPhotos.filter(p => catMap[p.cat_id] && !seen[p.cat_id] && (seen[p.cat_id] = true))
+        .map(p => ({ ...catMap[p.cat_id], ...p, location_time: p.shooting_date }));
     }
+    const { result } = await app.cloud.function.invoke('unionOp', { unionAction: 'getCatLocations' });
+    if (!result || !result.success) throw new Error((result && result.errMsg) || '加载失败');
+    return result.data || [];
+  },
 
+  async loadCats() {
     try {
-      const { result: res } = await app.cloud.function.invoke('unionOp', {
-        unionAction: 'getCatLocations'
-      });
-
-      const catList = (res && res.success && res.data) || [];
-      if (catList.length === 0) {
-        this.jsData.catList = [];
-        this.jsData.catMap = {};
-        this.setData({ loading: false, markers: [], totalCats: 0 });
-        return;
-      }
-
-      // catList 中每条记录格式：
-      // { cat_id, name, latitude, longitude, location_time, trajectory_count, avatar, campus, area, gender, ... }
-
-      // 数据等价性检查：若 catList 关键字段（cat_id + 坐标 + trajectory_count）与之前一致，
-      // 跳过 generateMarkers，避免 map 组件重新渲染 markers 造成头像闪动
-      const oldList = this.jsData.catList || [];
-      const isSame = oldList.length === catList.length && oldList.every((old, i) => {
-        const cur = catList[i];
-        return old.cat_id === cur.cat_id
-          && old.latitude === cur.latitude
-          && old.longitude === cur.longitude
-          && (old.trajectory_count || 0) === (cur.trajectory_count || 0)
-          && (old.haunts || []).length === (cur.haunts || []).length;
-      });
-
-      this.jsData.catList = catList;
-      this.jsData.catMap = {};
-      catList.forEach(c => { this.jsData.catMap[c.cat_id] = c; });
-      this.setData({ totalCats: catList.length });
-
-      if (isSame && this.jsData.avatarDrawn) {
-        // 数据未变化且圆形头像已绘制：仅关闭 loading
-        // 但仍需恢复猫 markers（可能被轨迹模式覆盖），并按当前 scale 应用聚合
-        this.jsData.loaded = true;
-        this.setData({ loading: false });
-        const scale = this.jsData.currentScale != null ? this.jsData.currentScale : this.data.scale;
-        this._applyCluster(scale);
-        return;
-      }
-
-      await this.generateMarkers(catList);
-      this.jsData.loaded = true;
-      this.setData({ loading: false });
+      const list = await this.fetchCats();
+      if (this.unloaded) return;
+      this.cats = list
+        .filter(c => c.cat_id && c.latitude != null && c.longitude != null)
+        .map(c => ({ ...c, latitude: Number(c.latitude), longitude: Number(c.longitude) }));
+      this.loaded = true;
+      this.setData({ status: this.cats.length ? 'ready' : 'empty' });
+      this.updateCount();
+      await this.renderMarkers();
+      this.loadPhotos();
     } catch (err) {
       console.error('加载地图数据失败:', err);
-      this.setData({ loading: false });
+      // 刷新失败时保留已经显示的猫
+      if (!this.loaded) this.setData({ status: 'error' });
     }
   },
 
-  loadDemoData() {
-    const { allPhotos, catMap } = getDemoMapData();
-
-    // 同一只猫只保留最新一条
-    const latestByCat = {};
-    allPhotos.forEach(p => {
-      if (!p.cat_id) return;
-      if (!latestByCat[p.cat_id] ||
-          new Date(p.create_date) > new Date(latestByCat[p.cat_id].create_date)) {
-        latestByCat[p.cat_id] = p;
-      }
-    });
-
-    const catList = Object.keys(latestByCat)
-      .map(id => ({ ...latestByCat[id], ...catMap[id] }))
-      .filter(c => c.name)
-      .sort((a, b) => new Date(b.create_date) - new Date(a.create_date));
-
-    this.jsData.catList = catList;
-    this.jsData.catMap = catMap;
-    this.jsData.loaded = true;
-    this.setData({ loading: false, totalCats: catList.length });
-    this.generateMarkers(catList);
-  },
-
-  /**
-   * 在 Canvas 上画一个圆形标记：白环 + 内圆（由 paint 画），导出为临时文件路径。
-   * 串行执行（Canvas 是单资源），带超时保护；失败返回 null
-   */
-  _drawMarker(canvas, paint) {
-    return new Promise((resolve) => {
-      let settled = false;
-      const done = (path) => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timeout);
-        resolve(path);
-      };
-      const timeout = setTimeout(() => {
-        console.warn('绘制地图标记超时');
-        done(null);
-      }, 5000);
-
-      try {
-        const ctx = canvas.getContext('2d');
-        const dpr = wx.getWindowInfo().pixelRatio;
-        const size = 80;
-        const borderWidth = 4;
-        canvas.width = size * dpr;
-        canvas.height = size * dpr;
-        ctx.scale(dpr, dpr);
-        const geo = { size, cx: size / 2, cy: size / 2, innerSize: size - borderWidth * 2, radius: (size - borderWidth * 2) / 2 };
-
-        const finish = () => {
-          try {
-            ctx.clearRect(0, 0, size, size);
-            // 白色圆形背景（边框）
-            ctx.beginPath();
-            ctx.arc(geo.cx, geo.cy, geo.radius + borderWidth / 2, 0, Math.PI * 2);
-            ctx.fillStyle = theme.map.markerRing;
-            ctx.fill();
-
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(geo.cx, geo.cy, geo.radius, 0, Math.PI * 2);
-            ctx.clip();
-            paint.draw(ctx, geo);
-            ctx.restore();
-
-            wx.canvasToTempFilePath({
-              canvas,
-              destWidth: size * dpr,
-              destHeight: size * dpr,
-              success: (res) => done(res.tempFilePath),
-              fail: (err) => {
-                console.warn('canvasToTempFilePath 失败:', err);
-                done(null);
-              }
-            });
-          } catch (e) {
-            console.warn('绘制地图标记失败:', e.message);
-            done(null);
-          }
-        };
-
-        if (paint.prepare) paint.prepare(canvas, finish, () => done(null));
-        else finish();
-      } catch (e) {
-        console.warn('绘制地图标记异常:', e.message);
-        done(null);
-      }
+  retry() {
+    this.setData({ status: 'loading' });
+    this.loadCats().then(() => {
+      if (this.loaded && !this.userMoved && this.data.activeTab < 0) this.focusBusiestCampus();
     });
   },
 
-  // 照片标记：aspectFill 裁进内圆
-  drawCircleAvatar(canvas, imgUrl) {
-    let img = null;
-    return this._drawMarker(canvas, {
-      prepare: (cv, ready, fail) => {
-        img = cv.createImage();
-        img.onload = ready;
-        img.onerror = () => {
-          console.warn('加载头像图片失败:', imgUrl);
-          fail();
-        };
-        img.src = imgUrl;
-      },
-      draw: (ctx, { cx, cy, innerSize }) => {
-        const scale = Math.max(innerSize / img.width, innerSize / img.height);
-        const drawW = img.width * scale;
-        const drawH = img.height * scale;
-        ctx.drawImage(img, cx - drawW / 2, cy - drawH / 2, drawW, drawH);
-      },
-    });
-  },
-
-  // 没有照片的猫：墨色内圆 + 名字字头，和其它页面的字头头像一致（public/wxss/avatar.wxss）
-  drawInitialAvatar(canvas, name) {
-    const text = catInitial(name);
-    return this._drawMarker(canvas, {
-      draw: (ctx, { size, cx, cy }) => {
-        ctx.fillStyle = theme.ink;
-        ctx.fillRect(0, 0, size, size);
-        if (!text) return;
-        ctx.fillStyle = theme.surface;
-        ctx.font = `600 ${Math.round(size * 0.42)}px sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(text, cx, cy + 1);
-      },
-    });
-  },
-
-  async generateMarkers(catList) {
-    // 批量获取所有猫的头像（新格式下 catList 含 avatar 字段，但仍需确保可访问）
-    const catIds = [...new Set(catList.map(c => c.cat_id || c._id).filter(Boolean))];
-    const avatars = catIds.length > 0 ? await getAvatar(catIds) : [];
-    const avatarMap = {};
-    catIds.forEach((id, i) => { avatarMap[id] = avatars[i]; });
-    // 若云函数已返回 avatar，直接覆盖（以云函数数据为准）
-    catList.forEach(c => {
-      const id = c.cat_id || c._id;
-      if (c.avatar) avatarMap[id] = c.avatar;
-    });
-    this.jsData.avatarMap = avatarMap;
-
-    // 生成 markers：
-    //   - 优先使用已缓存的圆形头像路径（markerIconMap），避免重绘闪动
-    //   - 尚未生成圆形头像时使用本地默认图标，避免原图或加载失败的原生图钉闪现
-    const markers = catList.map((cat, index) => {
-      const catId = cat.cat_id || cat._id;
-      const iconPath = this.jsData.markerIconMap[catId] || this.jsData.initialIconMap[catId] || '';
-      const lat = cat.latitude != null ? cat.latitude : undefined;
-      const lng = cat.longitude != null ? cat.longitude : undefined;
-      return {
-        id: index,
-        catId: catId,
-        latitude: lat,
-        longitude: lng,
-        title: cat.name || '未知猫咪',
-        width: 40,
-        height: 40,
-        iconPath,
-        callout: {
-          content: cat.name || '猫咪',
-          color: theme.warmText,
-          fontSize: 11,
-          borderRadius: 6,
-          bgColor: theme.surface,
-          padding: 4,
-          display: 'ALWAYS',
-          textAlign: 'center'
-        }
-      };
-    });
-
-
-    // 常出没地点 markers（不参与聚合，id 从 500000 起）
-    const hauntMarkers = [];
-    catList.forEach((cat) => {
-      const catId = cat.cat_id || cat._id;
-      (cat.haunts || []).forEach((h) => {
-        if (h.latitude == null || h.longitude == null) return;
-        hauntMarkers.push({
-          id: 500000 + hauntMarkers.length,
-          catId: catId,
-          latitude: h.latitude,
-          longitude: h.longitude,
-          width: 26,
-          height: 26,
-          iconPath: '/pages/public/images/map/haunt_pin.png',
-          callout: {
-            content: `${cat.name || '猫咪'} · ${h.name || '常出没'}`,
-            color: theme.map.hauntCalloutText,
-            fontSize: 11,
-            borderRadius: 6,
-            bgColor: theme.map.hauntCalloutBg,
-            padding: 4,
-            display: 'ALWAYS',
-            textAlign: 'center'
-          },
-          _isHaunt: true,
-        });
-      });
-    });
-    this.jsData.hauntMarkers = hauntMarkers;
-
-    // 标记等字头画好再显示（_renderCircleIcons 里 setData），不先放占位图；
-    // 复用已有缓存，同时为刷新后新出现的猫咪补绘头像
-    await this._renderCircleIcons(catList, avatarMap, markers);
-  },
-
-  async _renderCircleIcons(catList, avatarMap, markers) {
-    // 标记交给页面显示（聚合、轨迹退出都从 jsData.markers 取）
-    const showMarkers = () => {
-      this.jsData.markers = markers;
-      this.setData({ markers: [...markers] });
-    };
-
-    // 获取 Canvas 节点
-    const query = wx.createSelectorQuery();
-    let canvas = null;
+  // 先用名字字头显示，照片到了再分批换上
+  async loadPhotos() {
+    const painter = await this.getPainter();
+    if (!painter) return;
+    const ids = this.cats.map(c => c.cat_id);
     try {
-      const canvasRes = await new Promise(resolve => {
-        query.select('#avatarCanvas').fields({ node: true, size: true }).exec(resolve);
+      const avatars = isDemoMode() ? [] : await getAvatar(ids);
+      this.cats.forEach((cat, i) => {
+        const photo = cat.avatar || avatars[i] || cat;
+        const url = photo.photo_compressed || photo.photo_id;
+        if (url) this.photos[cat.cat_id] = url;
       });
-      canvas = canvasRes && canvasRes[0] && canvasRes[0].node;
     } catch (e) {
-      console.warn('获取 Canvas 失败，跳过圆形头像');
+      console.warn('加载头像失败:', e);
     }
-    // 画布不可用：只能用原生图钉显示
-    if (!canvas) {
-      showMarkers();
-      return;
-    }
+    this.fillCardPhotos();
 
-    // 串行绘制（Canvas 单资源）。先给每只还没有字头的猫画名字字头（本地绘制，很快），
-    // 画完一次性显示标记；再逐只下载、绘制照片替换。照片画失败的猫留着字头
-    const hasPhoto = (id) => {
-      const avatar = avatarMap[id];
-      return !!(avatar && (avatar.photo_compressed || avatar.photo_id));
-    };
-    const setIcon = (id, path) => {
-      const marker = markers.find(m => m.catId === id);
-      if (marker && marker.iconPath !== path) {
-        marker.iconPath = path;
-        return true;
+    const waiting = ids.filter(id => this.photos[id] && !painter.images[id]);
+    if (!waiting.length) return;
+    let lastRender = Date.now();
+    const worker = async () => {
+      while (waiting.length && !this.unloaded) {
+        const id = waiting.shift();
+        const url = await signCosUrl(this.photos[id]).catch(() => '');
+        if (url) await painter.loadImage(id, url);
+        if (Date.now() - lastRender > 900) {
+          lastRender = Date.now();
+          this.renderMarkers();
+        }
       }
-      return false;
     };
-    const cats = catList.map(c => ({ id: c.cat_id || c._id, name: c.name }));
-
-    for (const c of cats) {
-      if (this.jsData.markerIconMap[c.id] || this.jsData.initialIconMap[c.id]) continue;
-      const path = await this.drawInitialAvatar(canvas, c.name);
-      if (!path) continue;
-      this.jsData.initialIconMap[c.id] = path;
-      // 没照片的猫，字头就是最终标记
-      if (!hasPhoto(c.id)) this.jsData.markerIconMap[c.id] = path;
-      setIcon(c.id, path);
-    }
-    showMarkers();
-
-    let changed = false;
-    for (const c of cats) {
-      if (this.jsData.markerIconMap[c.id] || !hasPhoto(c.id)) continue;
-      const avatar = avatarMap[c.id];
-      const url = avatar.photo_compressed || avatar.photo_id;
-      let circlePath = null;
-      try {
-        const signedUrl = await signCosUrl(url);
-        if (signedUrl) circlePath = await this.drawCircleAvatar(canvas, signedUrl);
-      } catch (error) {
-        console.warn('准备地图头像失败:', error.message);
-      }
-      if (!circlePath) continue;
-      this.jsData.markerIconMap[c.id] = circlePath;
-      if (setIcon(c.id, circlePath)) changed = true;
-    }
-
-    // 只要有改动就更新；并标记首次绘制完成
-    if (changed) {
-      this.setData({ markers: [...markers] });
-    }
-    this.jsData.avatarDrawn = true;
-
-    // 首次绘制完成后，按当前 scale 应用聚合（处理首屏即低缩放的情况）
-    const scale = this.jsData.currentScale != null ? this.jsData.currentScale : this.data.scale;
-    await this._applyCluster(scale);
+    await Promise.all(Array.from({ length: PHOTO_CONCURRENCY }, worker));
+    this.renderMarkers();
   },
 
-  async onMarkerTap(e) {
-    const markerId = e.detail.markerId;
+  // 卡片先于照片打开时，把照片补上
+  fillCardPhotos() {
+    const patch = {};
+    this.data.cards.forEach((card, i) => {
+      const url = this.photos[card.cat_id];
+      if (url && !card.photo) patch[`cards[${i}].photo`] = url;
+    });
+    if (Object.keys(patch).length) this.setData(patch);
+  },
 
-    // 轨迹模式：点击轨迹点 marker，展示该点的照片
-    if (this.data.showTrajectory) {
-      const point = this.data.trajectoryPoints[markerId];
-      if (!point) return;
+  updateCount() {
+    const tab = this.data.tabs[this.data.activeTab];
+    const catCount = tab && tab !== ALL_TAB ? this.cats.filter(c => c.campus === tab).length : this.cats.length;
+    if (catCount !== this.data.catCount) this.setData({ catCount });
+  },
 
-      const rawPhoto = point.photo_compressed || point.photo_id;
-      const signedUrl = await signCosUrl(rawPhoto || '');
+  /* ── 标记 ── */
 
-      this.setData({
-        showDetail: true,
-        photoPanDistance: 0,
-        currentCat: {
-          _id: this.jsData.trajectoryCatId,
-          name: this.jsData.trajectoryCatName,
-          avatarUrl: signedUrl || this.jsData.trajectoryCatAvatar,
-          campus: this.jsData.trajectoryCatCampus || '',
-          area: this.jsData.trajectoryCatArea || '',
-          adopt: this.jsData.trajectoryCatAdopt || '0',
-          to_star: this.jsData.trajectoryCatToStar || false,
-          isTrajectoryPoint: true,
-          trajectoryPointDate: point.location_time || '',
-          trajectoryPointLat: point.latitude,
-          trajectoryPointLng: point.longitude,
-          trajectoryPointUser: point.photographer || '',
-        }
-      });
-      return;
-    }
-
-    // 常出没地点 marker（id 从 500000 起）：展示对应猫信息卡
-    if (markerId >= 500000) {
-      const hauntMarker = (this.data.markers || []).find(m => m.id === markerId);
-      if (!hauntMarker || !hauntMarker.catId) return;
-      const hauntCat = (this.jsData.catList || []).find(c => (c.cat_id || c._id) === hauntMarker.catId);
-      if (!hauntCat) return;
-      const hauntCatId = hauntCat.cat_id || hauntCat._id;
-      const hauntAvatar = hauntCat.avatar || this.jsData.avatarMap[hauntCatId];
-      this.setData({
-        showDetail: true,
-        photoPanDistance: 0,
-        currentCat: {
-          ...hauntCat,
-          _id: hauntCatId,
-          avatarUrl: hauntAvatar ? (hauntAvatar.photo_compressed || hauntAvatar.photo_id) : undefined,
-          trajectory_count: hauntCat.trajectory_count || 0,
-        }
-      });
-      return;
-    }
-
-    // 聚合 marker（id 从 100000 起）：放大地图到该聚合点，展示内部猫咪
-    if (markerId >= 100000) {
-      const marker = (this.data.markers || []).find(m => m.id === markerId);
-      if (marker) {
-        const newScale = Math.min(20, (this.jsData.currentScale || this.data.scale || 12) + 3);
-        // 主动更新 currentScale 并还原所有猫 markers
-        // （放大后必然 >= clusterThreshold，直接显示完整列表，无需等 regionchange）
-        this.jsData.currentScale = newScale;
-        this.setData({
-          latitude: marker.latitude,
-          longitude: marker.longitude,
-          scale: newScale,
+  getPainter() {
+    if (!this.painterPromise) {
+      this.painterPromise = new Promise((resolve) => {
+        wx.createSelectorQuery().select('#markerCanvas').fields({ node: true }).exec((res) => {
+          const canvas = res && res[0] && res[0].node;
+          if (!canvas) this.painterPromise = null;
+          resolve(canvas ? new MarkerPainter(canvas) : null);
         });
-        this._applyCluster(newScale);
-      }
-      return;
-    }
-
-    // 普通模式：点击猫 marker，展示猫信息卡
-    const catInfo = this.jsData.catList[markerId];
-    if (!catInfo) return;
-
-    const catId = catInfo.cat_id || catInfo._id;
-    const avatar = catInfo.avatar || this.jsData.avatarMap[catId];
-
-    // 组装详情数据：猫基本信息 + 头像
-    // 确保 _id 字段存在（供 goToDetail 使用）
-    this.setData({
-      showDetail: true,
-      photoPanDistance: 0,
-      currentCat: {
-        ...catInfo,
-        _id: catId,
-        avatarUrl: avatar ? (avatar.photo_compressed || avatar.photo_id) : undefined,
-        trajectory_count: catInfo.trajectory_count || 0,
-      }
-    });
-  },
-
-  previewPhoto() {
-    const { currentCat } = this.data;
-    if (!currentCat?.avatarUrl) return;
-    wx.previewImage({
-      current: currentCat.avatarUrl,
-      urls: [currentCat.avatarUrl],
-    });
-  },
-
-  // 详情卡照片加载完成：计算竖屏照片需要上下移动的距离
-  // 图片按宽度等比缩放（widthFix），若缩放后高度 > 容器高度，则启用上下往返动画
-  // 动画用 CSS @keyframes + infinite alternate 驱动（不依赖 JS transitionend，避免到顶/底闪烁）
-  onPhotoLoad(e) {
-    const detail = e && e.detail;
-    if (!detail || !detail.width || !detail.height) {
-      this.setData({ photoPanDistance: 0 });
-      return;
-    }
-    try {
-      const sysInfo = wx.getWindowInfo();
-      const rpxToPx = sysInfo.windowWidth / 750;
-      // 详情卡左右 padding 30rpx，所以容器宽度 = 屏幕宽 - 60rpx
-      const containerWidthPx = sysInfo.windowWidth - 60 * rpxToPx;
-      const containerHeightPx = 360 * rpxToPx;
-      // widthFix 模式：图片宽度 = 容器宽度，高度按比例
-      const scaledHeight = detail.height * (containerWidthPx / detail.width);
-      const distance = Math.max(0, scaledHeight - containerHeightPx);
-      // 单程动画时长：按距离动态调整，约 30px/s，最少 3 秒，最多 12 秒
-      const duration = Math.min(12, Math.max(3, Math.round(distance / 30)));
-      this.setData({
-        photoPanDistance: Math.round(distance),
-        photoPanDuration: duration,
       });
-    } catch (err) {
-      console.warn('计算照片移动距离失败:', err.message);
-      this.setData({ photoPanDistance: 0 });
     }
+    return this.painterPromise;
   },
 
-  closeDetail() {
-    // 关闭详情卡时重置照片动画状态
-    this.setData({ showDetail: false, photoPanDistance: 0 });
+  // 标记的图、位置都算进 id：没变的标记不动，变了的当作新标记
+  makeMarker(target, icon, { latitude, longitude }, zIndex, extra = {}) {
+    if (!icon) return null;
+    const key = [icon.iconPath, latitude, longitude, target.step].join('|');
+    if (!this.markerIds[key]) this.markerIds[key] = Object.keys(this.markerIds).length + 1;
+    const id = this.markerIds[key];
+    this.markerTargets[id] = target;
+    return { id, latitude, longitude, zIndex, ...icon, ...extra };
+  },
+
+  async renderMarkers() {
+    const token = ++this.renderToken;
+    const painter = await this.getPainter();
+    if (!painter || this.unloaded || token !== this.renderToken) return;
+    const markers = (this.data.mode === 'route'
+      ? await this.routeMarkers(painter)
+      : await this.catMarkers(painter)).filter(Boolean);
+    // 画的过程中又有新的一轮，丢掉这次
+    if (this.unloaded || token !== this.renderToken) return;
+    this.applyMarkers(markers);
+  },
+
+  // 只增删有变化的标记。整批 setData 会让地图重建所有标记，换一只猫就全闪一下。
+  // 先加新的，稍后再删旧的，中间不留空档
+  applyMarkers(markers) {
+    const added = markers.filter(m => !this.shownMarkers.has(m.id));
+    const next = new Set(markers.map(m => m.id));
+    const removed = [...this.shownMarkers].filter(id => !next.has(id));
+    this.shownMarkers = next;
+    const removeOld = () => setTimeout(() => {
+      // 等待期间又被用上的不删
+      const markerIds = removed.filter(id => !this.shownMarkers.has(id));
+      if (markerIds.length && !this.unloaded) this.mapCtx.removeMarkers({ markerIds });
+    }, 60);
+    if (added.length) this.mapCtx.addMarkers({ markers: added, clear: false, complete: removeOld });
+    else if (removed.length) removeOld();
+  },
+
+  async catMarkers(painter) {
+    const { selected } = this;
+    // 选中的单独画成大头针；同一地点的其它几只都在卡片里，不再叠在大头针下面
+    const hidden = this.data.stacked ? this.data.cards.map(c => c.cat_id) : [];
+    if (selected) hidden.push(selected.cat_id);
+
+    // 分组始终按全部猫来算，换选中的猫时其它组不会跟着重新组合
+    const jobs = clusterPoints(this.cats, this.mapScale).map(async (group) => {
+      const members = group.members.filter(c => !hidden.includes(c.cat_id));
+      if (!members.length) return null;
+      if (members.length === 1) {
+        return this.makeMarker({ cat: members[0] }, await painter.cat(members[0]), members[0], 1);
+      }
+      // 有照片的、最近出现的排前面
+      const front = members.sort((a, b) =>
+        (painter.images[b.cat_id] ? 1 : 0) - (painter.images[a.cat_id] ? 1 : 0)
+        || String(b.location_time).localeCompare(String(a.location_time)));
+      return this.makeMarker({ group: front }, await painter.group(front, front.length), group, 2);
+    });
+
+    if (selected) {
+      (selected.haunts || []).forEach((h) => {
+        if (h.latitude == null || h.longitude == null || samePlace(h, selected)) return;
+        jobs.push(painter.haunt(hauntName(h.name)).then(icon => this.makeMarker({ cat: selected }, icon, h, 3)));
+      });
+      jobs.push(painter.pin(selected).then(icon => this.makeMarker({ cat: selected }, icon, selected, 9)));
+    }
+    return Promise.all(jobs);
+  },
+
+  onMarkerTap(e) {
+    this.lastMarkerTap = Date.now();
+    const target = this.markerTargets[e.detail.markerId];
+    if (!target) return;
+    if (this.data.mode === 'route') {
+      if (target.step != null) this.jumpRoute(target.step);
+      return;
+    }
+    if (target.cat) {
+      this.openCards(this.nearbyCats(target.cat), target.cat);
+      return;
+    }
+    const { group } = target;
+    const scale = splitScale(group, this.mapScale);
+    if (scale == null) {
+      this.openCards(group, group[0], true);
+      return;
+    }
+    this.closeCards();
+    const lats = group.map(c => c.latitude), lngs = group.map(c => c.longitude);
+    this.moveTo({
+      latitude: (Math.min(...lats) + Math.max(...lats)) / 2,
+      longitude: (Math.min(...lngs) + Math.max(...lngs)) / 2,
+    }, Math.max(scale, this.mapScale + 1));
+  },
+
+  onMapTap() {
+    // 部分机型点标记也会触发地图点击
+    if (Date.now() - (this.lastMarkerTap || 0) < 350) return;
+    if (this.data.mode === 'cats') this.closeCards();
+  },
+
+  /* ── 地图移动 ── */
+
+  // 不改缩放时交给地图平滑移动（开发者工具不支持，会走 fail 直接跳过去）；要改缩放才走 setData
+  moveTo(point, scale) {
+    if (scale == null) {
+      this.mapCtx.moveToLocation({
+        latitude: point.latitude,
+        longitude: point.longitude,
+        fail: () => this.setData(this.nudged(point)),
+      });
+      return;
+    }
+    const center = this.nudged(point);
+    this.mapScale = Math.min(20, scale + (this.nudge ? 0 : 0.001));
+    this.setData({ ...center, scale: this.mapScale });
+    this.renderMarkers();
+  },
+
+  // 用户拖动后 data 里还是旧值，再设成同一个值地图不会动，所以每次加一点肉眼看不出的偏差
+  nudged({ latitude, longitude }) {
+    this.nudge = !this.nudge;
+    const offset = this.nudge ? 1e-7 : 0;
+    return { latitude: latitude + offset, longitude: longitude + offset };
+  },
+
+  // top、bottom：导航栏以下、屏幕底部以上再让出多少
+  showAllIn(points, top, bottom) {
+    this.mapCtx.includePoints({
+      points: points.map(p => ({ latitude: p.latitude, longitude: p.longitude })),
+      padding: [this.data.headerH + top, 50, bottom, 50],
+    });
   },
 
   onRegionChange(e) {
-    // 微信小程序 map 的 regionchange 在双指缩放时存在两个坑：
-    //   1. 双指缩放有时只触发 begin 不触发 end（或 end 延迟）
-    //   2. e.detail.scale 可能是缩放前的旧值，导致 oldScale===currentScale 误判
-    // 解决方案：begin 和 end 都监听，用防抖等手势稳定后，
-    //          通过 mapContext.getScale() 主动获取真实 scale 再决定是否聚合
-    if (this._scaleCheckTimer) {
-      clearTimeout(this._scaleCheckTimer);
-    }
-    this._scaleCheckTimer = setTimeout(() => {
-      this._scaleCheckTimer = null;
-      if (!this.mapCtx) {
-        this.mapCtx = wx.createMapContext('campusMap', this);
-      }
-      this.mapCtx.getScale({
-        success: (res) => {
-          if (!res || res.scale == null) return;
-          const currentScale = res.scale;
-          const oldScale = this.jsData.currentScale;
-          this.jsData.currentScale = currentScale;
-          // 仅当真实 scale 发生变化时才重新聚合（过滤纯平移）
-          if (oldScale !== currentScale) {
-            this._applyCluster(currentScale);
-          }
-        }
-      });
-    }, 250);
+    if (e.causedBy === 'drag' || e.causedBy === 'scale' || e.causedBy === 'gesture'
+      || (e.detail && ['drag', 'scale', 'gesture'].includes(e.detail.causedBy))) this.userMoved = true;
+    // 双指缩放有时只有 begin 没有 end，事件里的 scale 也可能是旧值：等停下来再主动问地图
+    clearTimeout(this.regionTimer);
+    this.regionTimer = setTimeout(() => this.syncRegion(), 200);
   },
 
-  /**
-   * 根据 scale 计算聚合后的 markers 并 setData
-   * - scale >= clusterThreshold：显示全部原 markers（带圆形头像）
-   * - scale <  clusterThreshold：把距离接近的猫合并为数量圈 marker
-   */
-  async _applyCluster(scale) {
-    // 轨迹模式下不聚合
-    if (this.data.showTrajectory) return;
-
-    const allMarkers = this.jsData.markers || [];
-    if (allMarkers.length === 0) return;
-
-    const hauntMarkers = this.jsData.hauntMarkers || [];
-
-    // 高缩放级别：还原所有猫 marker
-    if (scale == null || scale >= this.data.clusterThreshold) {
-      const fullList = allMarkers.concat(hauntMarkers);
-      // 当前显示的若已是完整列表（无聚合 marker），跳过，避免无谓刷新
-      const hasCluster = (this.data.markers || []).some(m => m._isCluster);
-      const isFullList = !hasCluster && this.data.markers.length === fullList.length;
-      if (!isFullList) {
-        this.setData({ markers: fullList });
+  syncRegion() {
+    this.mapCtx.getScale({
+      success: ({ scale }) => {
+        if (scale == null || this.unloaded) return;
+        const changed = Math.abs(scale - this.mapScale) > 0.05;
+        this.mapScale = scale;
+        if (!changed) return;
+        if (this.data.mode !== 'route') this.renderMarkers();
+        // 可能正读在缩放动画中途，过一会再读，直到不再变化
+        clearTimeout(this.regionTimer);
+        this.regionTimer = setTimeout(() => this.syncRegion(), 300);
       }
+    });
+    this.mapCtx.getCenterLocation({ success: center => this.syncTab(center) });
+  },
+
+  // 拖到别的校区时，顶部跟着换；离哪个都远就都不选
+  syncTab(center) {
+    const { tabs, activeTab, mode } = this.data;
+    if (mode === 'route' || !this.userMoved || !tabs.length || this.unloaded) return;
+    if (activeTab === 0 && this.mapScale < 14) return;
+    const current = this.campuses[activeTab - 1];
+    if (current && distance(center, current) < CAMPUS_RANGE) return;
+    const near = this.campuses
+      .map((c, i) => ({ i, d: distance(center, c) }))
+      .filter(c => c.d < CAMPUS_RANGE)
+      .sort((a, b) => a.d - b.d)[0];
+    this.setTab(near && this.mapScale >= 14 ? near.i + 1 : -1);
+  },
+
+  setTab(index) {
+    if (index !== this.data.activeTab) this.setData({ activeTab: index });
+    this.updateCount();
+  },
+
+  tapTab(e) {
+    const index = Number(e.currentTarget.dataset.index);
+    this.closeCards();
+    if (index === 0) {
+      this.userMoved = false;
+      this.setTab(0);
+      if (this.cats.length) this.showAllIn(this.cats, 50, 110);
+      return;
+    }
+    this.focusCampus(this.data.tabs[index]);
+  },
+
+  focusCampus(name) {
+    const i = this.campuses.findIndex(c => c.name === name);
+    if (i < 0) return false;
+    this.userMoved = false;
+    this.setTab(i + 1);
+    this.moveTo(this.campuses[i], this.campuses[i].scale || CAMPUS_SCALE);
+    return true;
+  },
+
+  focusBusiestCampus() {
+    const count = name => this.cats.filter(c => c.campus === name).length;
+    const busiest = this.campuses.slice().sort((a, b) => count(b.name) - count(a.name))[0];
+    if (busiest) this.focusCampus(busiest.name);
+  },
+
+  /* ── 我的位置 ── */
+
+  // 以前同意过才直接显示自己的位置，没同意过不主动弹授权
+  showLocationIfGranted() {
+    wx.getSetting({
+      success: ({ authSetting }) => {
+        if (authSetting['scope.userLocation']) this.setData({ showLocation: true });
+      }
+    });
+  },
+
+  // 打开 show-location 时地图会自己申请精确位置权限，这里等用户选完再移到蓝点。
+  // 不用 wx.authorize（没有声明 getLocation，调用后不回调），也不用模糊定位（有公里级偏差，和蓝点对不上）
+  async locate() {
+    if (this.locating) return;
+    this.locating = true;
+    try {
+      this.setData({ showLocation: true });
+      if (!await this.waitLocationGrant()) throw new Error('没有位置权限');
+      this.closeCards();
+      this.userMoved = true;
+      await new Promise((resolve, reject) => this.mapCtx.moveToLocation({ success: resolve, fail: reject }));
+    } catch (e) {
+      console.warn('定位失败:', e);
+      this.setData({ showLocation: false });
+      this.explainLocateFail();
+    } finally {
+      this.locating = false;
+    }
+  },
+
+  // 最多等 30 秒；选了拒绝、超时或离开页面都算没拿到
+  async waitLocationGrant() {
+    for (let i = 0; i < 60 && !this.unloaded; i++) {
+      const { authSetting = {} } = await new Promise(resolve => wx.getSetting({ success: resolve, fail: () => resolve({}) }));
+      if (authSetting['scope.userLocation'] != null) return authSetting['scope.userLocation'];
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
+    return false;
+  },
+
+  explainLocateFail() {
+    wx.getSetting({
+      success: ({ authSetting }) => {
+        if (authSetting['scope.userLocation'] !== false) {
+          if (!this.unloaded) wx.showToast({ title: '暂时获取不到位置', icon: 'none' });
+          return;
+        }
+        wx.showModal({
+          title: '没有位置权限',
+          content: '可以在设置里打开位置权限',
+          confirmText: '去设置',
+          success: res => res.confirm && wx.openSetting(),
+        });
+      }
+    });
+  },
+
+  /* ── 底部猫卡片 ── */
+
+  nearbyCats(cat) {
+    return this.cats
+      .map(c => ({ c, d: distance(c, cat) }))
+      .filter(({ d }) => d < CAMPUS_RANGE)
+      .sort((a, b) => a.d - b.d)
+      .slice(0, MAX_CARDS)
+      .map(({ c }) => c);
+  },
+
+  openCards(cats, current, stacked = false) {
+    this.selected = current;
+    this.setData({
+      mode: 'cats',
+      stacked,
+      cardIndex: Math.max(0, cats.findIndex(c => c.cat_id === current.cat_id)),
+      cards: cats.map(c => ({
+        cat_id: c.cat_id,
+        name: c.name || '未命名',
+        initial: catInitial(c.name),
+        gender: c.gender,
+        photo: this.photos[c.cat_id] || '',
+        place: [c.campus, c.area].filter(Boolean).join(' · '),
+        seen: c.location_time ? `${dayText(c.location_time)}出现` : '',
+        desc: joinText(c.characteristics, c.habit),
+        hasRoute: c.trajectory_count >= 2,
+      })),
+    });
+    this.moveTo(current);
+    this.renderMarkers();
+  },
+
+  closeCards() {
+    if (this.data.mode !== 'cats') return;
+    this.selected = null;
+    // 卡片内容留到收起动画走完，下次打开时再换
+    this.setData({ mode: 'browse', stacked: false });
+    this.renderMarkers();
+  },
+
+  onCardChange(e) {
+    const { current, source } = e.detail;
+    if (source !== 'touch') return;
+    const card = this.data.cards[current];
+    const cat = card && this.cats.find(c => c.cat_id === card.cat_id);
+    if (!cat) return;
+    this.selected = cat;
+    this.setData({ cardIndex: current });
+    this.moveTo(cat);
+    this.renderMarkers();
+  },
+
+  previewPhoto(e) {
+    const { url } = e.currentTarget.dataset;
+    if (url) wx.previewImage({ current: url, urls: [url] });
+  },
+
+  goToDetail(e) {
+    wx.navigateTo({ url: `/pages/genealogy/detailCat/detailCat?cat_id=${e.currentTarget.dataset.id}` });
+  },
+
+  // 卡片往下滑
+  onSheetDismiss() {
+    if (this.data.mode === 'route') this.closeRoute();
+    else this.closeCards();
+  },
+
+  /* ── 轨迹回放 ── */
+
+  async openRoute(e) {
+    const { id } = e.currentTarget.dataset;
+    const cat = this.cats.find(c => c.cat_id === id);
+    if (!cat || this.openingRoute) return;
+    this.openingRoute = true;
+    wx.showLoading({ title: '加载中', mask: true });
+    let points = [];
+    let failed = false;
+    try {
+      const { result } = await app.cloud.function.invoke('unionOp', { unionAction: 'getCatTrajectory', cat_id: id });
+      if (!result || !result.success) throw new Error((result && result.errMsg) || '加载失败');
+      points = await Promise.all((result.data || []).map(async p => ({
+        latitude: Number(p.latitude),
+        longitude: Number(p.longitude),
+        date: dateText(p.location_time),
+        photo: await signCosUrl(p.photo_compressed || p.photo_id || '').catch(() => ''),
+        photographer: p.photographer || '',
+      })));
+    } catch (err) {
+      console.error('加载轨迹失败:', err);
+      failed = true;
+    }
+    wx.hideLoading();
+    this.openingRoute = false;
+    if (this.unloaded) return;
+    if (failed || points.length < 2) {
+      wx.showToast({ title: failed ? '轨迹加载失败，请重试' : '轨迹点还不够', icon: 'none' });
       return;
     }
 
-    // 低缩放级别：聚合
-    const clusters = this._clusterMarkers(allMarkers, scale);
-
-    // 收集需要生成图标的数量
-    const needGen = new Set();
-    clusters.forEach(c => {
-      if (c.members.length > 1 && !this.jsData.clusterIconCache[c.members.length]) {
-        needGen.add(c.members.length);
-      }
-    });
-
-    // 先异步生成缺失的数量圈图标
-    if (needGen.size > 0) {
-      const query = wx.createSelectorQuery();
-      const canvasRes = await new Promise(resolve => {
-        query.select('#avatarCanvas').fields({ node: true, size: true }).exec(resolve);
-      });
-      const canvas = canvasRes && canvasRes[0] && canvasRes[0].node;
-      if (canvas) {
-        for (const count of needGen) {
-          if (this.jsData.clusterIconCache[count]) continue;
-          const path = await this._drawClusterIcon(canvas, count);
-          if (path) this.jsData.clusterIconCache[count] = path;
-        }
-      }
-    }
-
-    // 生成聚合后的 markers
-    const clusteredMarkers = clusters.map((c, i) => {
-      if (c.members.length === 1) {
-        return c.members[0];
-      }
-      const lat = c.members.reduce((s, m) => s + (m.latitude || 0), 0) / c.members.length;
-      const lng = c.members.reduce((s, m) => s + (m.longitude || 0), 0) / c.members.length;
-      const count = c.members.length;
-      return {
-        id: 100000 + i,
-        latitude: lat,
-        longitude: lng,
-        width: 50,
-        height: 50,
-        iconPath: this.jsData.clusterIconCache[count],
-        anchor: { x: 0.5, y: 0.5 },
-        _isCluster: true,
-        _clusterCount: count,
-      };
-    });
-
-    this.setData({ markers: clusteredMarkers.concat(hauntMarkers) });
-  },
-
-  /**
-   * 简单距离阈值聚类
-   * @param {Array} markers  完整猫 markers
-   * @param {Number} scale   当前地图缩放
-   * @return {Array<{members: Array}>} 聚类结果
-   */
-  _clusterMarkers(markers, scale) {
-    // 根据 scale 计算聚合阈值（单位：度，约略）
-    // 经验值：scale 13 → 0.005°（~500m）；scale 11 → 0.02°（~2km）；scale 10 → 0.04°（~4km）
-    const threshold = 0.04 / Math.pow(2, scale - 10);
-
-    const clusters = [];
-    const used = new Array(markers.length).fill(false);
-
-    for (let i = 0; i < markers.length; i++) {
-      if (used[i] || markers[i].latitude == null || markers[i].longitude == null) continue;
-      const cluster = { members: [markers[i]] };
-      used[i] = true;
-      for (let j = i + 1; j < markers.length; j++) {
-        if (used[j] || markers[j].latitude == null || markers[j].longitude == null) continue;
-        if (this._geoDelta(markers[i].latitude, markers[i].longitude,
-                           markers[j].latitude, markers[j].longitude) < threshold) {
-          cluster.members.push(markers[j]);
-          used[j] = true;
-        }
-      }
-      clusters.push(cluster);
-    }
-    return clusters;
-  },
-
-  // 近似经纬度差（度），用于聚合判断；小范围内用欧氏距离 + 经度纬度修正
-  _geoDelta(lat1, lng1, lat2, lng2) {
-    const dLat = lat1 - lat2;
-    const dLng = (lng1 - lng2) * Math.cos((lat1 + lat2) * Math.PI / 360);
-    return Math.sqrt(dLat * dLat + dLng * dLng);
-  },
-
-  // 用 Canvas 生成数量圈图标：暖橙圆形 + 白色数字
-  _drawClusterIcon(canvas, count) {
-    return new Promise((resolve) => {
-      const timeout = setTimeout(() => resolve(null), 3000);
-      try {
-        const ctx = canvas.getContext('2d');
-        const dpr = wx.getWindowInfo().pixelRatio;
-        const text = String(count);
-        const size = 50;  // 直径 px
-
-        canvas.width = size * dpr;
-        canvas.height = size * dpr;
-        ctx.scale(dpr, dpr);
-
-        // 白色外圈（边框）
-        ctx.beginPath();
-        ctx.arc(size / 2, size / 2, size / 2 - 1, 0, Math.PI * 2);
-        ctx.fillStyle = theme.map.markerRing;
-        ctx.fill();
-
-        // 暖橙内圈（对齐关系图谱中心节点色）
-        ctx.beginPath();
-        ctx.arc(size / 2, size / 2, size / 2 - 4, 0, Math.PI * 2);
-        ctx.fillStyle = theme.map.clusterFill;
-        ctx.fill();
-
-        // 白色数字（数字越多字号越小）
-        const fontSize = text.length >= 3 ? 18 : (text.length === 2 ? 20 : 22);
-        ctx.fillStyle = theme.map.markerRing;
-        ctx.font = `bold ${fontSize}px sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(text, size / 2, size / 2 + 1);
-
-        wx.canvasToTempFilePath({
-          canvas,
-          destWidth: size * dpr,
-          destHeight: size * dpr,
-          success: (res) => {
-            clearTimeout(timeout);
-            resolve(res.tempFilePath);
-          },
-          fail: () => {
-            clearTimeout(timeout);
-            resolve(null);
-          }
-        });
-      } catch (e) {
-        clearTimeout(timeout);
-        resolve(null);
-      }
-    });
-  },
-
-  // 切换校区按钮展开/折叠
-  toggleCampusBtns() {
-    this.setData({ campusBtnExpanded: !this.data.campusBtnExpanded });
-  },
-
-  // 点击地图任意位置 → 折叠校区按钮
-  onMapTap() {
-    if (this.data.campusBtnExpanded) {
-      this.setData({ campusBtnExpanded: false });
-    }
-  },
-
-  locateToCampus(e) {
-    var campus = e.currentTarget.dataset.campus;
-    var centers = this.jsData.campusCenters;
-    var c = centers && centers[campus];
-    if (!c) return;
-    var newScale = c.scale || 14;
-    // 主动更新 currentScale 并按目标 scale 应用聚合（编程式缩放不依赖 regionchange）
-    this.jsData.currentScale = newScale;
+    this.routeCat = cat;
+    this.scaleBeforeRoute = this.mapScale;
+    this.pinPoint = points[0];
+    this.pinTarget = points[0];
     this.setData({
-      latitude: c.latitude,
-      longitude: c.longitude,
-      scale: newScale,
-      campusBtnExpanded: false,  // 选中后折叠
-    });
-    this._applyCluster(newScale);
+      mode: 'route',
+      route: {
+        name: cat.name || '猫猫',
+        points,
+        first: points[0].date,
+        last: points[points.length - 1].date,
+      },
+      routeIndex: 0,
+      polyline: this.routeLines(points, 0),
+    }, () => this.setData({ routeGuard: true }));
+    this.renderMarkers();
+    // 都在同一地点时框不出范围，直接停在那里；否则框住全程，顶上多留一个大头针的高度
+    if (points.every(p => samePlace(p, points[0]))) this.moveTo(points[0], 17);
+    else this.showAllIn(points, 100, 260);
+    this.playRoute();
   },
 
-  goToDetail() {
-    const catId = this.data.currentCat?._id;
-    if (!catId) return;
-
-    this.setData({ showDetail: false });
-
-    wx.navigateTo({
-      url: `/pages/genealogy/detailCat/detailCat?cat_id=${catId}`
-    });
-  },
-
-  // 展示当前猫的轨迹（从 inter 表读取）
-  async showTrajectory() {
-    const catId = this.data.currentCat?._id;
-    if (!catId) return;
-
-    try {
-      const { result: res } = await app.cloud.function.invoke('unionOp', {
-        unionAction: 'getCatTrajectory',
-        cat_id: catId,
-      });
-
-      const points = (res && res.success && res.data) || [];
-
-      if (points.length < 2) {
-        wx.showToast({ title: '该猫咪还没有足够的轨迹数据', icon: 'none' });
-        // 兜底：用实际去重后的点数修正 trajectory_count，
-        // 让"查看轨迹"按钮消失，并同步到 catList 避免下次再显示
-        const realCount = points.length;
-        this.setData({ 'currentCat.trajectory_count': realCount });
-        const cat = this.jsData.catList.find(c => (c.cat_id || c._id) === catId);
-        if (cat) cat.trajectory_count = realCount;
-        return;
-      }
-
-      // 格式化时间：2x年x月x日
-      const formattedPoints = points.map((p, i) => ({
-        ...p,
-        formatted_time: this._formatTrajectoryDate(p.location_time, i),
-      }));
-
-      // 生成轨迹点 markers：主题色框 + 红色点
-      // 先用 Canvas 生成带序号和日期的自定义 marker 图片
-      const markers = await this._generateTrajectoryMarkers(formattedPoints);
-
-      // 生成 polyline：红线连接所有点
-      const polyline = [{
-        points: formattedPoints.map(p => ({ latitude: p.latitude, longitude: p.longitude })),
-        color: theme.map.trajectory,
-        width: 4,
-        dottedLine: false,
-        arrowLine: true,
-      }];
-
-      // 计算视野：包含所有点
-      const lats = formattedPoints.map(p => p.latitude);
-      const lngs = formattedPoints.map(p => p.longitude);
-      const centerLat = (Math.min(...lats) + Math.max(...lats)) / 2;
-      const centerLng = (Math.min(...lngs) + Math.max(...lngs)) / 2;
-
-      // 保存当前猫信息，供轨迹 marker 点击时使用
-      const curCat = this.data.currentCat;
-      this.jsData.trajectoryCatId = catId;
-      this.jsData.trajectoryCatName = curCat?.name || '';
-      this.jsData.trajectoryCatCampus = curCat?.campus || '';
-      this.jsData.trajectoryCatArea = curCat?.area || '';
-      this.jsData.trajectoryCatAdopt = curCat?.adopt || '0';
-      this.jsData.trajectoryCatToStar = curCat?.to_star || false;
-      this.jsData.trajectoryCatAvatar = curCat?.avatarUrl || '';
-
-      // 关闭详情卡，直接展示地图
-      this.setData({
-        showDetail: false,
-        showTrajectory: true,
-        markers: markers,
-        trajectoryPoints: formattedPoints,
-        trajectoryMarkers: markers,
-        trajectoryPolyline: polyline,
-        latitude: centerLat,
-        longitude: centerLng,
-      });
-    } catch (err) {
-      console.error('加载轨迹失败:', err);
-      wx.showToast({ title: '加载轨迹失败', icon: 'none' });
+  routeLines(points, index) {
+    const line = list => list.map(({ latitude, longitude }) => ({ latitude, longitude }));
+    const lines = [];
+    if (index < points.length - 1) {
+      lines.push({ points: line(points.slice(index)), color: theme.map.routeRest, width: 3, dottedLine: true });
     }
-  },
-
-  // 格式化轨迹日期："[序号] YY/M/D"
-  _formatTrajectoryDate(isoStr, index) {
-    if (!isoStr) return `[${index + 1}] 未知日期`;
-    const d = new Date(isoStr);
-    const year = String(d.getFullYear()).slice(-2);
-    const month = d.getMonth() + 1;
-    const day = d.getDate();
-    return `[${index + 1}] ${year}/${month}/${day}`;
-  },
-
-  // 用 Canvas 生成轨迹点自定义 marker 图片
-  // 每个 marker：主题色圆角框 + 文字"{序号}. {日期}" + 红色圆点
-  async _generateTrajectoryMarkers(points) {
-    const query = wx.createSelectorQuery();
-    let canvas = null;
-    try {
-      const canvasRes = await new Promise(resolve => {
-        query.select('#avatarCanvas').fields({ node: true, size: true }).exec(resolve);
-      });
-      canvas = canvasRes && canvasRes[0] && canvasRes[0].node;
-    } catch (e) {
-      console.warn('获取 Canvas 失败，使用默认 marker');
-    }
-
-    const markers = [];
-    for (let i = 0; i < points.length; i++) {
-      const p = points[i];
-      let iconPath = '/pages/public/images/map/marker_trajectory.png';
-
-      // 用 Canvas 生成自定义 marker 图片
-      if (canvas) {
-        const customPath = await this._drawTrajectoryMarker(canvas, p.formatted_time, i);
-        if (customPath) iconPath = customPath;
-      }
-
-      markers.push({
-        id: i,
-        latitude: p.latitude,
-        longitude: p.longitude,
-        width: 100,
-        height: 36,
-        iconPath: iconPath,
-        anchor: { x: 0.5, y: 1 },
+    if (index > 0) {
+      lines.push({
+        points: line(points.slice(0, index + 1)),
+        color: theme.ink,
+        width: 5,
+        borderColor: theme.map.markerRing,
+        borderWidth: 2,
       });
     }
-    return markers;
+    return lines;
   },
 
-  // 在 Canvas 上绘制单个轨迹点 marker：白底名字 tag 风格
-  async _drawTrajectoryMarker(canvas, text, index) {
-    return new Promise((resolve) => {
-      const timeout = setTimeout(() => {
-        resolve(null);
-      }, 3000);
-
-      try {
-        const ctx = canvas.getContext('2d');
-        const dpr = wx.getWindowInfo().pixelRatio;
-        const boxHeight = 36;
-        const fontSize = 12;
-        const borderRadius = 8;
-
-        // 测量文字宽度
-        ctx.font = `bold ${fontSize}px sans-serif`;
-        const textWidth = ctx.measureText(text).width;
-        const boxWidth = textWidth + 24; // 左右 padding
-        const canvasW = boxWidth;
-        const canvasH = boxHeight;
-
-        canvas.width = canvasW * dpr;
-        canvas.height = canvasH * dpr;
-        ctx.scale(dpr, dpr);
-
-        // 与关系图谱名字 tag 保持一致：白底 + 深暖色文字 + 轻阴影
-        const themeColor = theme.surface;
-        ctx.shadowColor = theme.map.labelShadow;
-        ctx.shadowBlur = 3;
-        ctx.shadowOffsetY = 1;
-        ctx.fillStyle = themeColor;
-        ctx.beginPath();
-        ctx.moveTo(borderRadius, 0);
-        ctx.lineTo(canvasW - borderRadius, 0);
-        ctx.arcTo(canvasW, 0, canvasW, borderRadius, borderRadius);
-        ctx.lineTo(canvasW, boxHeight - borderRadius);
-        ctx.arcTo(canvasW, boxHeight, canvasW - borderRadius, boxHeight, borderRadius);
-        ctx.lineTo(borderRadius, boxHeight);
-        ctx.arcTo(0, boxHeight, 0, boxHeight - borderRadius, borderRadius);
-        ctx.lineTo(0, borderRadius);
-        ctx.arcTo(0, 0, borderRadius, 0, borderRadius);
-        ctx.closePath();
-        ctx.fill();
-        ctx.shadowColor = 'transparent';
-        ctx.shadowBlur = 0;
-        ctx.shadowOffsetY = 0;
-
-        ctx.fillStyle = theme.warmText;
-        ctx.font = `bold ${fontSize}px sans-serif`;
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(text, 12, boxHeight / 2);
-
-        // 导出临时文件
-        wx.canvasToTempFilePath({
-          canvas,
-          destWidth: canvasW * dpr,
-          destHeight: canvasH * dpr,
-          success: (res) => {
-            clearTimeout(timeout);
-            resolve(res.tempFilePath);
-          },
-          fail: () => {
-            clearTimeout(timeout);
-            resolve(null);
-          }
-        });
-      } catch (e) {
-        clearTimeout(timeout);
-        resolve(null);
-      }
+  async routeMarkers(painter) {
+    const { route: { points }, routeIndex } = this.data;
+    // 同一地点只画一个圆点
+    const places = [];
+    points.forEach((p, step) => {
+      const place = places.find(q => samePlace(q, p));
+      if (!place) places.push({ latitude: p.latitude, longitude: p.longitude, step });
     });
+    const markers = await Promise.all(places.map(async ({ step, latitude, longitude }) => {
+      const icon = await painter.dot(step <= routeIndex);
+      return this.makeMarker({ step }, icon, { latitude, longitude }, 1);
+    }));
+    const pin = this.makeMarker({}, await painter.pin(this.routeCat), this.pinPoint, 9);
+    this.routePinId = pin && pin.id;
+    return [...markers, pin];
   },
 
-  // 格式化 location_time（ISO 字符串）为可读时间
-  _formatLocationTime(isoStr) {
-    if (!isoStr) return '';
-    const d = new Date(isoStr);
-    const pad = n => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  },
-
-  // 还原：恢复所有猫 marker
-  restoreMap() {
-    this.setData({
-      showTrajectory: false,
-      trajectoryPoints: [],
-      trajectoryMarkers: [],
-      trajectoryPolyline: [],
-    });
-    // 立即恢复猫 markers（按当前 scale 应用聚合），避免等待 loadMapData 期间仍显示轨迹点
-    const scale = this.jsData.currentScale != null ? this.jsData.currentScale : this.data.scale;
-    this._applyCluster(scale);
-    // 后台刷新数据（若有变化会更新）
-    this.loadMapData();
-  },
-
-  // 点击时间线某点，地图定位到该点
-  onTrajectoryPointTap(e) {
-    const idx = e.currentTarget.dataset.index;
-    const point = this.data.trajectoryPoints[idx];
-    if (!this.mapCtx) {
-      this.mapCtx = wx.createMapContext('campusMap', this);
+  // 卡片立刻换到这一天，大头针移过去之后线再变成走过的样子
+  goRoute(index) {
+    const { points } = this.data.route;
+    const to = points[index];
+    if (!to) return;
+    // 和大头针正要去的地方比：还没移到就拖回原处时，也要让它移回来
+    const moved = !samePlace(this.pinTarget, to);
+    this.pinTarget = to;
+    this.setData({ routeIndex: index });
+    clearTimeout(this.moveTimer);
+    if (moved) {
+      this.mapCtx.translateMarker({
+        markerId: this.routePinId,
+        destination: { latitude: to.latitude, longitude: to.longitude },
+        autoRotate: false,
+        duration: ROUTE_MOVE,
+        fail: err => console.warn('移动标记失败:', err),
+      });
     }
-    this.mapCtx.moveToLocation({
-      latitude: point.latitude,
-      longitude: point.longitude,
-    });
+    this.moveTimer = setTimeout(() => {
+      if (this.data.mode !== 'route') return;
+      this.pinPoint = to;
+      this.setData({ polyline: this.routeLines(points, index) });
+      this.renderMarkers();
+    }, moved ? ROUTE_MOVE + 30 : 0);
+  },
+
+  playRoute() {
+    const { route, routeIndex } = this.data;
+    this.setData({ playing: true });
+    if (routeIndex >= route.points.length - 1) this.goRoute(0);
+    this.queueNextStep();
+  },
+
+  queueNextStep() {
+    clearTimeout(this.routeTimer);
+    this.routeTimer = setTimeout(() => {
+      if (!this.data.playing) return;
+      const next = this.data.routeIndex + 1;
+      this.goRoute(next);
+      if (next >= this.data.route.points.length - 1) this.setData({ playing: false });
+      else this.queueNextStep();
+    }, ROUTE_STEP);
+  },
+
+  pauseRoute() {
+    clearTimeout(this.routeTimer);
+    if (this.data.playing) this.setData({ playing: false });
+  },
+
+  togglePlay() {
+    if (this.data.playing) this.pauseRoute();
+    else this.playRoute();
+  },
+
+  jumpRoute(index) {
+    this.pauseRoute();
+    if (index !== this.data.routeIndex) this.goRoute(index);
+  },
+
+  onRouteSlide(e) {
+    this.jumpRoute(e.detail.value);
+  },
+
+  // 退出轨迹，回到刚才那只猫的卡片
+  closeRoute() {
+    if (this.data.mode !== 'route') return;
+    this.pauseRoute();
+    clearTimeout(this.moveTimer);
+    this.setData({ mode: 'cats', polyline: [], routeGuard: false });
+    this.moveTo(this.selected || this.routeCat, this.scaleBeforeRoute);
   },
 });

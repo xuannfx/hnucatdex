@@ -1,8 +1,7 @@
 {
   "usingComponents": {
-    "popup": "/components/popup/popup",
-    "popup-header": "/components/popupHeader/popupHeader",
-    "page-nav": "/components/pageNav/pageNav"
+    "page-nav": "/components/pageNav/pageNav",
+    "slider-bar": "/components/slider/slider"
   },
   "navigationBarTitleText": "喵地图"
 }

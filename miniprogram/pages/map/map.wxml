@@ -1,144 +1,102 @@
-<!-- 坐标格式化 WXS -->
-<wxs module="fmt">
-function fixed6(val) {
-  if (val === undefined || val === null) return '--';
-  return val.toFixed(6);
-}
-module.exports = {
-  fixed6: fixed6
-};
-</wxs>
+<!-- 地图铺满全屏，导航栏浮在上面。校区切换是导航栏的一部分；看轨迹时收起，返回先退出轨迹 -->
+<wxs module="drag" src="./sheetDrag.wxs"></wxs>
+<!-- 看轨迹时开着：边缘侧滑、安卓返回键只关掉它，借此退出轨迹而不离开页面（同小游戏页的做法） -->
+<page-container show="{{routeGuard}}" overlay="{{false}}" duration="{{0}}" z-index="{{0}}" custom-style="height: 0; background: transparent;" bind:beforeleave="closeRoute" />
 
-<!-- 地图铺满全屏，从首页校区那排进来的二级页：左上返回、标题居中；顶部材质常显，保证标题在地图上可读 -->
-<page-nav title="喵地图" scrolled="{{true}}" overlay="{{true}}" bind:metrics="onNavMetrics" />
+<page-nav title="{{mode === 'route' ? route.name + '的轨迹' : '喵地图'}}" scrolled="{{true}}" overlay="{{true}}" accessory-height="{{84}}"
+  custom-back="{{mode === 'route'}}" bind:back="closeRoute" bind:metrics="onNavMetrics">
+  <view slot="accessory" class="seg-wrap campus-seg {{mode === 'route' ? 'off' : ''}}" wx:if="{{tabs.length}}">
+    <view class="seg" aria-role="tablist">
+      <view class="seg-thumb {{activeTab < 0 ? 'none' : ''}}" style="width: calc((100% - 8rpx) / {{tabs.length}}); transform: translateX({{(activeTab < 0 ? 0 : activeTab) * 100}}%);"></view>
+      <view wx:for="{{tabs}}" wx:key="*this" class="seg-item {{activeTab === index ? 'active' : ''}}" bindtap="tapTab" data-index="{{index}}"
+        aria-role="tab" aria-selected="{{activeTab === index}}"><text class="campus-name">{{item}}</text></view>
+    </view>
+  </view>
+</page-nav>
 
 <view class="map-page">
-  <!-- 隐藏的 Canvas，用于生成圆形头像 -->
-  <canvas type="2d" id="avatarCanvas" style="position:fixed;left:-9999px;top:-9999px;width:80px;height:80px;"></canvas>
+  <!-- 画标记用，不显示 -->
+  <canvas type="2d" id="markerCanvas" class="marker-canvas"></canvas>
 
-  <!-- Demo 模式标记 -->
-  <view class="demo-badge" wx:if="{{demoMode}}" style="top: {{headerH + 8}}px;">Demo</view>
+  <map
+    id="campusMap"
+    class="campus-map"
+    latitude="{{latitude}}"
+    longitude="{{longitude}}"
+    scale="{{scale}}"
+    polyline="{{polyline}}"
+    show-location="{{showLocation}}"
+    bindmarkertap="onMarkerTap"
+    bindregionchange="onRegionChange"
+    bindtap="onMapTap"
+  />
 
-  <!-- 地图容器 -->
-  <view class="map-container">
-    <map
-      id="campusMap"
-      class="campus-map"
-      latitude="{{latitude}}"
-      longitude="{{longitude}}"
-      scale="{{scale}}"
-      markers="{{markers}}"
-      polyline="{{trajectoryPolyline}}"
-      bindmarkertap="onMarkerTap"
-      bindregionchange="onRegionChange"
-      bindtap="onMapTap"
-      show-location="{{true}}"
-    />
-
-    <!-- 退出轨迹模式 -->
-    <view class="restore-btn" wx:if="{{showTrajectory}}" bindtap="restoreMap" style="top: {{headerH + 12}}px;">
-      返回
-    </view>
-
-    <!-- 左下角：喵地图总猫猫数量（浅色字，固定） -->
-    <view class="total-cats-badge" wx:if="{{!showTrajectory && totalCats > 0}}">
-      <text class="total-cats-num">{{totalCats}}</text>
-      <text class="total-cats-label">只喵</text>
-    </view>
-
-    <!-- 加载提示 -->
-    <view class="map-tip" wx:if="{{loading}}">
-      <text>正在加载猫咪位置...</text>
-    </view>
-
-    <!-- 空状态 -->
-    <view class="map-empty" wx:if="{{!loading && markers.length === 0}}">
-      <view class="empty-icon">🗺️</view>
-      <text class="empty-text">还没有猫咪位置记录</text>
-      <text class="empty-sub">请在上传照片时记录</text>
-    </view>
+  <view class="map-notice" wx:if="{{status !== 'ready'}}">
+    <block wx:if="{{status === 'loading'}}"><view class="notice-spinner"></view><text>正在找猫猫</text></block>
+    <text wx:elif="{{status === 'empty'}}">还没有猫猫的位置，上传照片时可以带上</text>
+    <block wx:else>
+      <text>加载失败</text>
+      <view class="notice-retry" bindtap="retry" aria-role="button">重试</view>
+    </block>
   </view>
 
-  <!-- 定位到校区按钮组（可折叠） -->
-  <view class="campus-btn-group" wx:if="{{campusButtons.length > 0}}">
-    <view class="campus-btns-panel {{campusBtnExpanded ? 'expanded' : ''}}">
-      <view class="campus-btn" wx:for="{{campusButtons}}" wx:key="name" bindtap="locateToCampus" data-campus="{{item.name}}">
-        <text class="campus-btn-text">{{item.name}}</text>
-      </view>
-    </view>
-    <view class="campus-toggle" bindtap="toggleCampusBtns">
-      <text class="iconfont {{campusBtnExpanded ? 'icon-x' : 'icon-map-pin'}}"></text>
-    </view>
+  <!-- 数量和定位：卡片出来时一起上移 -->
+  <view class="map-tools {{mode === 'browse' ? '' : 'raised'}}">
+    <view class="map-count t-footnote {{status === 'ready' && mode !== 'route' ? '' : 'none'}}"><text class="map-count-num">{{catCount}}</text>只喵<text wx:if="{{demoMode}}"> · Demo</text></view>
+    <view wx:if="{{mode === 'route'}}" class="map-locate pressable" bindtap="closeRoute" aria-role="button" aria-label="退出轨迹"><text class="iconfont icon-x"></text></view>
+    <view wx:else class="map-locate pressable" bindtap="locate" aria-role="button" aria-label="我的位置"><text class="iconfont icon-current-location"></text></view>
   </view>
 
-  <!-- 底部详情卡片 -->
-  <popup show="{{showDetail}}" bind:close="closeDetail">
-    <popup-header slot="header" title="{{currentCat.name || '未知猫咪'}}" align="left" bind:close="closeDetail" />
-    <view class="detail-card">
-      <!-- 头部 -->
-      <view class="detail-header">
-        <view class="detail-title">
-          <view class="detail-title-main">
-            <text wx:if="{{currentCat.gender === '公' || currentCat.gender === '母'}}" class="iconfont {{currentCat.gender === '公' ? 'icon-gender-male' : 'icon-gender-female'}} title-gender-icon" aria-role="img" aria-label="{{currentCat.gender}}" />
-            <view class="detail-location-inline" wx:if="{{currentCat.campus || currentCat.area}}">
-              <view class="iconfont icon-map-pin location-icon"></view>
-              <text>{{currentCat.campus || ''}}{{currentCat.area ? ' · ' + currentCat.area : ''}}</text>
-            </view>
+  <!-- 猫卡片：左右滑换猫，往下滑收起 -->
+  <swiper class="map-sheet cat-swiper {{mode === 'cats' ? 'open' : ''}}" change:sheetMode="{{drag.reset}}" sheetMode="{{mode}}" current="{{cardIndex}}" previous-margin="36rpx" next-margin="36rpx" bindchange="onCardChange">
+    <swiper-item wx:for="{{cards}}" wx:key="cat_id">
+      <view class="map-card cat-card" bindtouchstart="{{drag.start}}" bindtouchmove="{{drag.move}}" bindtouchend="{{drag.end}}" bindtouchcancel="{{drag.end}}">
+        <view class="card-photo">
+          <image wx:if="{{item.photo}}" src="{{item.photo}}" mode="aspectFill" lazy-load data-url="{{item.photo}}" bindtap="previewPhoto" aria-label="{{item.name}}的照片" />
+          <view wx:else class="cat-avatar-initial">{{item.initial}}</view>
+        </view>
+        <view class="card-main">
+          <view class="card-title t-title3">
+            <text class="card-name">{{item.name}}</text>
+            <text wx:if="{{item.gender === '公' || item.gender === '母'}}" class="iconfont {{item.gender === '公' ? 'icon-gender-male' : 'icon-gender-female'}}" aria-role="img" aria-label="{{item.gender}}"></text>
+            <text wx:if="{{stacked}}" class="card-step t-footnote">{{index + 1}} / {{cards.length}}</text>
+          </view>
+          <view class="card-meta t-footnote">{{item.place}}{{item.place && item.seen ? ' · ' : ''}}{{item.seen}}</view>
+          <view class="card-desc t-footnote" wx:if="{{item.desc}}">{{item.desc}}</view>
+          <view class="card-actions">
+            <button wx:if="{{item.hasRoute}}" class="form-button compact" data-id="{{item.cat_id}}" bindtap="openRoute">轨迹</button>
+            <button class="form-button compact primary" data-id="{{item.cat_id}}" bindtap="goToDetail">详情</button>
           </view>
         </view>
       </view>
+    </swiper-item>
+  </swiper>
 
-      <!-- 猫的照片；没有照片就不留这块（名字已在卡片标题里） -->
-      <view class="detail-photo-wrap" wx:if="{{currentCat.avatarUrl}}">
-        <image
-          class="detail-photo {{photoPanDistance > 0 ? 'pan-animate' : ''}}"
-          src="{{currentCat.avatarUrl}}"
-          mode="widthFix"
-          bindload="onPhotoLoad"
-          bindtap="previewPhoto"
-          style="--pan-distance: {{photoPanDistance}}px; --pan-duration: {{photoPanDuration}}s;"
-        />
+  <!-- 轨迹回放，往下滑退出 -->
+  <view class="map-sheet {{mode === 'route' ? 'open' : ''}}" change:sheetMode="{{drag.reset}}" sheetMode="{{mode}}">
+    <view class="map-card route-card" wx:if="{{route}}" bindtouchstart="{{drag.start}}" bindtouchmove="{{drag.move}}" bindtouchend="{{drag.end}}" bindtouchcancel="{{drag.end}}">
+      <view class="route-row">
+        <view class="card-photo route-photo">
+          <!-- 这里是当时拍的照片，不是头像：没有照片或还没加载好时显示照片图标 -->
+          <text class="iconfont icon-photo route-photo-empty"></text>
+          <!-- 只放当前和前后各一张：下一张提前加载好，切换时淡入 -->
+          <block wx:for="{{route.points}}" wx:key="index">
+            <image wx:if="{{item.photo && index >= routeIndex - 1 && index <= routeIndex + 1}}" class="{{index === routeIndex ? 'show' : ''}}" src="{{item.photo}}" mode="aspectFill"
+              data-url="{{route.points[routeIndex].photo}}" bindtap="previewPhoto" />
+          </block>
+        </view>
+        <view class="card-main">
+          <view class="card-title t-title3"><text class="card-name">{{route.points[routeIndex].date}}</text></view>
+          <!-- 有没有拍摄者都是一行，切换时高度不变 -->
+          <view class="card-meta route-meta t-footnote">
+            <text class="route-step">{{routeIndex + 1}} / {{route.points.length}}</text>
+            <block wx:if="{{route.points[routeIndex].photographer}}"><text class="iconfont icon-camera"></text><text class="card-name">{{route.points[routeIndex].photographer}}</text></block>
+          </view>
+        </view>
+        <view class="route-play pressable" bindtap="togglePlay" aria-role="button" aria-label="{{playing ? '暂停' : '播放'}}"><text class="iconfont {{playing ? 'icon-player-pause' : 'icon-player-play'}}"></text></view>
       </view>
-
-      <!-- 猫咪基本信息 -->
-      <!-- 轨迹点模式：显示拍摄时间和坐标 -->
-      <view class="detail-profile" wx:if="{{currentCat.isTrajectoryPoint}}">
-        <view class="profile-header">
-          <view class="iconfont icon-map-pin profile-header-icon"></view>
-          <text>轨迹记录</text>
-        </view>
-        <view class="profile-item">
-          <view class="profile-label"><view class="profile-label-block"></view><text>拍摄时间</text></view>
-          <text class="profile-value">{{currentCat.trajectoryPointDate || '未知'}}</text>
-        </view>
-        <view class="profile-item" wx:if="{{currentCat.trajectoryPointUser}}">
-          <view class="profile-label"><view class="profile-label-block"></view><text>拍摄者</text></view>
-          <text class="profile-value">{{currentCat.trajectoryPointUser}}</text>
-        </view>
-        <view class="profile-item">
-          <view class="profile-label"><view class="profile-label-block"></view><text>坐标</text></view>
-          <text class="profile-value coordinate">{{fmt.fixed6(currentCat.trajectoryPointLat)}}, {{fmt.fixed6(currentCat.trajectoryPointLng)}}</text>
-        </view>
-      </view>
-      <!-- 普通模式：显示猫基本信息 -->
-      <view class="detail-profile" wx:else>
-        <view class="profile-item">
-          <view class="profile-label"><view class="profile-label-block"></view><text>性格特点</text></view>
-          <text class="profile-value">{{currentCat.characteristics || currentCat.habit ? currentCat.characteristics + (currentCat.habit ? '，' + currentCat.habit : '') : '有待人类探索'}}</text>
-        </view>
-        <view class="profile-item">
-          <view class="profile-label"><view class="profile-label-block"></view><text>撸猫指南</text></view>
-          <text class="profile-value">{{currentCat.tutorial || '暂时还没有'}}</text>
-        </view>
-      </view>
-
-      <!-- 按钮组：查看轨迹 + 查看详情 并排（轨迹点模式隐藏查看轨迹） -->
-      <view class="detail-btn-group">
-        <view class="detail-trajectory-btn" wx:if="{{!currentCat.isTrajectoryPoint && currentCat.trajectory_count >= 2}}" bindtap="showTrajectory">
-          查看轨迹
-        </view>
-        <button class="detail-btn primary {{!currentCat.isTrajectoryPoint && currentCat.trajectory_count >= 2 ? 'half' : ''}}" bindtap="goToDetail">猫猫详情</button>
-      </view>
+      <slider-bar min="{{0}}" max="{{route.points.length - 1}}" value="{{routeIndex}}" aria-label="轨迹进度" bind:changing="onRouteSlide" bind:change="onRouteSlide" />
+      <view class="route-range t-caption1"><text>{{route.first}}</text><text>{{route.last}}</text></view>
     </view>
-  </popup>
+  </view>
 </view>
