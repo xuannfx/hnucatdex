@@ -4,6 +4,7 @@
     "footprintOverview": "/components/footprintOverview/footprintOverview",
     "achievement-unlock": "/components/achievementUnlock/achievementUnlock",
     "like-heart": "/components/likeHeart/likeHeart",
+    "list-end": "/components/listEnd/listEnd",
     "comment-paper": "/components/commentPaper/commentPaper"
   },
   "backgroundColor": "#f6f5f3"

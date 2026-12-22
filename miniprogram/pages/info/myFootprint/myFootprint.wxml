@@ -32,7 +32,7 @@
     <view class="wf-measure">
       <image wx:for="{{measurePhotos}}" wx:key="_id" src="{{item.url}}" bindload="onMeasureLoad" binderror="onMeasureError" data-index="{{index}}" />
     </view>
-    <view class="load-more-tip" wx:if="{{!photosLoading && photosNoMore && photos.length > 0}}">— 没有更多了 —</view>
+    <list-end wx:if="{{!photosLoading && photosNoMore && photos.length > 0}}" colour="{{photos[photos.length - 1].cat.colour}}" />
   </view>
 
   <view class="footprint-section" wx:if="{{viewMode === 'comments'}}">

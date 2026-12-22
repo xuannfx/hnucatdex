@@ -1,1 +1,6 @@
-{"navigationBarTitleText": "待领养"}
+{
+  "navigationBarTitleText": "待领养",
+  "usingComponents": {
+    "list-end": "/components/listEnd/listEnd"
+  }
+}

@@ -72,8 +72,7 @@
   color: var(--color-gray-dark);
 }
 
-.page-state,
-.load-more-tip {
+.page-state {
   padding: var(--space-section) 0;
   color: var(--color-gray-max);
   font-size: var(--font-size-subhead);
@@ -82,10 +81,6 @@
 
 .page-state {
   margin-top: var(--space-lg);
-}
-
-.load-more-tip {
-  padding: var(--space-lg) 0;
 }
 
 .photo-grid {

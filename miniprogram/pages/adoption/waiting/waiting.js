@@ -10,6 +10,7 @@ Page({
     cats: [],
     catsMax: null,
     loading: false,
+    loadnomore: false,
     failed: false
   },
 
@@ -44,7 +45,8 @@ Page({
       console.warn('待领养列表加载失败', error);
       this.setData({ failed: true });
     } finally {
-      this.setData({ loading: false });
+      const { cats, catsMax } = this.data;
+      this.setData({ loading: false, loadnomore: catsMax !== null && cats.length >= catsMax });
     }
   }
 });
