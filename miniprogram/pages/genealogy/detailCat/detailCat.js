@@ -27,7 +27,8 @@ import {
   getCatItemMulti
 } from "../../../utils/cat";
 import {
-  getGlobalSettings
+  getGlobalSettings,
+  getPhotoPopWeight
 } from "../../../utils/page";
 import { convertRatingList } from "../../../utils/rating";
 import { showMpcode } from "../../../utils/mpcode";
@@ -170,12 +171,10 @@ Page({
     // 页面设置（带缓存），与猫数据加载并行
     this.jsData.settingsPromise = getGlobalSettings('detailCat').then(s => {
       this.jsData.page_settings = s || {};
-      this.setData({
-        photoPopWeight: this.jsData.page_settings['photoPopWeight'] || 10
-      });
     }).catch(() => {
       this.jsData.page_settings = this.jsData.page_settings || {};
     });
+    getPhotoPopWeight().then(photoPopWeight => this.setData({ photoPopWeight }));
 
     // 加载猫猫、是否开启上传、便利贴留言功能：全部并行，不再串行等待
     Promise.all([

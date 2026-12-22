@@ -1,5 +1,5 @@
 import { cardData, cardMethods, prepareCat, waitingQuery, waitingSort } from "../../genealogy/catCard";
-import { getGlobalSettings } from "../../../utils/page";
+import { getPhotoPopWeight } from "../../../utils/page";
 
 const app = getApp();
 
@@ -10,8 +10,7 @@ Page({
     cats: [],
     catsMax: null,
     loading: false,
-    failed: false,
-    photoPopWeight: 10
+    failed: false
   },
 
   onLoad() {
@@ -30,10 +29,10 @@ Page({
     try {
       const db = app.cloud.db.collection('cat');
       if (this.data.catsMax === null) {
-        const [{ result: catsMax }, settings] = await Promise.all([
-          db.count(waitingQuery), getGlobalSettings('genealogy')
+        const [{ result: catsMax }, photoPopWeight] = await Promise.all([
+          db.count(waitingQuery), getPhotoPopWeight()
         ]);
-        this.setData({ catsMax, photoPopWeight: settings?.photoPopWeight || 10 });
+        this.setData({ catsMax, photoPopWeight });
         if (!catsMax) return;
       }
       const { result: cats } = await db.find(waitingQuery, { sort: waitingSort, skip: offset, limit: 10 });

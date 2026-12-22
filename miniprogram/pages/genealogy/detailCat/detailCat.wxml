@@ -61,7 +61,7 @@
       </view>
       <view class="identity-stats">
         <view class="container stat pressable" bindtap="showPopTip" data-tip="{{text_cfg.detail_cat.popularity_tip}}">
-          <view class="stat-value t-body"><text class="iconfont icon-flame" />{{cat.popularity != undefined ? cat.popularity + (cat.photo_count_total ? cat.photo_count_total * photoPopWeight : 0) : '—'}}</view>
+          <view class="stat-value t-body"><text class="iconfont icon-flame" />{{cat.popularity != undefined && photoPopWeight ? cat.popularity + (cat.photo_count_total ? cat.photo_count_total * photoPopWeight : 0) : '—'}}</view>
           <text class="t-caption1">热度</text>
         </view>
         <view class="container stat pressable" bindtap="showPopTip" data-tip="便利贴数">

@@ -17,7 +17,7 @@ import { getCatCommentCounts } from "../../utils/comment";
 import { cardData, cardMethods, prepareCat, waitingQuery, waitingSort } from "./catCard";
 import cache from "../../utils/cache";
 import config from "../../config";
-import { loadFilter, getGlobalSettings, showTab, setTabBarCollapsed } from "../../utils/page";
+import { loadFilter, getGlobalSettings, getPhotoPopWeight, showTab, setTabBarCollapsed } from "../../utils/page";
 import { checkCanShowNews, checkCanUseMap, checkCanAds } from "../../utils/user";
 import { signCosUrl } from "../../utils/common";
 
@@ -176,7 +176,7 @@ Page({
     this.setData({
       main_lower_threshold: settings['main_lower_threshold'],
       adStep: settings['adStep'],
-      photoPopWeight: settings['photoPopWeight'] || 10
+      photoPopWeight: await getPhotoPopWeight()
     });
 
     // 载入公告信息
@@ -540,7 +540,7 @@ Page({
   // 权重来自页面设置，与展示端同源，管理员改了也不会两边不一致。
   async getPopOrder(query) {
     if (this.jsData.popOrder) return this.jsData.popOrder;
-    const weight = Number(this.data.photoPopWeight) || 10;
+    const weight = await getPhotoPopWeight();
 
     const cats = await this.fetchAllCatsForOrder(query, {
       _id: 1, mphoto: 1, popularity: 1, photo_count_total: 1
