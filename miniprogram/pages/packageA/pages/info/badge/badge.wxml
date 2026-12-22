@@ -5,7 +5,7 @@
   <view class="nav-cap" style="height: {{navH}}px;"></view>
   <view class="gacha-wrap">
   <!-- 两只探头的猫：躲在柜体后面。左侧一只橘猫歪头露出半张脸，柜顶一只三花扒着露出耳朵和眼睛 -->
-  <peek-cat class="cabinet-side" coat="tabby" side="{{true}}" drawing="{{!!drawPhase}}" />
+  <peek-cat class="cabinet-side" coat="纯橘" side="{{true}}" drawing="{{!!drawPhase}}" />
   <peek-cat class="cabinet-top" drawing="{{!!drawPhase}}" />
   <view class="gacha">
     <!-- 顶部招牌：这一弹的阵容和抽取概率（随机抽取要公示概率） -->

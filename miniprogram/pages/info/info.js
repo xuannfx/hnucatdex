@@ -7,7 +7,7 @@ import { checkUpdate, seenVersion } from "../../utils/version";
 import { signCosUrl, friendStats } from "../../utils/common";
 import { fallbackLogo, appLogo } from "../../utils/assets";
 import api from "../../utils/cloudApi";
-import { catLegOfCoat, PEEK_COATS } from "../../utils/catLeg";
+import { catLeg, COAT_NAMES } from "../../utils/coats";
 
 const share_text = text_cfg.app_name + ' - ' + text_cfg.info.share_tip;
 
@@ -286,7 +286,7 @@ Page({
     const { peekCoat, peekLeg, nextPeek } = this.data;
     if (nextPeek || !peekCoat) return;
     // 摸头时偶尔转身，再摸一次一定转回来。藏到票根后才切换图案。
-    const leg = !peekLeg && Math.random() < 1 / 3 ? catLegOfCoat(peekCoat) : '';
+    const leg = !peekLeg && Math.random() < 1 / 3 ? catLeg(peekCoat) : '';
     this.setData({ nextPeek: { peekCoat, peekLeg: leg } });
   },
 
@@ -327,7 +327,7 @@ Page({
     // 关闭小程序码预览、从子页返回或切回前台都会触发 onShow，只有切换 tab 才换猫。
     const switched = showTab(this);
     if (!this.data.peekCoat || switched) {
-      const coat = PEEK_COATS[Math.floor(Math.random() * PEEK_COATS.length)];
+      const coat = COAT_NAMES[Math.floor(Math.random() * COAT_NAMES.length)];
       if (!this.data.peekCoat) this.setData({ peekCoat: coat });
       else if (coat !== this.data.peekCoat || this.data.peekLeg) {
         this.setData({ nextPeek: { peekCoat: coat, peekLeg: '' } });

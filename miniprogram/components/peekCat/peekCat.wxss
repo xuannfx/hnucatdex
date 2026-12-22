@@ -1,4 +1,5 @@
-/* 探头的猫：圆头 + 三角耳（耳内一点粉）+ 眼睛鼻子，花色由 coat 决定。
+/* 探头的猫：圆头 + 三角耳（耳内一点粉）+ 眼睛鼻子，花色由 coat 决定：
+ * 颜色变量由 peekCat.js 从花色表 utils/coats.js 传进来，这里只管各种花纹的形状。
  * 毛色是猫本身的颜色，不跟主题走；轻投影让白色的三花在浅色页面上也分得出轮廓。
  * 平时只偶尔眨眼，不做持续动画 */
 .peek-cat {
@@ -6,47 +7,8 @@
   position: relative;
   width: 112rpx;
   height: 110rpx;
-  --fur: #fffaf3;
-  --ear-left: var(--fur);
-  --ear-right: var(--ear-left);
-  --cat-ink: #2b211c;
   --cat-pink: #f4a7a0;
   filter: drop-shadow(var(--shadow-figure));
-}
-
-.calico,
-.orange-white {
-  --ear-left: #ee9a52;
-}
-
-.calico {
-  --ear-right: #3a2f2a;
-}
-
-.cow {
-  --ear-left: #3a2f2a;
-}
-
-.tortoiseshell {
-  --fur: #393332;
-  --ear-left: #ee9a52;
-  --ear-right: #393332;
-  --cat-ink: #ffd887;
-}
-
-.black {
-  --fur: #3a3433;
-  --cat-ink: #ffd887;
-}
-
-.tabby {
-  --fur: #f2a65a;
-  --stripe: #d4782f;
-}
-
-.brown-tabby {
-  --fur: #bca58b;
-  --stripe: #705746;
 }
 
 .peek-head {
@@ -92,7 +54,7 @@
   transform: rotate(14deg);
 }
 
-/* 三花、奶牛、橘白和玳瑁的额头色块 */
+/* 额头色块 */
 .patch {
   position: absolute;
   border-radius: 50%;
@@ -103,7 +65,7 @@
   left: -12rpx;
   width: 64rpx;
   height: 52rpx;
-  background-color: var(--ear-left);
+  background-color: var(--patch-left);
 }
 
 .patch-right {
@@ -111,24 +73,62 @@
   right: -10rpx;
   width: 50rpx;
   height: 44rpx;
-  background-color: var(--ear-right);
+  background-color: var(--patch-right);
 }
 
 /* 玳瑁：耳朵下一块浅橘，头顶另一侧一块深橘，都让开眼睛 */
-.tortoiseshell .patch-left {
+.tortie .patch-left {
   left: -16rpx;
   height: 46rpx;
 }
 
-.tortoiseshell .patch-right {
+.tortie .patch-right {
   top: -12rpx;
   right: 20rpx;
   width: 32rpx;
   height: 34rpx;
-  background-color: #c96d38;
 }
 
-/* 橘猫与狸花的条纹：额头三道，脸颊一道 */
+/* 狸白、蓝白、布偶：两边色块往脸侧垂，中间一道白冲到头顶；有条纹的左右各一道，落在色块上 */
+.blaze .patch {
+  top: -18rpx;
+  width: 66rpx;
+  height: 62rpx;
+}
+
+.blaze .patch-left {
+  left: -16rpx;
+  transform: rotate(-24deg);
+}
+
+.blaze .patch-right {
+  right: -16rpx;
+  transform: rotate(24deg);
+}
+
+.blaze .stripe.s1 { left: 37rpx; }
+.blaze .stripe.s2 { display: none; }
+.blaze .stripe.s3 { left: 67rpx; }
+
+/* 暹罗：耳根一圈浅褐，脸中间一块深褐。深色要把眼睛一起包住，往嘴收窄，只夹在两眼中间会像猪鼻子 */
+.points .peek-head::before {
+  content: "";
+  position: absolute;
+  top: 22rpx;
+  left: 22rpx;
+  width: 68rpx;
+  height: 54rpx;
+  border-radius: 50% / 40% 40% 60% 60%;
+  background-color: var(--face);
+}
+
+.points .patch {
+  top: -22rpx;
+  width: 46rpx;
+  height: 44rpx;
+}
+
+/* 虎斑条纹：额头三道，两边脸颊各一道 */
 .stripe {
   position: absolute;
   top: 2rpx;
@@ -150,6 +150,23 @@
   height: 6rpx;
   border-radius: var(--radius-pill);
   background-color: var(--stripe);
+}
+
+/* 只有全身条纹的猫（含彩狸）脸颊上有；橘白的条纹在喵ID 卡上才画 */
+.peek-cat:not(.stripes):not(.torbie) .whisker-stripe,
+.slant .stripe {
+  display: none;
+}
+
+/* 右脸对称的一道 */
+.whisker-stripe::after {
+  content: "";
+  position: absolute;
+  left: 94rpx;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background-color: inherit;
 }
 
 .peek-eye {

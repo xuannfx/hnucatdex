@@ -1,4 +1,4 @@
-import { catLeg } from "../../utils/catLeg";
+import { catLeg } from "../../utils/coats";
 import {
   shuffle,
   regReplace,

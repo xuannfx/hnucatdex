@@ -1,4 +1,4 @@
-import { PEEK_COATS } from "../../utils/catLeg";
+import { COAT_NAMES } from "../../utils/coats";
 import { randomInt } from "../../utils/utils";
 // components/newsModal/newsModal.js
 Component({
@@ -65,7 +65,7 @@ Component({
     data: {
       // 弹窗显示控制
       isShow: false,
-      coat: 'calico',
+      coat: '三花',
     },
   
     /**
@@ -87,7 +87,7 @@ Component({
       showNewsModal(){
         this.setData({
           isShow: true,
-          coat: PEEK_COATS[randomInt(0, PEEK_COATS.length)],
+          coat: COAT_NAMES[randomInt(0, COAT_NAMES.length)],
         })
       },
        /*
