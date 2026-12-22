@@ -383,6 +383,17 @@ Component({
       syncUnsaved(this, this.data.cat);
     },
     // 选择了东西
+    openColour() {
+      this.setData({ showColour: true });
+    },
+    closeColour() {
+      this.setData({ showColour: false });
+    },
+    pickColour(e) {
+      this.pickerChange({ currentTarget: { dataset: { key: 'colour' } }, detail: { value: e.detail.index } });
+      this.closeColour();
+    },
+
     pickerChange(e) {
       const key = e.currentTarget.dataset.key;
       const index = parseInt(e.detail.value);

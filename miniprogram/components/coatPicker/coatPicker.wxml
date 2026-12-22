@@ -1,0 +1,10 @@
+<view class="coat-grid">
+  <view wx:for="{{cells}}" wx:key="name" class="coat-choice {{item.active ? 'active' : ''}} {{turn ? 'turn' : ''}}"
+        bindtap="pick" data-index="{{index}}" aria-role="button" aria-label="{{item.name}}" aria-selected="{{item.active}}">
+    <view class="coat-figure">
+      <image class="coat-leg" src="{{item.leg}}" mode="aspectFit" />
+      <view wx:if="{{turn && item.active}}" class="coat-face"><peek-cat coat="{{item.name}}" /></view>
+    </view>
+    <text>{{item.name}}</text>
+  </view>
+</view>

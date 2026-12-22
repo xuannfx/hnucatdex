@@ -1,0 +1,6 @@
+{
+  "component": true,
+  "usingComponents": {
+    "peek-cat": "/components/peekCat/peekCat"
+  }
+}

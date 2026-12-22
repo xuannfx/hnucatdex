@@ -455,42 +455,9 @@ scroll-view {
 }
 
 .colour-grid {
-  width: 100%;
   /* 和「全部花色」之间补到 space-md，和面板上下留白一样 */
   margin-top: calc(var(--space-md) - var(--space-sm));
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-sm);
 }
-
-.filter-chip.colour-choice {
-  position: relative;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 136rpx;
-  height: auto;
-  padding: var(--space-xs) var(--space-xxs);
-  border-radius: var(--radius-md);
-  text-align: center;
-  font-size: var(--font-size-footnote);
-}
-
-.colour-choice:not(.active) {
-  border-color: transparent;
-  background-color: var(--color-gray-light);
-}
-
-.colour-choice image {
-  width: 96rpx;
-  height: 96rpx;
-  margin: -8rpx 0;
-  filter: drop-shadow(var(--shadow-figure));
-}
-
-.colour-choice.active image {
-  filter: drop-shadow(0 0 2rpx var(--color-selected-text));
-}
-
 
 .filter-actions {
   flex-shrink: 0;

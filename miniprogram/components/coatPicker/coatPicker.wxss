@@ -1,0 +1,79 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.coat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.coat-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 136rpx;
+  padding: var(--space-xs) var(--space-xxs);
+  border-radius: var(--radius-md);
+  background-color: var(--color-gray-light);
+  color: var(--color-black-min);
+  font-size: var(--font-size-footnote);
+  box-sizing: border-box;
+  transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease;
+}
+
+.coat-choice.active {
+  background-color: var(--color-selected-bg);
+  color: var(--color-selected-text);
+  font-weight: 600;
+}
+
+.coat-figure {
+  position: relative;
+  width: 96rpx;
+  height: 96rpx;
+  margin: -8rpx 0;
+}
+
+/* 转身：猫屁股先收成一条线，脸再从同一条线展开；取消选中时猫屁股直接转回来 */
+.coat-leg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(var(--shadow-figure));
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+/* 深色猫在墨色底上靠一圈浅边分出轮廓 */
+.active .coat-leg,
+.coat-face {
+  filter: drop-shadow(0 0 2rpx var(--color-selected-text));
+}
+
+.active.turn .coat-leg {
+  transform: scaleX(0);
+  transition-duration: var(--duration-press);
+}
+
+/* 探头猫原大 112×110rpx，缩到和鸡腿的圆身子差不多大 */
+.coat-face {
+  position: absolute;
+  left: -8rpx;
+  top: -7rpx;
+  width: 112rpx;
+  height: 110rpx;
+  transform: scale(0.6);
+  animation: coat-turn var(--duration-base) var(--ease-out) var(--duration-press) both;
+}
+
+@keyframes coat-turn {
+  from { transform: scale(0, 0.6); }
+  to { transform: scale(0.6); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coat-leg { transition: none; }
+  .coat-face { animation: none; }
+}

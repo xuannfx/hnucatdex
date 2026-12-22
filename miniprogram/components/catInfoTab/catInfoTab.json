@@ -1,6 +1,9 @@
 {
   "component": true,
   "usingComponents": {
+    "coat-picker": "/components/coatPicker/coatPicker",
+    "popup": "/components/popup/popup",
+    "popup-header": "/components/popupHeader/popupHeader",
     "searchCat": "/components/searchCat/searchCat"
   }
 } 

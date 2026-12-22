@@ -1,4 +1,3 @@
-import { catLeg } from "../../utils/coats";
 import {
   shuffle,
   regReplace,
@@ -320,7 +319,7 @@ Page({
       name: '花色',
       category: [{
         name: '全部花色',
-        items: res.colour.map(name => ({ name, image: catLeg(name) })),
+        items: res.colour.map(name => ({ name })),
         all_active: true
       }]
     };
@@ -713,6 +712,10 @@ Page({
         this.setData({ filterBodyH: rect.height, filterBodyScroll });
       }
     });
+  },
+
+  fPickColour(e) {
+    this.fPick({ currentTarget: { dataset: { cat: 0, item: e.detail.index } } });
   },
 
   // 面板里点选项：data-cat 为分类下标，data-item 为分类内选项下标（缺省表示点分类本身）
