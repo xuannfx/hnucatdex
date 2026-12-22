@@ -142,17 +142,17 @@
       <view class="card-content">
         <view class="gender-stats">
           <view class="gender-item">
-            <image class="gender-icon" src="/pages/public/images/card/card/male.png" mode="aspectFit"></image>
+            <view class="iconfont icon-gender-male gender-icon"></view>
             <view class="value medium">{{stats.gender.male.count || 0}}</view>
             <view class="rate">{{stats.gender.male.rate}}%</view>
           </view>
           <view class="gender-item">
-            <image class="gender-icon" src="/pages/public/images/card/card/female.png" mode="aspectFit"></image>
+            <view class="iconfont icon-gender-female gender-icon"></view>
             <view class="value medium">{{stats.gender.female.count || 0}}</view>
             <view class="rate">{{stats.gender.female.rate}}%</view>
           </view>
           <view class="gender-item" wx:if="{{stats.gender.unknown.count > 0}}" bindtap="showUnknownCatsPopup">
-            <view class="gender-icon unknown">?</view>
+            <view class="iconfont icon-question-mark gender-icon unknown"></view>
             <view class="value medium">{{stats.gender.unknown.count || 0}}</view>
             <view class="rate">{{stats.gender.unknown.rate}}%</view>
           </view>

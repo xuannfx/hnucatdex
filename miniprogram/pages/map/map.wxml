@@ -79,8 +79,7 @@ module.exports = {
       <view class="detail-header">
         <view class="detail-title">
           <view class="detail-title-main">
-            <image wx:if="{{currentCat.gender === '公'}}" class="title-gender-icon" src="/pages/public/images/card/card/male.png" mode="aspectFill" />
-            <image wx:elif="{{currentCat.gender === '母'}}" class="title-gender-icon" src="/pages/public/images/card/card/female.png" mode="aspectFill" />
+            <text wx:if="{{currentCat.gender === '公' || currentCat.gender === '母'}}" class="iconfont {{currentCat.gender === '公' ? 'icon-gender-male' : 'icon-gender-female'}} title-gender-icon" aria-role="img" aria-label="{{currentCat.gender}}" />
             <view class="detail-location-inline" wx:if="{{currentCat.campus || currentCat.area}}">
               <view class="iconfont icon-map-pin location-icon"></view>
               <text>{{currentCat.campus || ''}}{{currentCat.area ? ' · ' + currentCat.area : ''}}</text>

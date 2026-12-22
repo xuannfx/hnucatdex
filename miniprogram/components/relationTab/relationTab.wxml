@@ -133,11 +133,11 @@
             <view class="segment-slider" style="transform: translateX({{activeGenderIndex * 100}}%)"></view>
             <!-- 公猫选项 -->
             <view class="segment-item {{createTypeForm.target_gender === '公' ? 'active' : ''}}" bindtap="setCreateTypeTargetGender" data-val="公" data-index="0">
-              <image class="gender-icon" src="../../pages/public/images/card/card/male.png" mode="aspectFit"></image> 公猫
+              <text class="iconfont icon-gender-male gender-icon"></text> 公猫
             </view>
             <!-- 母猫选项 -->
             <view class="segment-item {{createTypeForm.target_gender === '母' ? 'active' : ''}}" bindtap="setCreateTypeTargetGender" data-val="母" data-index="1">
-              <image class="gender-icon" src="../../pages/public/images/card/card/female.png" mode="aspectFit"></image> 母猫
+              <text class="iconfont icon-gender-female gender-icon"></text> 母猫
             </view>
             <!-- 不限选项 -->
             <view class="segment-item {{createTypeForm.target_gender === 'any' ? 'active' : ''}}" bindtap="setCreateTypeTargetGender" data-val="any" data-index="2">
@@ -167,7 +167,7 @@
           <!-- 若A是公猫 -->
           <view class="row-input">
             <view class="icon-box blue">
-              <image class="gender-icon" src="../../pages/public/images/card/card/male.png" mode="aspectFit"></image>
+              <text class="iconfont icon-gender-male gender-icon"></text>
             </view>
             <view class="input-right">
               <text class="sub-label">若本喵是公猫</text>
@@ -178,7 +178,7 @@
           <!-- 若A是母猫 -->
           <view class="row-input">
             <view class="icon-box pink">
-              <image class="gender-icon" src="../../pages/public/images/card/card/female.png" mode="aspectFit"></image>
+              <text class="iconfont icon-gender-female gender-icon"></text>
             </view>
             <view class="input-right">
               <text class="sub-label">若本喵是母猫</text>

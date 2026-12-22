@@ -80,10 +80,7 @@
         <view class='line first'>
           <view class="cat-name-group">
             <text class='cat-name'>{{item.name}}</text>
-            <block wx:if='{{item.gender}}'>
-              <image mode='aspectFill' class='gender' wx:if='{{item.gender === "公"}}' src="/pages/public/images/card/card/male.png"></image>
-              <image mode='aspectFill' class='gender' wx:if='{{item.gender === "母"}}' src="/pages/public/images/card/card/female.png"></image>
-            </block>
+            <text wx:if="{{item.gender === '公' || item.gender === '母'}}" class="iconfont {{item.gender === '公' ? 'icon-gender-male' : 'icon-gender-female'}} gender" aria-role="img" aria-label="{{item.gender}}" />
           </view>
           <view class="cat-status-rows" aria-label="{{cs.label(cs.list(item, 'recognize', text_cfg, adopt_desc))}}">
             <view wx:for="{{cs.rows(item, 'recognize', text_cfg, adopt_desc)}}" wx:for-item="row" wx:key="key"

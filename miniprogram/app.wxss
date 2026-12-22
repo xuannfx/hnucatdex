@@ -200,3 +200,20 @@ page {
   flex-shrink: 0;
   height: var(--tab-bar-height);
 }
+
+/* 公母图标：公蓝母粉，压在照片上加 on-photo */
+.icon-gender-male {
+  color: var(--color-tag-blue);
+}
+
+.icon-gender-female {
+  color: var(--color-tag-pink);
+}
+
+.icon-gender-male.on-photo {
+  color: var(--color-gender-male-onDark);
+}
+
+.icon-gender-female.on-photo {
+  color: var(--color-gender-female-onDark);
+}

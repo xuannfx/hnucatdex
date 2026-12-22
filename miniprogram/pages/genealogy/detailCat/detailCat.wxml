@@ -42,8 +42,7 @@
       </view>
       <view class="identity-heading">
         <view class="cat-name t-title1">{{cat.name}}</view>
-        <image wx:if="{{cat.gender === '公' || cat.gender === '母'}}" class="gender" mode="aspectFit"
-               src="/pages/public/images/card/card/{{cat.gender === '公' ? 'male' : 'female'}}.png" aria-label="{{cat.gender}}" />
+        <text wx:if="{{cat.gender === '公' || cat.gender === '母'}}" class="iconfont {{cat.gender === '公' ? 'icon-gender-male' : 'icon-gender-female'}} gender" aria-role="img" aria-label="{{cat.gender}}" />
         <view class="mpcode pressable" bindtap="bingMpTap" aria-role="button" aria-label="查看猫猫二维码">
           <text class="iconfont icon-qrcode" />
         </view>

@@ -153,10 +153,10 @@
   white-space: nowrap;
 }
 
-.overlay-head image.gender {
+.overlay-head .gender {
   flex-shrink: 0;
-  width: 28rpx;
-  height: 28rpx;
+  font-size: 34rpx;
+  line-height: 1;
   margin-left: var(--space-xs);
 }
 

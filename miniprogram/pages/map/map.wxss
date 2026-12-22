@@ -191,8 +191,8 @@ page {
 }
 
 .title-gender-icon {
-  width: 30rpx;
-  height: 30rpx;
+  font-size: 34rpx;
+  line-height: 1;
   flex-shrink: 0;
 }
 

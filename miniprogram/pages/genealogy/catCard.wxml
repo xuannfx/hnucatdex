@@ -17,10 +17,7 @@
       <view class='photo-overlay'>
         <view class='overlay-head'>
           <text class='name'>{{item.name}}</text>
-          <block wx:if='{{item.gender}}'>
-            <image mode='aspectFill' class='gender' wx:if='{{item.gender === "公"}}' src="/pages/public/images/card/card/male.png"></image>
-            <image mode='aspectFill' class='gender' wx:if='{{item.gender === "母"}}' src="/pages/public/images/card/card/female.png"></image>
-          </block>
+          <text wx:if="{{item.gender === '公' || item.gender === '母'}}" class="iconfont {{item.gender === '公' ? 'icon-gender-male' : 'icon-gender-female'}} gender on-photo" aria-role="img" aria-label="{{item.gender}}" />
           <view class='overlay-counts'>
             <view class='count'>
               <view class='iconfont icon-flame'></view>

@@ -202,6 +202,9 @@ page {
   --color-tag-blue-bg: #eff6ff;
   --color-tag-pink: #ec4899;
   --color-tag-pink-bg: #fdf2f8;
+  /* 公母图标压在照片、深色底上时的浅色版；浅底上直接用 tag-blue / tag-pink */
+  --color-gender-male-onDark: #93c5fd;
+  --color-gender-female-onDark: #f9a8d4;
   --color-tag-gray: #9ca3af;
   --color-tag-gray-bg: #f3f4f6;
   --color-tag-purple: #a855f7;

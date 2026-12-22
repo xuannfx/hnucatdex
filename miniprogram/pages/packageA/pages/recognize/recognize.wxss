@@ -210,8 +210,8 @@ page {
 }
 .cat-card .gender {
   flex-shrink: 0;
-  width: 27rpx;
-  height: 27rpx;
+  font-size: 32rpx;
+  line-height: 1;
   margin-left: var(--space-xs);
 }
 

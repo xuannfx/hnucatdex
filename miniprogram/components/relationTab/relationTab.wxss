@@ -423,9 +423,18 @@
   font-weight: bold;
 }
 .gender-icon {
-  width: 32rpx;
-  height: 32rpx;
+  font-size: 34rpx;
+  line-height: 1;
 }
+/* 组件读不到 app.wxss，公母颜色在这里再写一次 */
+.icon-gender-male {
+  color: var(--color-tag-blue);
+}
+
+.icon-gender-female {
+  color: var(--color-tag-pink);
+}
+
 .segment-item .gender-icon {
   margin-right: var(--space-xs);
 }

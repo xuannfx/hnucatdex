@@ -324,21 +324,13 @@
 }
 
 .gender-icon {
-  width: 50rpx;
-  height: 50rpx;
-  border-radius: 50%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin: var(--space-sm) auto var(--space-sm);
-  background-color: var(--color-gray-normal);
+  margin: var(--space-sm) auto;
+  font-size: 50rpx;
+  line-height: 1;
 }
 
 .gender-icon.unknown {
-  font-size: 40rpx;
-  font-weight: 600;
-  background-color: var(--color-system-gray);
-  color: var(--color-text-inverse);
+  color: var(--color-text-muted);
 }
 
 /* 突出显示可点击的未知性别图标 */
