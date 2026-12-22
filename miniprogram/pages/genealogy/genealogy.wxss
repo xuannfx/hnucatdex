@@ -36,7 +36,7 @@ scroll-view {
 .loading image {
   width: 165.9rpx;
   height: 90.3rpx;
-  margin: var(--space-xs) 292rpx 200rpx 292rpx;
+  margin: var(--space-xs) 292rpx;
 }
 
 /* 广告栏 */

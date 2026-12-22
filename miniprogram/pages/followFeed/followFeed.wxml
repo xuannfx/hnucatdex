@@ -171,8 +171,7 @@
   </view>
 
   <view class='loadnomore' wx:if='{{loadnomore && followCats.length > 0}}'>
-    <view><text>近30天内没有新的动态咯</text></view>
-    <list-end colour="{{endColour}}" />
+    <list-end colour="{{endColour}}" text="{{feed.length ? '近30天的看完了，只剩个屁股。' : '近30天没有动态，只剩个屁股。'}}" />
   </view>
   <view class='loading' wx:if='{{!loadnomore && followCats.length > 0}}'>
     <image src='/pages/public/images/system/loading.gif'></image>

@@ -198,6 +198,8 @@ page {
 /* tab 页底部占位：给自定义 tabBar 让出位置 */
 .tab-bar-spacer {
   flex-shrink: 0;
+  /* 宽度不能省：在纵向 flex 的滚动容器里会缩成 0 宽，不计入滚动高度，等于没占位 */
+  width: 100%;
   height: var(--tab-bar-height);
 }
 

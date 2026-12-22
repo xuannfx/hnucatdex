@@ -381,12 +381,10 @@ image {
   display: block;
   width: 191rpx;
   height: 90.3rpx;
-  margin: var(--space-xs) auto 200rpx;
+  margin: var(--space-xs) auto;
 }
 .loadnomore {
-  font-size: var(--font-size-footnote);
-  text-align: center;
-  color: var(--color-gray-dark);
+  width: 100%;
 }
 
 /* 顶部导航 */

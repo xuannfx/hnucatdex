@@ -5,6 +5,7 @@ Component({
   properties: {
     colour: String,
     empty: Boolean,
+    text: String,   // 不写就用默认文案
   },
   lifetimes: {
     attached() {
