@@ -10,6 +10,7 @@
 //    tabBar.color / selectedColor（原生 tabBar 的兜底配置，自定义 tabBar 生效时看不到，但要保持一致）。
 // 3. 图标图片 —— tab 图标（pages/public/images/tabs/）、pages/public/images 下带颜色的 SVG / PNG，
 //    颜色画在图里，换主题要重新出图。
+// 4. 喵ID 卡 —— 颜色在 components/poster/palette.js。
 
 const theme = {
   // 墨色（= --color-primary / --color-text-main）
@@ -42,19 +43,6 @@ const theme = {
     initialBg: '#4a3b33',
     // 轨迹还没走到的部分（= --color-text-muted）
     routeRest: '#a3978d',
-  },
-
-  // 分享海报（canvas）
-  poster: {
-    bg: '#ffffff',
-    text: '#222222',
-    subText: '#777777',
-    // 封面上的名字条：半透明深底 + 半透明白字
-    coverMask: 'rgba(34, 34, 34, 0.4)',
-    coverText: 'rgba(255, 255, 255, 0.4)',
-    // 小程序码占位底和字
-    codePlaceholder: '#888888',
-    codeText: '#ffffff',
   },
 
   // 成就解锁的彩纸：第一个用品牌色

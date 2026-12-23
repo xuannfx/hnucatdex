@@ -326,11 +326,3 @@ page {
   0%, 40%, 100% { opacity: 0.4; }
   70% { opacity: 0.8; }
 }
-
-/* 喵ID 卡片的画布：不显示在页面上（喵影整页是照片，画布在文档流里会盖在照片上） */
-.poster-host {
-  position: fixed;
-  top: 0;
-  left: 100%;
-  pointer-events: none;
-}

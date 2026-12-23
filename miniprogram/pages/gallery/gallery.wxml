@@ -84,7 +84,5 @@
 
 </view>
 
-<!-- 「分享喵ID」卡片，同猫详情页看大图。画布只用来画图，放到屏幕外，画好后弹系统的分享面板 -->
-<view class="poster-host" aria-hidden="true">
-  <poster id="posterComponent" cat="{{poster.cat}}" coverImg="{{poster.img}}"></poster>
-</view>
+<!-- 「分享喵ID」卡片，同猫详情页 -->
+<poster id="posterComponent" cat="{{poster.cat}}" coverImg="{{poster.img}}" picked></poster>

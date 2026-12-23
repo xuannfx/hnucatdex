@@ -26,11 +26,11 @@
 
 - [ ] **getTempCOS 每小时空刷 11 次 STS**：`getTempCOS.js` 缓存 `expiredAt = now + 3600`，但定时任务每 5 分钟调用一次且带 `triggerName`，`triggerName` 存在时直接跳过缓存检查重新获取。每小时实际调用 12 次，11 次是浪费。修法：定时触发也走缓存判断，或把定时频率降到与过期时间匹配。
 
-- [ ] **热度公式在 poster.js 写死 10**：`poster.js:217` `const photoPopWeight = 10`（注释还留着「photoPopWeight如何获取？」），而分类列表、详情页都从 `setting.photoPopWeight` 读。改后台配置后海报上的热度会与其他页面不一致。修法：海报数据传入时一并带上该权重。
-
 
 
 ## 已处理（留档备查）
+
+- [x] **热度公式在 poster.js 写死 10**：改为统一走 `utils/page.js` 的 `getPhotoPopWeight()`；详情页原来读错了设置分组（`detailCat`），一并修正。
 
 - [x] **achievement 系 vs badge 系「疑似双轨」——误判，已排除**：两者不是同一业务。`badge / badge_def / badge_code` 面向**猫**发徽章（`giveBadge`、`genBadgeCode` 生成兑换码、`getBadge` 按 `badge_def` 查找）；`achievement / achievement_def / achievement_material` 面向**用户**记成就解锁（`openid` + `key` + `serialNo`，另有个人榜）。此前仅凭集合命名相近就判为重复，是误判。
 
@@ -41,6 +41,6 @@
 - [x] **countPhoto N+1 + 12 倍重复计算**：原实现逐只猫 2 次 count + 1 次 update，且定时器 5 分钟一轮配 1 小时窗口，同一次照片变更会被重复重算约 12 次。已改为分批聚合 + 并发回写，并用 `photo_count_at` 水位（记录上次计数时 mphoto 的值）保证一次变更只算一次。SDK 无 `bulkWrite`，故用并发 `updateOne`（限 10）替代。
 - [x] **材质背面图重算同步超时**：`manageAchievementCatalog.js` 原 `regenerateBacks` 在 `saveMaterial` 内串行处理全部引用徽章（每枚 2 次 COS 下载 + 2 次 PNG 渲染 + 2 次 COS 上传，约 1–3 秒），徽章多时撞函数超时，进度停在 `running`。已改为单批 3 枚 + 前端循环续跑（新接口 `regenerateMaterialBacks`），进度按「已完成枚数/总枚数」计，单批有失败即停并提示重试。
 
-- [x] `wx-canvas-2d` 依赖被误删导致 poster 组件静默降级 → 已恢复（`866f46d`）
+- [x] `wx-canvas-2d` 依赖被误删导致 poster 组件静默降级 → 已恢复（`866f46d`）；喵ID 卡重做后不再依赖它，已移除
 - [x] 孤儿页面 `pages/manage/photoManagement` → 已删除（`ccc6588`）
 - [x] 业务 wxss 裸 hex 163 处 → 已全部收敛到 token（`9734b7a`）
