@@ -50,7 +50,7 @@ function showBest(page) {
 
 function startFailText(res) {
   if (res && res.errMsg === "not enough cats") return "这里的猫还不够开一局";
-  if (res && res.needLogin) return "登录后再来";
+  if (res && res.needLogin) return "没连上，稍后再试";
   return "没开成，稍后再试";
 }
 

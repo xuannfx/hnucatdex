@@ -88,7 +88,7 @@ export const round = {
     try {
       if (!this._key) {
         await this.loadSaves();
-        if (!this._key) return toast("登录后再来");
+        if (!this._key) return toast("没连上，稍后再试");
         this.showReady();
         if (this.data.resume) return;
       }

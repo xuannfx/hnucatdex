@@ -24,13 +24,43 @@ function displayName(openid, info) {
   return nick ? nick.slice(0, 20) : '猫友' + String(openid || '').slice(-4)
 }
 
+// 批量查昵称头像。同一 openid 可能有多条记录，取资料较完整的一条，规则同前端 getUserInfoMulti。
+async function profilesOf(ctx, openids) {
+  const ids = Array.from(new Set(openids))
+  if (!ids.length) return new Map()
+  // 不传 limit 只返回 100 条，重复记录多时会漏人
+  const { result } = await ctx.cloud.db.collection('user').find(
+    { openid: { $in: ids } }, { projection: { openid: 1, userInfo: 1 }, limit: 1000 }
+  )
+  const score = info => (info?.nickName ? 2 : 0) + (info?.avatarUrl ? 1 : 0)
+  const infos = new Map()
+  for (const { openid, userInfo } of result) {
+    if (!infos.has(openid) || score(userInfo) > score(infos.get(openid))) infos.set(openid, userInfo)
+  }
+  return new Map(Array.from(infos, ([openid, info]) => [openid, {
+    nickname: displayName(openid, info),
+    avatarUrl: typeof info?.avatarUrl === 'string' ? info.avatarUrl : '',
+  }]))
+}
+
+// 破纪录时随成绩存一份，读榜查不到用户时兜底。
 async function profileOf(ctx, openid) {
   try {
-    const { result } = await ctx.cloud.db.collection('user').findOne({ openid }, { projection: { userInfo: 1 } })
-    const info = result && result.userInfo
-    return { nickname: displayName(openid, info), avatarUrl: (info && typeof info.avatarUrl === 'string') ? info.avatarUrl : '' }
+    const profile = (await profilesOf(ctx, [openid])).get(openid)
+    if (profile) return profile
   } catch (e) {
-    return { nickname: displayName(openid, null), avatarUrl: '' }
+    console.warn('[gameOp] 用户资料没读到', e)
+  }
+  return { nickname: displayName(openid, null), avatarUrl: '' }
+}
+
+// 榜单用最新资料。查询失败或用户记录不存在时，保留成绩里存的那份。
+async function refreshProfiles(ctx, rows) {
+  try {
+    const profiles = await profilesOf(ctx, rows.map(row => row.openid))
+    rows.forEach(row => Object.assign(row, profiles.get(row.openid)))
+  } catch (e) {
+    console.warn('[gameOp] 榜单用户资料没读到', e)
   }
 }
 
@@ -431,6 +461,7 @@ async function ranks(ctx) {
     const { result: row } = await col.findOne({ rulesVersion, mode, openid: ctx.openid })
     if (row) mine = { ...row, ...await rankOf(ctx, mode, row) }
   }
+  await refreshProfiles(ctx, mine ? best.concat(mine) : best)
   return { ok: true, rulesVersion, mode, best, mine }
 }
 
