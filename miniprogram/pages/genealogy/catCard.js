@@ -126,7 +126,7 @@ export const cardMethods = {
         if (!photo) return;
         updates[`cats[${offset + i}].photo`] = photo;
         if (!photo.userInfo) {
-          photo.userInfo = (await getUserInfo(photo._openid)).userInfo;
+          photo.userInfo = (await getUserInfo(photo._openid))?.userInfo;
         }
         updates[`cats[${offset + i}].comment_count`] = await getCatCommentCount(cat._id);
       } catch (error) {
