@@ -81,7 +81,44 @@
   min-width: 0;
 }
 
+.rank-name-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+/* 昵称后面的「我」：昵称过长时先截昵称，标记和入口都留着 */
+.rank-me {
+  flex-shrink: 0;
+  padding: 0 10rpx;
+  border-radius: var(--radius-pill);
+  background: var(--st-ink);
+  font-size: var(--font-size-caption2);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--st-paper);
+}
+
+/* 还没填昵称：跟在后面的文字入口，热区往外扩 */
+.rank-set-name {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xxs);
+  font-size: var(--font-size-caption1);
+  line-height: 1.4;
+  color: var(--st-ink2);
+}
+.rank-set-name::after {
+  content: "";
+  position: absolute;
+  inset: -24rpx -16rpx;
+}
+.rank-set-name:active { opacity: 0.6; }
+
 .rank-name {
+  min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;

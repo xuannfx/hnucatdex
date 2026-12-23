@@ -12,7 +12,11 @@
     <image wx:if="{{row.rank >= 1 && row.rank <= 3}}" class="rank-medal" mode="aspectFit" src="/pages/public/images/info/rank/{{row.rank}}.png"></image>
   </view>
   <view class="rank-main">
-    <view class="rank-name">{{name}}</view>
+    <view class="rank-name-line">
+      <view class="rank-name">{{name}}</view>
+      <text wx:if="{{isMine}}" class="rank-me">我</text>
+      <view wx:if="{{canName}}" class="rank-set-name" bindtap="openProfile" aria-role="button"><text class="iconfont icon-edit"></text>设置昵称</view>
+    </view>
     <view wx:if="{{sub}}" class="rank-meta">{{sub}}</view>
   </view>
   <text class="rank-value">{{fmt.value(row.mode, row)}}</text>
@@ -53,9 +57,12 @@
     <!-- 我的名次：固定在卡片底部 -->
     <view wx:if="{{state === 'ok'}}" class="rank-mine">
       <view wx:if="{{mine}}" class="rank-row is-me">
-        <template is="rank-row" data="{{row: mine, name: '我', initial: av.user(mine.nickname), sub: mine.gap ? fmt.gap(mine.mode, mine.gap, false) : fmt.meta(mine.mode, mine)}}" />
+        <template is="rank-row" data="{{row: mine, name: mine.nickname, isMine: true, canName, initial: av.user(mine.nickname), sub: mine.gap ? fmt.gap(mine.mode, mine.gap, false) : fmt.meta(mine.mode, mine)}}" />
       </view>
       <view wx:else class="rank-mine-empty">还没上榜</view>
     </view>
   </view>
 </view>
+
+<!-- 放在卡片外面：重读榜单时卡片会变淡，弹窗不跟着变 -->
+<modifyUserInfo show="{{showProfile}}" bind:close="closeProfile" bind:userInfoUpdated="load" />

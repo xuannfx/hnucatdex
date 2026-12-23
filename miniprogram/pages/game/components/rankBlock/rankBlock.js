@@ -5,6 +5,11 @@ import { gameOp } from "../../../../utils/cloudApi";
 const FOLD = 10;
 const R = require('../../../../utils/gameRules');
 
+// 没填昵称时云端给的默认名是「猫友」加 openid 后 4 位，见 gameOp.js 的 displayName
+function unnamed(row) {
+  return !!row && row.nickname === '猫友' + String(row.openid || '').slice(-4);
+}
+
 Component({
   options: { addGlobalClass: true },
 
@@ -23,6 +28,8 @@ Component({
     more: 0,
     expanded: false,
     mine: null,
+    canName: false,
+    showProfile: false,
   },
 
   observers: {
@@ -63,7 +70,7 @@ Component({
     render() {
       const { best, mine } = this._res;
       const rows = this.data.expanded ? best : best.slice(0, FOLD);
-      this.setData({ state: 'ok', stale: false, rows, more: best.length - rows.length, mine });
+      this.setData({ state: 'ok', stale: false, rows, more: best.length - rows.length, mine, canName: unnamed(mine) });
     },
 
     onExpand() {
@@ -72,6 +79,14 @@ Component({
 
     onRetry() {
       this.load();
+    },
+
+    openProfile() {
+      this.setData({ showProfile: true });
+    },
+
+    closeProfile() {
+      this.setData({ showProfile: false });
     },
   },
 });
