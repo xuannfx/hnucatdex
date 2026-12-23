@@ -5,7 +5,7 @@
 
 page {
   width: 750rpx;
-  padding: var(--space-lg) var(--space-lg) 160rpx var(--space-lg);
+  padding: var(--space-lg) var(--space-lg) calc(160rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
   background: var(--color-gray-light);
 }
