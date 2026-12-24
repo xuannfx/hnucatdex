@@ -51,6 +51,8 @@ Page({
     loadedCampus: {},
     // 审核记录的分页状态
     historyState: { list: [], total: 0, noMore: false, loading: false },
+    // 自定义导航栏高度，标记后滚到下一张时要让出来
+    headerH: 0,
   },
 
   /**
@@ -404,6 +406,10 @@ Page({
     })
   },
 
+  onNavMetrics(e) {
+    this.jsData.headerH = e.detail.headerH;
+  },
+
   // 标记照片
   bindMark(e) {
     const index = e.currentTarget.dataset.index;
@@ -432,7 +438,7 @@ Page({
             const itemTop = res[0].top;       // 元素距离视口顶部的距离
             const scrollTop = res[1].scrollTop; // 当前滚动位置
             wx.pageScrollTo({
-              scrollTop: scrollTop + itemTop - 20, // 留20rpx上边距
+              scrollTop: scrollTop + itemTop - this.jsData.headerH - 20, // 让出顶部导航栏，再留 20px
               duration: 300,
             });
           }

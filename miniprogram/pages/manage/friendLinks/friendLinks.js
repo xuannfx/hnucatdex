@@ -1341,13 +1341,19 @@ Page({
     });
   },
 
+  onNavMetrics(e) {
+    this._headerH = e.detail.headerH;
+  },
+
   // 手指进到上下边缘区就匀速滚，越靠边越快；离开边缘立刻停
   autoScrollTo(y) {
     const win = this._win || (this._win = (wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync()));
     const edge = 120;
     const height = win.windowHeight;
     let step = 0;
-    if (y < edge) step = -Math.ceil((edge - y) / 6);
+    // 上边缘从导航栏下面算起；手指盖到导航栏上时按最快速度滚
+    const top = Math.max(0, y - (this._headerH || 0));
+    if (top < edge) step = -Math.ceil((edge - top) / 6);
     else if (y > height - edge) step = Math.ceil((y - (height - edge)) / 6);
 
     const drag = this._drag;
